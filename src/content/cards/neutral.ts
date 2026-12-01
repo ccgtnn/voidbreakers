@@ -127,4 +127,12 @@ export const neutralCards: CardDef[] = [
     ] }],
     tags: ['board-clear'],
   },
+  {
+    id: 'coin', name: 'Монета', type: 'spell', cost: 0,
+    class: 'neutral', rarity: 'free', token: true, keywords: [], auras: [],
+    tags: ['tempo'],
+    abilities: [{ trigger: { on: 'spell' }, effects: [
+      { type: 'modifyStat', target: 'friendlyPlayer', stat: 'tempMana', op: 'add', value: 1, duration: 'thisTurn' },
+    ] }],
+  },
 ];

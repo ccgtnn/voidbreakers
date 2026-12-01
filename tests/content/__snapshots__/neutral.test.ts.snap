@@ -2,6 +2,7 @@
 
 exports[`neutral content > card descriptions match the reviewed snapshot 1`] = `
 {
+  "coin": "Получите 1 временной маны до конца хода.",
   "neutral-01": "Боевой клич: существу +2 атаки до конца хода.",
   "neutral-02": "Божественный щит.",
   "neutral-03": "Боевой клич: заморозьте персонажа.",
