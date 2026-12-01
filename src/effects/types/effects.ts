@@ -2,6 +2,7 @@ import type {
   CardClass, CardType, Condition, Duration, Side, StatName, StatOp, StatusName,
   TargetSpec, Value,
 } from './entities';
+import type { Ability } from './cards';
 
 export interface DiscoverPool { class?: CardClass; cardType?: CardType }
 export type CardPosition = 'top' | 'bottom' | 'random';
@@ -22,5 +23,6 @@ export type Effect =
   | { type: 'summon'; cardId: string; count: Value }
   | ({ type: 'createCard'; zone: 'hand' | 'deck'; position?: CardPosition } & CardCreation)
   | { type: 'destroyWeapon'; side: Side }
+  | { type: 'addTrigger'; ability: Ability; owner: 'source' | 'player'; once: boolean }
   | { type: 'if'; condition: Condition; then: Effect[]; else?: Effect[] }
   | { type: 'discover'; pool: DiscoverPool; then?: Effect[] };

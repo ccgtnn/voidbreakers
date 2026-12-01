@@ -87,6 +87,7 @@ export class FakeApi implements EffectApi {
     this.calls.push(['counter', name, player]);
     return this.counters[name]?.[player] ?? 0;
   }
+  addTrigger(...args: Parameters<EffectApi['addTrigger']>): void { this.calls.push(['addTrigger', ...args]); }
   writes(): unknown[][] {
     const reads = ['query', 'random', 'getArmor', 'hasStatus', 'spellDamage', 'counter'];
     return this.calls.filter(([name]) => !reads.includes(name as string));

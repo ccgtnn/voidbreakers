@@ -26,6 +26,8 @@ export type Keyword = KeywordName | { type: 'spellDamage'; amount: number };
 
 /** Every supplied field is ANDed; side is relative to context.player. */
 export interface Filter {
+  /** Exclude entities matching the entire nested filter. */
+  not?: Filter;
   side?: Side | 'any';
   kind?: EntityKind | 'character';
   zone?: Zone;
@@ -49,7 +51,7 @@ export type TargetSpec = 'source' | 'friendlyHero' | 'enemyHero'
 
 export type Value = number
   | { type: 'armor'; of: Side; multiplier?: number; max?: number }
-  | { type: 'count'; filter: Filter; max?: number }
+  | { type: 'count'; filter: Filter; multiplier?: number; max?: number }
   | { type: 'counter'; name: string; of: Side };
 export type Condition = { type: 'targetMatches'; filter: Filter }
   | { type: 'counterAtLeast'; name: string; value: number };

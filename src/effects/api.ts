@@ -1,4 +1,5 @@
 import type { CardPosition } from './types/effects';
+import type { Ability } from './types/cards';
 import type {
   CardType, Duration, EntityRef, Filter, PlayerId, StatName, StatOp, StatusName,
 } from './types/entities';
@@ -25,6 +26,7 @@ export interface EffectApi {
   destroyWeapon(player: PlayerId): void;
   spellDamage(player: PlayerId): number;
   counter(name: string, player: PlayerId): number;
+  addTrigger(owner: EntityRef, ability: Ability, once: boolean, source: EntityRef): void;
 }
 
 export interface EffectContext {

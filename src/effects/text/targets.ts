@@ -28,6 +28,7 @@ export function filterText(filter: Filter, grammaticalCase: Case = 'dative', plu
   if (filter.attackAtLeast !== undefined) details.push(`атака не меньше ${filter.attackAtLeast}`);
   if (filter.excludeSource) details.push('кроме источника');
   if (filter.adjacentTo) details.push('рядом с указанной сущностью');
+  if (filter.not) details.push(`кроме: [${filterText(filter.not, grammaticalCase, plural)}]`);
   const conditions = details.filter(Boolean);
   return noun + (conditions.length ? ` (${conditions.join('; ')})` : '');
 }
