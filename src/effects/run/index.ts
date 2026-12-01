@@ -1,0 +1,31 @@
+import type { Effect } from '../types/effects';
+import type { EffectContext } from '../api';
+import type { EffectHandlers } from './handlers';
+import { damage, destroy, heal } from './combat';
+import { addStatus, modifyStat, removeStatus } from './modifiers';
+import { createCard, destroyWeapon, draw, gainArmor, loseArmor, summon } from './resources';
+import { matchesCondition } from './values';
+
+export class UnsupportedEffectError extends Error {
+  constructor(type: Effect['type']) {
+    super(`Effect executor is not implemented: ${type}`);
+    this.name = 'UnsupportedEffectError';
+  }
+}
+
+/** Exhaustive registry: adding an Effect member requires a handler. */
+export const effectHandlers: EffectHandlers = Object.freeze({
+  damage, heal, gainArmor, loseArmor, draw, destroy, modifyStat, addStatus, removeStatus,
+  summon, createCard, destroyWeapon,
+  if: (effect, context, run) => {
+    run(matchesCondition(effect.condition, context) ? effect.then : effect.else ?? [], context);
+  },
+  discover: () => { throw new UnsupportedEffectError('discover'); },
+});
+
+export function runEffects(effects: readonly Effect[], context: EffectContext): void {
+  for (const effect of effects) {
+    // Registry keys and discriminants are coupled by EffectHandlers above.
+    effectHandlers[effect.type](effect as never, context, runEffects);
+  }
+}

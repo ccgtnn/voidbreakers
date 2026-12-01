@@ -1,7 +1,77 @@
 # effects
-
-Примитивы механик описывают триггер, эффект и выбор цели.
-Разрешена зависимость только от публичного API shared.
-Новая механика — новый примитив или комбинация данных, без правок ядра engine.
-Запрещены зависимости от engine, данных конкретных карт и интерфейса.
-Публичный реестр примитивов экспортируется через index.ts.
+Карта — данные; новая механика = новый член Effect/StatusName/TriggerEvent/Value/Condition/StatName/KeywordName/CardType/Zone, без переделки существующих. Условий по id нет.
+Зависимости: только публичный shared; engine, content и UI запрещены. Весь публичный API — index.ts.
+Кирпичики: damage/heal, gainArmor/loseArmor, draw, destroy, modifyStat, addStatus/removeStatus, summon, createCard, destroyWeapon, if; discover — только тип/текст (исполнение бросает UnsupportedEffectError).
+Цели: source, герои/игроки сторон, eventTarget, chosen, all, random (без повторов), chosenAndAdjacent. Нет целей — пропуск; split заново выбирает цель каждого 1 урона; spellDamage прибавляется к общему урону один раз.
+query исполняет AND фильтров относительно context.player; character = minion/hero; minion/hero/weapon — живые сущности стола, card — экземпляры карт. adjacentTo возвращает соседей по столу, без самой цели; порядок задаёт engine.
+Выбор при розыгрыше: requiresTarget/validTargets смотрят battlecry/spell; все chosen-фильтры, включая ветви if, пересекаются. Отложенные эффекты discover не участвуют; выбранная цель перепроверяется при исполнении.
+Value: число, armor (multiplier → округление вниз → max), count (уникальные цели, max), counter (имя определяет счётчик матча/хода). Значения вычисляются перед каждым кирпичиком; if проверяет chosenTarget → eventTarget → source; counterAtLeast — свой счётчик.
+Статусы: frozen, immune, stealth, poisonous, lifesteal, silenced, bleeding, dormant. Длительности: permanent, thisTurn, nextTurn, {turns}, whileSourceAlive; nextTurn — следующий ход владельца цели. Семантика/истечение — engine.
+Триггеры: battlecry/spell/deathrattle, damaged/dealtDamage/afterAttack, turnStart/turnEnd/afterSpell, cardDrawn/cardPlayed/minionSummoned/minionDied; who — участник, whose — владелец события, targetKind — вид цели; activeIn по умолчанию ['board']. Диспетчеризация — engine.
+EffectApi — синхронный контракт без состояния effects; все изменения/ограничения/модификаторы/ауры выполняет engine. add/set/multiply/min/max — арифметика со значением; max задаёт нижнюю границу. Ауры применяются по порядку данных.
+createCard.pool — явный массив id, выбор через api.random(); пустой пул пропускается. discover.pool — фильтр class/cardType будущего выбора. Пулы и CardDef поставляет content; карта здесь не создаётся.
+Текст: keywords → abilities → auras, порядок данных сохранён; каждое предложение с точкой. Триггер — префикс с двоеточием и строчной буквой; spell без префикса. Числа/фильтры/условия/сроки выводятся явно, фильтры — в скобках.
+Текст: damage + frozen одной неслучайной цели объединяются через «и»; draw 1 — «Возьмите карту»; add — подписанное число и характеристика; permanent без суффикса, thisTurn — «до конца хода». Имена/id карт не определяют формулировку.
+Покрытие: «новый» означает добавление члена типа и соответствующего API/обработчика, а не готовое исполнение; keyword/status/trigger/aura требуют семантики engine. Таблица — план расширений, не список реализованных правил.
+| Механика | Выражение / необходимое расширение |
+| --- | --- |
+| Боевой клич | Триггер battlecry + кирпичики |
+| Предсмертный хрип | Триггер deathrattle + кирпичики |
+| Провокация | Keyword taunt; легальность атак — engine |
+| Божественный щит | Keyword divineShield; поглощение — engine |
+| Маскировка | Статус stealth; выбор целей — engine |
+| Рывок | Keyword charge; разрешение атаки — engine |
+| Натиск | Keyword rush; ограничение атаки героя — engine |
+| Неистовство ветра | Keyword windfury; число атак — engine |
+| Похищение жизни | Статус/keyword lifesteal; лечение от фактического урона — engine |
+| Яд | Статус/keyword poisonous; уничтожение после урона — engine |
+| Урон от заклинаний | Stat spellDamage / keyword spellDamage; прибавка — исполнитель |
+| Немота | addStatus silenced; снятие способностей/аур — engine |
+| Заморозка | addStatus frozen; запрет атак и снятие — engine |
+| Неуязвимость | addStatus immune; предотвращение — engine |
+| Секрет | Новые Zone secret, TriggerEvent до действия, Effect отмены; engine |
+| Раскопка | discover; исполнитель выбора и продолжение — позже |
+| Сверхурон | Новый Condition overkill + данные фактического урона от engine |
+| Бешенство | Новый TriggerEvent frenzy (однократно, выжил после урона); engine |
+| Резонанс | Новый TriggerEvent spellburst (одно заклинание); engine |
+| Броня | gainArmor/loseArmor; Value armor |
+| Оружие | CardType weapon, attack/durability, destroyWeapon; экипировка — engine |
+| Сила героя | Stat heroPowerCost; новые CardType heroPower и операция активации engine |
+| Монета | modifyStat friendlyPlayer: временная доступная мана; новый StatName mana |
+| Временная мана | Новый StatName mana + modifyStat thisTurn; ресурс/границы — engine |
+| Усталость | Операция engine при draw из пустой колоды; растущий счётчик |
+| Сгорание | Операция engine при draw/createCard сверх handLimit |
+| Токены | token: true + summon/createCard |
+| Перерождение | Keyword reborn; возврат копии с 1 здоровьем однократно — engine |
+| Неуловимость | Keyword elusive; фильтрация заклинаний/силы героя — engine |
+| Противодействие | Новый Effect counterAction и операция отмены engine |
+| Обмен | Новый Effect trade и операция обмена engine |
+| Спячка | addStatus dormant; длительность/пробуждение — engine |
+| Временная карта | Новый Effect expireCard (перемещение/удаление по сроку); engine |
+| Срабатывает при взятии | cardDrawn + who: source, activeIn: ['deck']; событие до перемещения — engine |
+| Серия приёмов | if + counterAtLeast карт, сыгранных ранее в этом ходу |
+| Выберите эффект | Новый Effect choose с ветвями; выбор/продолжение — engine |
+| Изгой | Новый Condition handEdge; позиции руки — engine |
+| Финал | Новый Condition manaEmpty; остаток маны после оплаты — engine |
+| Жажда маны | Новый Condition maxManaAtLeast; доступ к характеристике — engine |
+| Насыщение | minionDied + activeIn: ['hand']; новый Value sourceCounter и Effect transformCard |
+| Порча | cardPlayed + activeIn: ['hand']; новые Condition higherCost и Effect transformCard |
+| Навскидку | Новый Condition enteredHandThisTurn; история перемещений — engine |
+| Перегрузка | Новый StatName lockedMana + modifyStat nextTurn; блокировка — engine |
+| Задания | Новая Zone quest; триггеры/счётчики + новый Effect completeQuest |
+| Карты героя | Новый CardType hero + Effect replaceHero; операция engine |
+| Локации | Новый CardType location; активация, прочность и перезарядка — engine |
+| Эхо | Новый Effect copyCard + expireCard; копия до конца хода — engine |
+| Дуплет | Новый Effect copyCard с удалением свойства у копии; engine |
+| Магнетизм | Новый Effect mergeMinions; объединение характеристик/способностей — engine |
+| Вербовка | Новый Effect recruit; перенос из колоды на стол — engine |
+| Адаптация | Новый Effect adapt (выбор случайных улучшений); engine |
+| Ковка | Новый Effect forge/transformCard; действие в руке и оплата — engine |
+| Улов | Новый Effect dredge; просмотр нижних карт и перестановка — engine |
+| Титан | Новый Keyword titan и Effect activateAbility; выбор/учёт использованных — engine |
+| Перемотка | Новый Effect rewind; история заклинаний и выбор копии — engine |
+| Сверхисцеление | Новый TriggerEvent overheal с величиной избыточного лечения; engine |
+| Сброс | Новый Effect discard; перемещение из руки в кладбище — engine |
+| Кровотечение | Статус bleeding + turnStart/if/damage; для изменяемой силы — новые StatName и Value stat |
+| Лимит хода | modifyStat friendlyPlayer/enemyPlayer: turnTime; таймер — engine |
+| Замена героя | Новый Effect replaceHero; операция engine |
