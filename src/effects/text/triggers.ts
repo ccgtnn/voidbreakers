@@ -1,4 +1,5 @@
 import type { Trigger, TriggerEvent } from '../types/cards';
+import type { CardType } from '../types/entities';
 import { filterText } from './targets';
 
 const triggerNames: Record<TriggerEvent, string> = {
@@ -9,16 +10,46 @@ const triggerNames: Record<TriggerEvent, string> = {
   minionSummoned: 'После призыва существа', minionDied: 'После гибели существа',
 };
 
-export function triggerText(trigger: Trigger): string {
+export function triggerText(trigger: Trigger, sourceType?: CardType, next = false): string {
+  const activeIn = trigger.activeIn ?? ['board'];
+  const ordinary = activeIn.length === 1 && activeIn[0] === 'board';
+  if (ordinary && !trigger.who && !trigger.targetKind) {
+    if (trigger.on === 'turnStart' || trigger.on === 'turnEnd') {
+      const time = trigger.on === 'turnStart' ? 'В начале' : 'В конце';
+      const side = trigger.whose === 'friendly' ? `вашего ${next ? 'следующего ' : ''}`
+        : trigger.whose === 'enemy' ? 'хода противника' : '';
+      return `${time} ${trigger.whose === 'enemy' ? side : `${side}хода`}`;
+    }
+    if (trigger.on === 'afterSpell' && trigger.whose === 'friendly') return 'После того как вы разыгрываете заклинание,';
+  }
+  if (ordinary && !trigger.whose) {
+    if (trigger.on === 'damaged' && trigger.who === 'friendly' && trigger.targetKind === 'minion') {
+      return 'Когда ваше существо получает урон,';
+    }
+    if (trigger.on === 'damaged' && (trigger.who === 'source' || !trigger.who) && !trigger.targetKind) {
+      return 'Когда это существо получает урон,';
+    }
+    if (trigger.on === 'afterAttack' && (trigger.who === 'source' || !trigger.who)) {
+      const attacker = sourceType === 'weapon' ? 'вашего героя' : 'этого существа';
+      return `После атаки ${attacker}${trigger.targetKind ? ` по ${filterText({ kind: trigger.targetKind })}` : ''}`;
+    }
+  }
   const restrictions: string[] = [];
   const sides = { source: 'источник', friendly: 'союзник', enemy: 'противник', any: 'любой' };
   if (trigger.who) restrictions.push(`кто: ${sides[trigger.who]}`);
   if (trigger.whose) restrictions.push(`чьё: ${sides[trigger.whose]}`);
   if (trigger.targetKind) restrictions.push(`цель: ${filterText({ kind: trigger.targetKind })}`);
-  const activeIn = trigger.activeIn ?? ['board'];
-  if (activeIn.length !== 1 || activeIn[0] !== 'board') {
+  if (!ordinary) {
     const zones = { board: 'стол', hand: 'рука', deck: 'колода', graveyard: 'кладбище' };
     restrictions.push(`активно: ${activeIn.map((zone) => zones[zone]).join(', ') || 'нигде'}`);
   }
   return `${triggerNames[trigger.on]}${restrictions.length ? ` (${restrictions.join('; ')})` : ''}`.trim();
+}
+
+export function prefixEffects(trigger: Trigger, effects: string, sourceType?: CardType, next = false): string {
+  if (!effects) return '';
+  const prefix = triggerText(trigger, sourceType, next);
+  if (!prefix) return effects;
+  const punctuation = ['battlecry', 'deathrattle'].includes(trigger.on) || prefix.includes(' (') ? ':' : '';
+  return `${prefix}${punctuation} ${effects.charAt(0).toLocaleLowerCase('ru')}${effects.slice(1)}`;
 }
