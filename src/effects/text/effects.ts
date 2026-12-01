@@ -3,6 +3,7 @@ import type { TargetSpec } from '../types/entities';
 import { targetText } from './targets';
 import { conditionText, modificationText, valueText } from './values';
 import { durationText, lowerFirst, sentence, statusNames } from './words';
+import { triggerText } from './triggers';
 
 type TextHandlers = { [K in Effect['type']]: (effect: Extract<Effect, { type: K }>) => string };
 const handlers: TextHandlers = {
@@ -27,6 +28,12 @@ const handlers: TextHandlers = {
     return `Добавьте ${card} ${e.zone === 'hand' ? 'в руку' : 'в колоду'}${position}`;
   },
   destroyWeapon: (e) => `Уничтожьте ${e.side === 'friendly' ? 'ваше оружие' : 'оружие противника'}`,
+  addTrigger: (e) => {
+    const trigger = triggerText(e.ability.trigger);
+    const effects = describeEffects(e.ability.effects).replace(/\.$/, '');
+    const ability = trigger ? `${trigger}: ${lowerFirst(effects)}` : effects;
+    return `Дайте ${e.owner === 'source' ? 'источнику' : 'себе'} ${e.once ? 'одноразовую' : 'постоянную'} способность «${ability}»`;
+  },
   if: (e) => `Если ${conditionText(e.condition)}: ${lowerFirst(describeEffects(e.then))}${e.else?.length ? ` Иначе: ${lowerFirst(describeEffects(e.else))}` : ''}`.replace(/\.$/, ''),
   discover: (e) => {
     const classes = { warrior: 'воин', mage: 'маг', neutral: 'нейтральный' };

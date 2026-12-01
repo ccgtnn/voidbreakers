@@ -18,7 +18,7 @@ export interface Aura {
   stat: StatName;
   op: StatOp;
   value: Value;
-  scope: Filter;
+  scope: Filter | 'source';
   condition?: 'whileDamaged' | 'opponentTurn';
 }
 export interface CardDef {

@@ -4,6 +4,6 @@ export type * from './types/cards';
 export type * from './api';
 export type * from './run/handlers';
 export { runEffects, effectHandlers, UnsupportedEffectError } from './run/index';
-export { validTargets, requiresTarget } from './run/targets';
+export { validTargets, requiresTarget, resolveAuraTargets } from './run/targets';
 export { evaluateValue } from './run/values';
 export { describeCard } from './text/index';

@@ -7,7 +7,7 @@ export function valueText(value: Value): string {
   if (value.type === 'counter') return `счётчик «${value.name}» (${value.of === 'friendly' ? 'ваш' : 'противника'})`;
   const base = value.type === 'armor'
     ? `броня ${value.of === 'friendly' ? 'вашего героя' : 'героя противника'}${value.multiplier === undefined ? '' : ` × ${value.multiplier}`} (округление вниз)`
-    : `число целей: ${filterText(value.filter)}`;
+    : `число целей: ${filterText(value.filter)}${value.multiplier === undefined ? '' : ` × ${value.multiplier}`}`;
   return `${base}${value.max === undefined ? '' : `, не более ${value.max}`}`;
 }
 

@@ -1,14 +1,12 @@
 import type { EffectContext } from '../api';
-import type { CardDef } from '../types/cards';
+import type { Aura, CardDef } from '../types/cards';
 import type { Effect } from '../types/effects';
 import type { EntityRef, Filter, Side, TargetSpec } from '../types/entities';
+import { queryEntities, sameEntity } from './filters';
+export { sameEntity } from './filters';
 
 export const playerFor = (side: Side, context: EffectContext): 0 | 1 =>
   side === 'friendly' ? context.player : context.player === 0 ? 1 : 0;
-
-export function sameEntity(a: EntityRef, b: EntityRef): boolean {
-  return a.kind === b.kind && a.player === b.player && a.instanceId === b.instanceId;
-}
 
 export function uniqueEntities(entities: EntityRef[]): EntityRef[] {
   return entities.filter((entity, i) => entities.findIndex((other) => sameEntity(entity, other)) === i);
@@ -34,14 +32,14 @@ export function resolveTargets(target: TargetSpec, context: EffectContext): Enti
     const kind = target.endsWith('Hero') ? 'hero' : 'player';
     return [{ kind, player: playerFor(side, context) }];
   }
-  const candidates = uniqueEntities(api.query(target.filter, context));
+  const candidates = uniqueEntities(queryEntities(target.filter, context));
   if (target.type === 'all') return candidates;
   if (target.type === 'random') {
     return pickDistinct(candidates, target.count, () => api.random());
   }
   if (!chosenTarget || !candidates.some((item) => sameEntity(item, chosenTarget))) return [];
   if (target.type === 'chosen') return [chosenTarget];
-  const adjacent = api.query({ ...target.filter, adjacentTo: chosenTarget }, context);
+  const adjacent = queryEntities({ ...target.filter, adjacentTo: chosenTarget }, context);
   return uniqueEntities([chosenTarget, ...adjacent]);
 }
 
@@ -64,9 +62,9 @@ function playFilters(card: CardDef): Filter[] {
 export function validTargets(card: CardDef, context: EffectContext): EntityRef[] {
   const filters = playFilters(card);
   if (!filters.length) return [];
-  let candidates = uniqueEntities(context.api.query(filters[0]!, context));
+  let candidates = uniqueEntities(queryEntities(filters[0]!, context));
   for (const filter of filters.slice(1)) {
-    const matching = context.api.query(filter, context);
+    const matching = queryEntities(filter, context);
     candidates = candidates.filter((candidate) => matching.some((item) => sameEntity(item, candidate)));
   }
   return candidates;
@@ -74,4 +72,10 @@ export function validTargets(card: CardDef, context: EffectContext): EntityRef[]
 
 export function requiresTarget(card: CardDef): boolean {
   return playFilters(card).length > 0;
+}
+
+/** Target selection only; engine evaluates the aura condition and lifetime. */
+export function resolveAuraTargets(aura: Aura, context: EffectContext): EntityRef[] {
+  return aura.scope === 'source' ? [context.source]
+    : uniqueEntities(queryEntities(aura.scope, context));
 }
