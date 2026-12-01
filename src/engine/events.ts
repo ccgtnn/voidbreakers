@@ -2,6 +2,8 @@ import type { CardInstance, PlayerId, Winner } from './state';
 import type { EntityRef } from '../effects/index';
 
 export type MatchEvent =
+  | { type: 'triggerLimitReached' }
+  | { type: 'spellResolved'; player: PlayerId; card: CardInstance }
   | { type: 'attackDeclared' | 'attackCompleted'; attacker: EntityRef; defender: EntityRef }
   | { type: 'unfrozen'; target: EntityRef }
   | { type: 'matchStarted'; firstPlayer: PlayerId }
@@ -11,7 +13,7 @@ export type MatchEvent =
   | { type: 'cardBurned'; player: PlayerId; card: CardInstance }
   | { type: 'cardCreated'; player: PlayerId; zone: 'hand' | 'deck'; card: CardInstance }
   | { type: 'fatigueDamage'; player: PlayerId; amount: number }
-  | { type: 'heroDamaged'; player: PlayerId; amount: number; armorAbsorbed: number; healthDamage: number }
+  | { type: 'heroDamaged'; source?: EntityRef; player: PlayerId; amount: number; armorAbsorbed: number; healthDamage: number }
   | { type: 'turnEnded'; player: PlayerId; turn: number }
   | { type: 'shieldPopped'; source: EntityRef; target: EntityRef }
   | { type: 'minionDamaged'; source: EntityRef; target: EntityRef; amount: number }

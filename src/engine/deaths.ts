@@ -1,3 +1,5 @@
+import type { Ability, EffectContext } from '../effects/index';
+import type { CardCatalog } from './entities/types';
 import type { MatchState, PlayerId } from './state';
 import type { MatchEvent } from './events';
 import { getMinionHealth } from './entities/create';
@@ -14,8 +16,9 @@ export function destroyWeapon(state: MatchState, player: PlayerId, events: Match
   events.push({ type: 'weaponDestroyed', player, instanceId: weapon.instanceId, cardId: weapon.cardId });
 }
 
-/** Remove a whole wave before checking again; future deathrattles can produce another wave. */
-export function processDeaths(state: MatchState, events: MatchEvent[]): void {
+/** Remove the whole wave, execute its deathrattles, drain triggers, then repeat. */
+export function processDeaths(state: MatchState, events: MatchEvent[], catalog: CardCatalog,
+  execute: (ability: Ability, context: Omit<EffectContext, 'api'>) => boolean, drain: () => void): void {
   while (true) {
     const dead = state.players.flatMap((owner, player) => owner.board
       .filter((minion) => minion.destroyed || getMinionHealth(minion) <= 0)
@@ -38,7 +41,17 @@ export function processDeaths(state: MatchState, events: MatchEvent[]): void {
         removed = true;
       }
     }
-    checkWinner(state, events);
+    for (const { minion, player } of dead) {
+      if (minion.statuses.some((entry) => entry.status === 'silenced')) continue;
+      const abilities = [...(catalog.get(minion.cardId)?.abilities ?? []), ...minion.triggers.map((entry) => entry.ability)];
+      for (const ability of abilities) {
+        if (ability.trigger.on !== 'deathrattle') continue;
+        execute(ability, { player, source: { kind: 'minion', player, instanceId: minion.instanceId, zone: 'board' },
+          sourceType: 'minion' });
+      }
+    }
+    drain();
     if (!removed) break;
   }
+  checkWinner(state, events);
 }

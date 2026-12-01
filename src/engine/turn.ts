@@ -6,7 +6,7 @@ import { checkWinner } from './rules';
 import { thawCharacters } from './combat/freeze';
 import { expireTurn } from './entities/expiry';
 
-export function beginTurn(state: MatchState, events: MatchEvent[]): void {
+export function beginTurn(state: MatchState, events: MatchEvent[], settle: () => void = () => {}): void {
   state.turn += 1;
   const player = state.activePlayer;
   const owner = state.players[player];
@@ -20,11 +20,19 @@ export function beginTurn(state: MatchState, events: MatchEvent[]): void {
   owner.hero.attacksThisTurn = 0;
   for (const minion of owner.board) minion.attacksThisTurn = 0;
   events.push({ type: 'manaGained', player, amount: owner.manaCrystals - previous, manaCrystals: owner.manaCrystals });
-  drawCards(state, player, getStat(owner.stats.drawsPerTurn), events);
+  settle();
+  if (state.winner !== null) return;
+  const draws = getStat(owner.stats.drawsPerTurn);
+  for (let index = 0; index < draws && state.winner === null; index++) {
+    drawCards(state, player, 1, events, false);
+    settle();
+  }
 }
 
-export function endTurn(state: MatchState, events: MatchEvent[]): void {
+export function endTurn(state: MatchState, events: MatchEvent[], settle: () => void = () => {}): void {
   events.push({ type: 'turnEnded', player: state.activePlayer, turn: state.turn });
+  settle();
+  if (state.winner !== null) return;
   thawCharacters(state, events);
   expireTurn(state);
   for (const player of state.players) {
@@ -32,5 +40,5 @@ export function endTurn(state: MatchState, events: MatchEvent[]): void {
   }
   if (checkWinner(state, events)) return;
   state.activePlayer = state.activePlayer === 0 ? 1 : 0;
-  beginTurn(state, events);
+  beginTurn(state, events, settle);
 }

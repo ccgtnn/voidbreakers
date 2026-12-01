@@ -97,7 +97,7 @@ test('triggers store independent ability/source snapshots for source and player;
   api.addTrigger(player, ability, false, minion);
   ability.effects.length = 0;
   expect(state.players[0].board[0]!.triggers).toEqual([{ ability: snapshot, once: true, source: minion }]);
-  expect(state.players[0].triggers).toEqual([{ ability: snapshot, once: false, source: minion }]);
+  expect(state.players[0].triggers).toEqual([{ ability: snapshot, once: false, source: minion, instanceId: state.nextInstanceId - 1 }]);
   expect(events).toHaveLength(1);
   api.destroy(minion);
   api.addTrigger(minion, ability, true, hero);
