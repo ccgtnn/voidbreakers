@@ -2,7 +2,6 @@
 
 exports[`neutral content > card descriptions match the reviewed snapshot 1`] = `
 {
-  "coin": "Получите 1 временной маны до конца хода.",
   "neutral-01": "Боевой клич: существо получает +2 к атаке до конца хода.",
   "neutral-02": "Божественный щит.",
   "neutral-03": "Боевой клич: заморозьте персонажа.",
@@ -21,5 +20,6 @@ exports[`neutral content > card descriptions match the reviewed snapshot 1`] = `
   "neutral-16": "Предсмертный хрип: призовите существо «Дух стража».",
   "neutral-17": "Провокация.",
   "neutral-18": "В конце вашего хода нанесите 2 урона всем остальным персонажам.",
+  "coin": "Получите 1 временной маны до конца хода.",
 }
 `;
