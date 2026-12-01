@@ -1,10 +1,11 @@
+import { catalog } from './catalog';
 import { expect, test } from 'vitest';
 import { createMatchState, dispatch, getHeroHealth, getStat } from '../../src/engine/index';
 import type { Action, MatchState, Modifier, Stat } from '../../src/engine/index';
 
 function started(seed = 42): MatchState {
   const deck = Array.from({ length: 30 }, (_, index) => `card-${index}`);
-  return dispatch(createMatchState(), { type: 'startMatch', seed, decks: [deck, deck] }).state;
+  return dispatch(createMatchState(), { type: 'startMatch', seed, decks: [deck, deck] }, catalog).state;
 }
 function freeze(value: unknown): void {
   if (value && typeof value === 'object') {
@@ -16,16 +17,16 @@ function nextPlayer(state: MatchState): 0 | 1 {
   return state.activePlayer === 0 ? 1 : 0;
 }
 function modifier(op: Modifier['op'], value: number, duration: Modifier['duration'] = 'permanent'): Modifier {
-  return { id: `${op}-${value}`, source: 'test', op, value, duration };
+  return { id: `${op}-${value}`, source: { kind: 'player', player: 0 }, op, value, duration };
 }
 
 test('same seed and actions produce identical states and ordered events', () => {
   function replay() {
     const state = createMatchState();
     const deck = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-    const initial = dispatch(state, { type: 'startMatch', seed: 73, decks: [deck, deck] });
-    const second = dispatch(initial.state, { type: 'endTurn', player: initial.state.activePlayer });
-    const third = dispatch(second.state, { type: 'endTurn', player: second.state.activePlayer });
+    const initial = dispatch(state, { type: 'startMatch', seed: 73, decks: [deck, deck] }, catalog);
+    const second = dispatch(initial.state, { type: 'endTurn', player: initial.state.activePlayer }, catalog);
+    const third = dispatch(second.state, { type: 'endTurn', player: second.state.activePlayer }, catalog);
     return [initial, second, third];
   }
   expect(replay()).toEqual(replay());
@@ -43,16 +44,16 @@ test('dispatch does not mutate deeply frozen states or action decks', () => {
   const snapshot = structuredClone(initial);
   freeze(initial);
   freeze(action);
-  const start = dispatch(initial, action);
+  const start = dispatch(initial, action, catalog);
   expect(initial).toEqual(snapshot);
   freeze(start.state);
-  expect(() => dispatch(start.state, { type: 'endTurn', player: start.state.activePlayer })).not.toThrow();
-  expect(() => dispatch(start.state, { type: 'concede', player: start.state.activePlayer })).not.toThrow();
+  expect(() => dispatch(start.state, { type: 'endTurn', player: start.state.activePlayer }, catalog)).not.toThrow();
+  expect(() => dispatch(start.state, { type: 'concede', player: start.state.activePlayer }, catalog)).not.toThrow();
 });
 
 test('opening deal is 3 / 4 plus coin, followed by the first turn draw', () => {
   const deck = Array.from({ length: 30 }, (_, index) => `card-${index}`);
-  const { state, events } = dispatch(createMatchState(), { type: 'startMatch', seed: 42, decks: [deck, deck] });
+  const { state, events } = dispatch(createMatchState(), { type: 'startMatch', seed: 42, decks: [deck, deck] }, catalog);
   const first = state.activePlayer;
   const second = nextPlayer(state);
   const turnStart = events.findIndex((event) => event.type === 'turnStarted');
@@ -74,7 +75,7 @@ test('mana grows to ten, resets spending and never exceeds the cap', () => {
   let state = started();
   for (let index = 0; index < 24; index += 1) {
     state.players[state.activePlayer].manaSpent = 1;
-    const result = dispatch(state, { type: 'endTurn', player: state.activePlayer });
+    const result = dispatch(state, { type: 'endTurn', player: state.activePlayer }, catalog);
     state = result.state;
     expect(state.players[state.activePlayer].manaSpent).toBe(0);
     expect(state.players[state.activePlayer].manaCrystals).toBe(Math.min(10, Math.ceil(state.turn / 2)));
@@ -103,7 +104,7 @@ test('temporary maxMana applies for one turn and all temporary stats expire', ()
   player.hero.maxHealth.modifiers.push(modifier('add', 5, 'thisTurn'));
   for (const stat of Object.values(player.stats)) stat.modifiers.push(modifier('add', 0, 'thisTurn'));
   expect(player.manaCrystals).toBe(25);
-  state = dispatch(state, { type: 'endTurn', player: state.activePlayer }).state;
+  state = dispatch(state, { type: 'endTurn', player: state.activePlayer }, catalog).state;
   expect(getStat(state.players[target].stats.maxMana)).toBe(20);
   expect(state.players[target].manaCrystals).toBe(20);
   for (const owner of state.players) {
@@ -120,7 +121,7 @@ test('empty decks deal fatigue 1, 2, 3 in order and armor absorbs damage first',
   state.players[target].deck = [];
   state.players[target].stats.drawsPerTurn.base = 3;
   state.players[target].hero.armor = 2;
-  const result = dispatch(state, { type: 'endTurn', player: state.activePlayer });
+  const result = dispatch(state, { type: 'endTurn', player: state.activePlayer }, catalog);
   expect(result.events.filter((event) => event.type === 'fatigueDamage').map((event) => event.amount))
     .toEqual([1, 2, 3]);
   expect(result.events.filter((event) => event.type === 'heroDamaged')).toEqual([
@@ -139,7 +140,7 @@ test('a card drawn with a full hand goes to the graveyard with a burn event', ()
   const player = state.players[target];
   player.stats.handLimit.base = player.hand.length;
   const top = player.deck[0]!;
-  const result = dispatch(state, { type: 'endTurn', player: state.activePlayer });
+  const result = dispatch(state, { type: 'endTurn', player: state.activePlayer }, catalog);
   expect(result.state.players[target].hand).toEqual(player.hand);
   expect(result.state.players[target].graveyard).toEqual([top]);
   expect(result.state.players[target].deck).toEqual(player.deck.slice(1));
@@ -152,7 +153,7 @@ test('lethal fatigue ends the match and stops further draws', () => {
   state.players[target].deck = [];
   state.players[target].hero.damage = 29;
   state.players[target].stats.drawsPerTurn.base = 3;
-  const result = dispatch(state, { type: 'endTurn', player: state.activePlayer });
+  const result = dispatch(state, { type: 'endTurn', player: state.activePlayer }, catalog);
   expect(result.state.winner).toBe(state.activePlayer);
   expect(result.state.players[target].fatigue).toBe(1);
   expect(result.events.at(-1)).toEqual({ type: 'matchEnded', winner: state.activePlayer });
@@ -164,14 +165,14 @@ test('simultaneous deaths from expiring maxHealth modifiers produce a draw', () 
     player.hero.damage = 30;
     player.hero.maxHealth.modifiers.push(modifier('add', 1, 'thisTurn'));
   }
-  const result = dispatch(state, { type: 'endTurn', player: state.activePlayer });
+  const result = dispatch(state, { type: 'endTurn', player: state.activePlayer }, catalog);
   expect(result.state.winner).toBe('draw');
   expect(result.events.map((event) => event.type)).toEqual(['turnEnded', 'matchEnded']);
 });
 
 test('concede awards victory to the opponent and all subsequent actions fail unchanged', () => {
   const state = started();
-  const result = dispatch(state, { type: 'concede', player: state.activePlayer });
+  const result = dispatch(state, { type: 'concede', player: state.activePlayer }, catalog);
   expect(result.state.winner).toBe(nextPlayer(state));
   expect(result.events).toEqual([{ type: 'matchEnded', winner: nextPlayer(state) }]);
   freeze(result.state);
@@ -180,7 +181,7 @@ test('concede awards victory to the opponent and all subsequent actions fail unc
     { type: 'startMatch', seed: 1, decks: [[], []] },
   ];
   for (const action of actions) {
-    const actual = dispatch(result.state, action);
+    const actual = dispatch(result.state, action, catalog);
     expect(actual.error).toBeDefined();
     expect(actual.state).toBe(result.state);
     expect(actual.events).toEqual([]);
@@ -189,8 +190,8 @@ test('concede awards victory to the opponent and all subsequent actions fail unc
 
 test('turn actions before start and repeated start are rejected', () => {
   const blank = createMatchState();
-  expect(dispatch(blank, { type: 'endTurn', player: blank.activePlayer }).error).toBeDefined();
-  expect(dispatch(blank, { type: 'concede', player: blank.activePlayer }).error).toBeDefined();
+  expect(dispatch(blank, { type: 'endTurn', player: blank.activePlayer }, catalog).error).toBeDefined();
+  expect(dispatch(blank, { type: 'concede', player: blank.activePlayer }, catalog).error).toBeDefined();
   const state = started();
-  expect(dispatch(state, { type: 'startMatch', seed: 1, decks: [[], []] }).error).toBeDefined();
+  expect(dispatch(state, { type: 'startMatch', seed: 1, decks: [[], []] }, catalog).error).toBeDefined();
 });

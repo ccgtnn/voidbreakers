@@ -6,3 +6,7 @@ export { dispatch } from './dispatch';
 export type { Action, DispatchResult } from './dispatch';
 export type { StartMatchAction } from './start';
 export type { MatchEvent } from './events';
+export { createEffectApi } from './kernel/index';
+export { createCardInstance, createMinion, getMinionHealth } from './entities/create';
+export { createStat } from './stats';
+export type { CardCatalog, EntityStats, MinionState, WeaponState, StoredStatus, RegisteredTrigger } from './entities/types';

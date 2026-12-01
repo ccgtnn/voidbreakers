@@ -1,9 +1,9 @@
 import type { MatchState } from './state';
 import type { MatchEvent } from './events';
 import { getStat } from './stats';
-import type { Stat } from './stats';
 import { drawCards } from './draw';
 import { checkWinner } from './rules';
+import { expireTurn } from './entities/expiry';
 
 export function beginTurn(state: MatchState, events: MatchEvent[]): void {
   state.turn += 1;
@@ -13,17 +13,20 @@ export function beginTurn(state: MatchState, events: MatchEvent[]): void {
   const previous = owner.manaCrystals;
   owner.manaCrystals = Math.min(getStat(owner.stats.maxMana), previous + getStat(owner.stats.manaPerTurn));
   owner.manaSpent = 0;
+  for (const participant of state.players) {
+    for (const name of Object.keys(participant.counters)) {
+      if (name.endsWith('ThisTurn')) participant.counters[name] = 0;
+    }
+  }
+  for (const minion of owner.board) minion.attacksThisTurn = 0;
   events.push({ type: 'manaGained', player, amount: owner.manaCrystals - previous, manaCrystals: owner.manaCrystals });
   drawCards(state, player, getStat(owner.stats.drawsPerTurn), events);
 }
 
 export function endTurn(state: MatchState, events: MatchEvent[]): void {
   events.push({ type: 'turnEnded', player: state.activePlayer, turn: state.turn });
+  expireTurn(state);
   for (const player of state.players) {
-    const stats: Stat[] = [player.hero.maxHealth, ...Object.values(player.stats)];
-    for (const stat of stats) {
-      stat.modifiers = stat.modifiers.filter((modifier) => modifier.duration !== 'thisTurn');
-    }
     player.manaCrystals = Math.min(player.manaCrystals, getStat(player.stats.maxMana));
   }
   if (checkWinner(state, events)) return;

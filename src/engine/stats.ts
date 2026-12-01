@@ -1,9 +1,11 @@
+import type { Duration, EntityRef, StatOp } from '../effects/index';
+
 export interface Modifier {
   id: string;
-  source: string;
-  op: 'add' | 'set';
+  source: EntityRef;
+  op: StatOp;
   value: number;
-  duration: 'permanent' | 'thisTurn';
+  duration: Duration;
 }
 
 export interface Stat {
@@ -11,13 +13,21 @@ export interface Stat {
   modifiers: Modifier[];
 }
 
+export const createStat = (base: number): Stat => ({ base, modifiers: [] });
+
 export function getStat(stat: Stat): number {
   let value = stat.base;
   for (const modifier of stat.modifiers) {
     if (modifier.op === 'set') value = modifier.value;
   }
-  for (const modifier of stat.modifiers) {
-    if (modifier.op === 'add') value += modifier.value;
+  for (const op of ['multiply', 'add', 'max', 'min'] as const) {
+    for (const modifier of stat.modifiers) {
+      if (modifier.op !== op) continue;
+      if (op === 'multiply') value *= modifier.value;
+      if (op === 'add') value += modifier.value;
+      if (op === 'max') value = Math.max(value, modifier.value);
+      if (op === 'min') value = Math.min(value, modifier.value);
+    }
   }
-  return Math.max(0, value);
+  return Math.max(0, Math.floor(value));
 }

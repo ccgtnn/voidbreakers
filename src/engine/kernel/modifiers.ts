@@ -1,0 +1,46 @@
+import type { EffectApi } from '../../effects/index';
+import { entityStat, resolveEntity } from '../entities/resolve';
+import { getStat } from '../stats';
+import { getMinionHealth } from '../entities/create';
+import type { KernelContext } from './context';
+
+export function modifierOperations({ state, catalog }: KernelContext): Pick<EffectApi,
+  'addModifier' | 'addStatus' | 'removeStatus' | 'hasStatus' | 'spellDamage' | 'addTrigger'> {
+  return {
+    addModifier(target, name, op, value, duration, source) {
+      const entity = resolveEntity(state, target);
+      if (!entity) return;
+      const stat = entityStat(entity, name, catalog, true);
+      stat.modifiers.push({ id: `modifier-${state.nextModifierId++}`, op, value,
+        duration: structuredClone(duration), source: structuredClone(source) });
+    },
+    addStatus(target, status, duration, source) {
+      const entity = resolveEntity(state, target);
+      if (entity?.kind !== 'hero' && entity?.kind !== 'minion') return;
+      entity.value.statuses.push({ status, duration: structuredClone(duration), source: structuredClone(source) });
+    },
+    removeStatus(target, status) {
+      const entity = resolveEntity(state, target);
+      if (entity?.kind !== 'hero' && entity?.kind !== 'minion') return;
+      entity.value.statuses = entity.value.statuses.filter((entry) => entry.status !== status);
+    },
+    hasStatus(target, status) {
+      const entity = resolveEntity(state, target);
+      return (entity?.kind === 'hero' || entity?.kind === 'minion')
+        && entity.value.statuses.some((entry) => entry.status === status);
+    },
+    spellDamage(player) {
+      const owner = state.players[player];
+      if (!owner) return 0;
+      const bonus = owner.stats.spellDamage ? getStat(owner.stats.spellDamage) : 0;
+      return owner.board.filter((minion) => !minion.destroyed && getMinionHealth(minion) > 0)
+        .reduce((total, minion) => total + minion.keywords.reduce((amount, keyword) => amount
+          + (keyword === 'spellDamage' ? 1 : typeof keyword === 'object' ? keyword.amount : 0), 0), bonus);
+    },
+    addTrigger(owner, ability, once, source) {
+      const entity = resolveEntity(state, owner);
+      if (!entity) return;
+      (entity.value.triggers ??= []).push({ ability: structuredClone(ability), once, source: structuredClone(source) });
+    },
+  };
+}

@@ -1,0 +1,17 @@
+import type { EffectApi } from '../../effects/index';
+import type { MatchState } from '../state';
+import type { CardCatalog } from '../entities/types';
+import type { MatchEvent } from '../events';
+import { combatOperations } from './combat';
+import { modifierOperations } from './modifiers';
+import { resourceOperations } from './resources';
+import { query } from './query';
+
+/** Mutates a working state; callers outside dispatch must explicitly clone first. */
+export function createEffectApi(state: MatchState, catalog: CardCatalog, events: MatchEvent[]): EffectApi {
+  const context = { state, catalog, events };
+  return {
+    ...combatOperations(context), ...modifierOperations(context), ...resourceOperations(context),
+    query: (filter, effectContext) => query(state, catalog, filter, effectContext),
+  };
+}

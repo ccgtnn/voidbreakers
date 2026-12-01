@@ -10,7 +10,7 @@ export function drawCards(state: MatchState, player: PlayerId, count: number, ev
     if (card) {
       const burned = owner.hand.length >= getStat(owner.stats.handLimit);
       (burned ? owner.graveyard : owner.hand).push(card);
-      events.push({ type: burned ? 'cardBurned' : 'cardDrawn', player, card: { ...card } });
+      events.push({ type: burned ? 'cardBurned' : 'cardDrawn', player, card: structuredClone(card) });
     } else {
       owner.fatigue += 1;
       const amount = owner.fatigue;
