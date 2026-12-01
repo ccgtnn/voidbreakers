@@ -65,7 +65,8 @@ function violations(file: string, text: string): string[] {
   if (!/\.(?:ts|vue|css)$/.test(file)) return errors;
   for (const specifier of importsIn(file, text)) {
     if (!specifier.startsWith('.')) {
-      if (specifier !== 'vue') errors.push(`${file}: unsupported import ${specifier}`);
+      const allowsVue = zone === 'ui' || path.join('/') === 'main.ts';
+      if (specifier !== 'vue' || !allowsVue) errors.push(`${file}: unsupported import ${specifier}`);
       continue;
     }
     const target = relative(root, resolve(dirname(file), specifier)).split(sep);
@@ -86,6 +87,9 @@ test('source files respect zone dependencies, public entries and hygiene', () =>
 });
 
 test('boundary guard rejects forbidden dependencies and private imports', () => {
+  expect(violations(resolve(root, 'engine/check.ts'), "import 'vue';")).not.toEqual([]);
+  expect(violations(resolve(root, 'ui/check.ts'), "import 'vue';")).toEqual([]);
+  expect(violations(resolve(root, 'main.ts'), "import 'vue';")).toEqual([]);
   expect(violations(resolve(root, 'shared/check.ts'), "import '../engine/index';")).not.toEqual([]);
   expect(violations(resolve(root, 'ai/check.ts'), "export * from '../engine/private';")).not.toEqual([]);
   expect(violations(resolve(root, 'ai/check.ts'), "const load = () => import('../content/index');")).not.toEqual([]);
