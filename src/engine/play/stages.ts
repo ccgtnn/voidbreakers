@@ -1,7 +1,7 @@
 import { runEffects } from '../../effects/index';
 import { createMinion } from '../entities/create';
 import { createStat } from '../stats';
-import { destroyWeapon, processDeaths } from '../deaths';
+import { destroyWeapon } from '../deaths';
 import type { PlayStage } from './context';
 
 export const announce: PlayStage = ({ state, action, card, definition, events }) => {
@@ -36,11 +36,15 @@ export const move: PlayStage = ({ state, action, card, definition, events, effec
     events.push({ type: 'weaponEquipped', player: action.player, instanceId: card.instanceId, cardId: card.cardId });
   }
 };
-export const resolve: PlayStage = ({ state, action, card, definition, effect }) => {
+export const resolve: PlayStage = ({ state, action, card, definition, effect, events, triggers }) => {
   const trigger = definition.type === 'spell' ? 'spell' : 'battlecry';
   for (const ability of definition.abilities) {
     if (ability.trigger.on === trigger) runEffects(ability.effects, effect);
   }
-  if (definition.type === 'spell') state.players[action.player].graveyard.push(card);
+  if (definition.type === 'spell') {
+    events.push({ type: 'spellResolved', player: action.player, card: structuredClone(card) });
+    state.players[action.player].graveyard.push(card);
+  }
+  triggers.drain();
 };
-export const aftermath: PlayStage = ({ state, events }) => processDeaths(state, events);
+export const aftermath: PlayStage = ({ triggers }) => triggers.settle();

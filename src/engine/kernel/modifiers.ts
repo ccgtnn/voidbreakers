@@ -40,7 +40,8 @@ export function modifierOperations({ state, catalog }: KernelContext): Pick<Effe
     addTrigger(owner, ability, once, source) {
       const entity = resolveEntity(state, owner);
       if (!entity) return;
-      (entity.value.triggers ??= []).push({ ability: structuredClone(ability), once, source: structuredClone(source) });
+      (entity.value.triggers ??= []).push({ ability: structuredClone(ability), once, source: structuredClone(source),
+        ...(owner.kind === 'player' || owner.kind === 'hero' ? { instanceId: state.nextInstanceId++ } : {}) });
     },
   };
 }

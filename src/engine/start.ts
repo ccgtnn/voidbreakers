@@ -11,7 +11,7 @@ export interface StartMatchAction {
   decks: [string[], string[]];
 }
 
-export function startMatch(state: MatchState, action: StartMatchAction, events: MatchEvent[]): void {
+export function startMatch(state: MatchState, action: StartMatchAction, events: MatchEvent[], settle: () => void = () => {}): void {
   state.rng = createRng(action.seed);
   for (const player of [0, 1] as const) {
     const cards = action.decks[player].map((cardId) => createCardInstance(state.nextInstanceId++, cardId));
@@ -29,5 +29,6 @@ export function startMatch(state: MatchState, action: StartMatchAction, events: 
     state.players[second].hand.push(card);
     events.push({ type: 'cardDrawn', player: second, card: structuredClone(card) });
   }
-  beginTurn(state, events);
+  settle();
+  if (state.winner === null) beginTurn(state, events, settle);
 }

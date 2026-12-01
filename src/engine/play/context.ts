@@ -1,3 +1,4 @@
+import type { TriggerProcessor } from '../triggers/index';
 import type { CardDef, EffectContext, EntityRef } from '../../effects/index';
 import type { CardCatalog, CardInstance } from '../entities/types';
 import type { MatchState, PlayerId } from '../state';
@@ -19,5 +20,6 @@ export interface PlayContext {
   definition: CardDef;
   effect: EffectContext;
   cost: number;
+  triggers: TriggerProcessor;
 }
 export type PlayStage = (context: PlayContext) => string | void;

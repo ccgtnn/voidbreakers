@@ -1,3 +1,5 @@
+import { createTriggerProcessor } from '../triggers/index';
+import type { TriggerProcessor } from '../triggers/index';
 import { createEffectApi } from '../kernel/index';
 import type { CardCatalog } from '../entities/types';
 import type { MatchState } from '../state';
@@ -11,13 +13,14 @@ export type { PlayCardAction } from './context';
 export const playStages: readonly PlayStage[] = [validate, announce, pay, move, resolve, aftermath];
 
 export function playCard(state: MatchState, action: PlayCardAction, catalog: CardCatalog,
-  events: MatchEvent[], stages = playStages): string | undefined {
+  events: MatchEvent[], stages = playStages, triggers?: TriggerProcessor): string | undefined {
   const card = state.players[action.player].hand.find((entry) => entry.instanceId === action.instanceId);
   if (!card) return 'Card is not in hand';
   const definition = catalog.get(card.cardId);
   if (!definition) return 'Unknown card';
   const context: PlayContext = {
     state, action, catalog, events, card, definition, cost: 0,
+    triggers: triggers ?? createTriggerProcessor(state, catalog, events),
     effect: { api: createEffectApi(state, catalog, events, true), player: action.player,
       source: { kind: 'card', player: action.player, instanceId: card.instanceId, zone: 'hand' },
       sourceType: definition.type, ...(action.target ? { chosenTarget: action.target } : {}) },

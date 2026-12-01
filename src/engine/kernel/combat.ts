@@ -13,7 +13,7 @@ export function combatOperations({ state, events, deferWinner }: KernelContext):
       if (!entity || !amount) return;
       if ((entity.kind === 'hero' || entity.kind === 'minion')
           && entity.value.statuses.some((entry) => entry.status === 'immune')) return;
-      if (entity.kind === 'hero') damageHero(state, target.player, amount, events, !deferWinner);
+      if (entity.kind === 'hero') damageHero(state, target.player, amount, events, !deferWinner, source);
       else if (entity.kind === 'minion') {
         const minion = entity.value;
         if (minion.keywords.includes('divineShield')) {

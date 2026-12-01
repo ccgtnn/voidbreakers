@@ -8,7 +8,7 @@ import type { AttackAction } from './combat/validate';
 import { endTurn } from './turn';
 import { playCard } from './play/index';
 import type { PlayCardAction } from './play/index';
-import { processDeaths } from './deaths';
+import { createTriggerProcessor } from './triggers/index';
 import { checkWinner } from './rules';
 import type { CardCatalog } from './entities/types';
 
@@ -37,7 +37,8 @@ export function dispatch(state: MatchState, action: Action, catalog: CardCatalog
   }
   const next = action.type === 'startMatch' ? createMatchState() : structuredClone(state);
   const events: MatchEvent[] = [];
-  if (action.type === 'startMatch') startMatch(next, action, events);
+  const triggers = createTriggerProcessor(next, catalog, events);
+  if (action.type === 'startMatch') startMatch(next, action, events, triggers.settle);
   else if (action.type === 'concede') {
     next.winner = action.player === 0 ? 1 : 0;
     events.push({ type: 'matchEnded', winner: next.winner });
@@ -47,10 +48,10 @@ export function dispatch(state: MatchState, action: Action, catalog: CardCatalog
     if (error) return { state, events: [], error };
   }
   else if (action.type === 'playCard') {
-    const error = playCard(next, action, catalog, events);
+    const error = playCard(next, action, catalog, events, undefined, triggers);
     if (error) return { state, events: [], error };
   }
-  else if (!checkWinner(next, events)) endTurn(next, events);
-  processDeaths(next, events);
+  else if (!checkWinner(next, events)) endTurn(next, events, triggers.settle);
+  if (action.type !== 'concede') triggers.settle();
   return { state: next, events };
 }
