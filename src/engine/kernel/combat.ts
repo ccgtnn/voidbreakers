@@ -1,16 +1,17 @@
 import type { EffectApi } from '../../effects/index';
 import { resolveEntity } from '../entities/resolve';
+import { destroyWeapon } from '../deaths';
 import { damageHero } from '../damage';
 import type { KernelContext } from './context';
 import { quantity } from './context';
 
-export function combatOperations({ state, events }: KernelContext): Pick<EffectApi, 'damage' | 'heal' | 'destroy'> {
+export function combatOperations({ state, events, deferWinner }: KernelContext): Pick<EffectApi, 'damage' | 'heal' | 'destroy'> {
   return {
     damage(source, target, amount) {
       const entity = resolveEntity(state, target);
       amount = quantity(amount);
       if (!entity || !amount) return;
-      if (entity.kind === 'hero') damageHero(state, target.player, amount, events);
+      if (entity.kind === 'hero') damageHero(state, target.player, amount, events, !deferWinner);
       else if (entity.kind === 'minion') {
         const minion = entity.value;
         if (minion.keywords.includes('divineShield')) {
@@ -33,9 +34,7 @@ export function combatOperations({ state, events }: KernelContext): Pick<EffectA
       const entity = resolveEntity(state, target);
       if (!entity) return;
       if (entity.kind === 'weapon') {
-        state.players[target.player].weapon = null;
-        events.push({ type: 'weaponDestroyed', player: target.player,
-          instanceId: entity.value.instanceId, cardId: entity.value.cardId });
+        destroyWeapon(state, target.player, events);
       } else entity.value.destroyed = true;
     },
   };

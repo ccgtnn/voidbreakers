@@ -16,5 +16,8 @@ export type MatchEvent =
   | { type: 'healed'; target: EntityRef; amount: number }
   | { type: 'armorGained' | 'armorLost'; player: PlayerId; amount: number }
   | { type: 'minionSummoned'; player: PlayerId; target: EntityRef; cardId: string }
+  | { type: 'cardPlayed'; player: PlayerId; card: CardInstance; target?: EntityRef }
+  | { type: 'minionDied'; player: PlayerId; instanceId: number; cardId: string }
+  | { type: 'weaponEquipped'; player: PlayerId; instanceId: number; cardId: string }
   | { type: 'weaponDestroyed'; player: PlayerId; instanceId: number; cardId: string }
   | { type: 'matchEnded'; winner: Exclude<Winner, null> };

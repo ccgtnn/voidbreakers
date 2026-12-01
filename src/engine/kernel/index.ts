@@ -8,8 +8,8 @@ import { resourceOperations } from './resources';
 import { query } from './query';
 
 /** Mutates a working state; callers outside dispatch must explicitly clone first. */
-export function createEffectApi(state: MatchState, catalog: CardCatalog, events: MatchEvent[]): EffectApi {
-  const context = { state, catalog, events };
+export function createEffectApi(state: MatchState, catalog: CardCatalog, events: MatchEvent[], deferWinner = false): EffectApi {
+  const context = { state, catalog, events, deferWinner };
   return {
     ...combatOperations(context), ...modifierOperations(context), ...resourceOperations(context),
     query: (filter, effectContext) => query(state, catalog, filter, effectContext),

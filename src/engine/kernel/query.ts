@@ -32,7 +32,7 @@ function matches(entity: ResolvedEntity, filter: Filter, player: PlayerId,
   if (filter.side && filter.side !== 'any' && (ref.player === player) !== (filter.side === 'friendly')) return false;
   if (filter.kind && (filter.kind === 'character'
     ? kind !== 'minion' && kind !== 'hero' : kind !== filter.kind)) return false;
-  if (filter.zone && (ref.zone ?? 'board') !== filter.zone) return false;
+  if ((ref.zone ?? 'board') !== (filter.zone ?? 'board')) return false;
   if (filter.excludeSource && sameEntity(ref, source)) return false;
   if (filter.adjacentTo && !adjacent(state, ref, filter.adjacentTo)) return false;
   const card = 'cardId' in value ? catalog.get(value.cardId) : undefined;

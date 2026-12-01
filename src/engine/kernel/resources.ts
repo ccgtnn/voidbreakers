@@ -1,12 +1,13 @@
 import type { EffectApi } from '../../effects/index';
 import { nextRandom } from '../../shared/index';
+import { destroyWeapon } from '../deaths';
 import { drawCards } from '../draw';
 import { createCardInstance, createMinion } from '../entities/create';
 import { getStat } from '../stats';
 import type { KernelContext } from './context';
 import { quantity } from './context';
 
-export function resourceOperations({ state, catalog, events }: KernelContext): Pick<EffectApi,
+export function resourceOperations({ state, catalog, events, deferWinner }: KernelContext): Pick<EffectApi,
   'random' | 'getArmor' | 'gainArmor' | 'loseArmor' | 'draw' | 'summon' | 'createCard' | 'destroyWeapon' | 'counter'> {
   return {
     random: () => nextRandom(state.rng),
@@ -26,7 +27,7 @@ export function resourceOperations({ state, catalog, events }: KernelContext): P
       if (amount) events.push({ type: 'armorLost', player, amount });
     },
     draw(player, count) {
-      if (state.players[player]) drawCards(state, player, quantity(count), events);
+      if (state.players[player]) drawCards(state, player, quantity(count), events, !deferWinner);
     },
     summon(player, cardId) {
       const owner = state.players[player];
@@ -53,11 +54,7 @@ export function resourceOperations({ state, catalog, events }: KernelContext): P
       events.push({ type: 'cardCreated', player, zone, card: structuredClone(card) });
     },
     destroyWeapon(player) {
-      const owner = state.players[player];
-      if (!owner?.weapon) return;
-      const { instanceId, cardId } = owner.weapon;
-      owner.weapon = null;
-      events.push({ type: 'weaponDestroyed', player, instanceId, cardId });
+      destroyWeapon(state, player, events);
     },
     counter: (name, player) => state.players[player]?.counters[name] ?? 0,
   };
