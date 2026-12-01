@@ -83,8 +83,8 @@ export const mageCards: CardDef[] = [
     id: 'mage-10', name: 'Конус стужи', type: 'spell', cost: 3,
     class: 'mage', faction: 'choir', rarity: 'common', keywords: [], auras: [],
     abilities: [{ trigger: { on: 'spell' }, effects: [
-      { type: 'damage', target: { type: 'chosenAndAdjacent', filter: { side: 'any', kind: 'minion' } }, amount: 1 },
       { type: 'addStatus', target: { type: 'chosenAndAdjacent', filter: { side: 'any', kind: 'minion' } }, ...frozen },
+      { type: 'damage', target: { type: 'chosenAndAdjacent', filter: { side: 'any', kind: 'minion' } }, amount: 1 },
     ] }],
     tags: ['freeze', 'aoe'],
   },
