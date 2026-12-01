@@ -21,7 +21,9 @@ export const effectHandlers: EffectHandlers = Object.freeze({
   if: (effect, context, run) => {
     run(matchesCondition(effect.condition, context) ? effect.then : effect.else ?? [], context);
   },
-  discover: () => { throw new UnsupportedEffectError('discover'); },
+  discover: (effect, context) => {
+    context.api.discover(context.player, effect.pool, effect.then ?? [], context);
+  },
 });
 
 export function runEffects(effects: readonly Effect[], context: EffectContext): void {

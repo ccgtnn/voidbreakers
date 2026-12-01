@@ -7,3 +7,4 @@ export { runEffects, effectHandlers, UnsupportedEffectError } from './run/index'
 export { validTargets, requiresTarget, resolveAuraTargets } from './run/targets';
 export { evaluateValue } from './run/values';
 export { describeCard } from './text/index';
+export { validateCard } from './validate';

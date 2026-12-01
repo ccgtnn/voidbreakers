@@ -1,4 +1,4 @@
-import type { CardPosition } from './types/effects';
+import type { CardPosition, DiscoverPool, Effect } from './types/effects';
 import type { Ability } from './types/cards';
 import type {
   CardType, Duration, EntityRef, Filter, PlayerId, StatName, StatOp, StatusName,
@@ -14,6 +14,7 @@ export interface EffectApi {
   gainArmor(player: PlayerId, amount: number): void;
   loseArmor(player: PlayerId, amount: number): void;
   draw(player: PlayerId, count: number): void;
+  discover(player: PlayerId, pool: DiscoverPool, then: Effect[], context: EffectContext): void;
   destroy(target: EntityRef): void;
   addModifier(target: EntityRef, stat: StatName, op: StatOp, value: number,
     duration: Duration, source: EntityRef): void;
