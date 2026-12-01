@@ -19,7 +19,7 @@ test('cardDrawn target is the drawn card and can be modified by an entity trigge
   ]), false, hero(1));
   const result = f.end();
   expect(result.state.players[1].hand[0]!.stats.attack!.modifiers[0]!.value).toBe(7);
-  expect(result.state.players[1].hand[0]!.stats.attack!.modifiers[0]!.source).toEqual({ ...source, zone: 'board' });
+  expect(result.state.players[1].hand[0]!.stats.attack!.modifiers[0]!.source).toEqual(hero(1));
 });
 
 test('minionSummoned supplies the summoned minion as eventTarget', () => {

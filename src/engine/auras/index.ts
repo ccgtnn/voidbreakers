@@ -1,0 +1,44 @@
+import { evaluateValue, resolveAuraTargets } from '../../effects/index';
+import type { EffectContext, EntityRef } from '../../effects/index';
+import type { MatchState } from '../state';
+import type { CardCatalog } from '../entities/types';
+import { statCollections } from '../entities/collections';
+import { expireSources } from '../entities/expiry';
+import { getMinionHealth } from '../entities/create';
+import { entityStat, resolveEntity } from '../entities/resolve';
+import { createEffectApi } from '../kernel/index';
+import { getStat } from '../stats';
+
+/** Rebuild, never incrementally stack. Stable IDs do not consume the ordinary modifier sequence. */
+export function refreshAuras(state: MatchState, catalog: CardCatalog): void {
+  expireSources(state);
+  for (const { stats } of statCollections(state)) {
+    for (const stat of stats) stat.modifiers = stat.modifiers.filter((entry) => !entry.aura);
+  }
+  const sources = state.players.flatMap((owner, player) => [
+    ...owner.board.filter((minion) => !minion.destroyed && getMinionHealth(minion) > 0
+      && !minion.statuses.some((entry) => entry.status === 'silenced'))
+      .map((value) => ({ value, source: { kind: 'minion', player, instanceId: value.instanceId, zone: 'board' } as EntityRef })),
+    ...(owner.weapon && !owner.weapon.destroyed && getStat(owner.weapon.stats.durability) > 0
+      ? [{ value: owner.weapon, source: { kind: 'weapon', player, instanceId: owner.weapon.instanceId, zone: 'board' } as EntityRef }] : []),
+  ]).sort((a, b) => a.value.instanceId - b.value.instanceId);
+  const api = createEffectApi(state, catalog, [], true);
+  for (const { value, source } of sources) {
+    const definition = catalog.get(value.cardId);
+    if (!definition) continue;
+    const context: EffectContext = { api, player: source.player, source, sourceType: definition.type };
+    definition.auras.forEach((aura, index) => {
+      if (aura.condition === 'whileDamaged' && (!('damage' in value) || value.damage <= 0)) return;
+      if (aura.condition === 'opponentTurn' && state.activePlayer === source.player) return;
+      const amount = evaluateValue(aura.value, context);
+      for (const target of resolveAuraTargets(aura, context)) {
+        const entity = resolveEntity(state, target);
+        if (!entity) continue;
+        entityStat(entity, aura.stat, catalog, true).modifiers.push({
+          id: `aura-${value.instanceId}-${index}-${target.kind}-${target.player}-${target.instanceId ?? ''}`,
+          source: { ...source }, op: aura.op, value: amount, duration: 'permanent', aura: true,
+        });
+      }
+    });
+  }
+}

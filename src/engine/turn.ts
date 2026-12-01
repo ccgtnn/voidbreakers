@@ -8,6 +8,8 @@ import { expireTurn } from './entities/expiry';
 
 export function beginTurn(state: MatchState, events: MatchEvent[], settle: () => void = () => {}): void {
   state.turn += 1;
+  settle();
+  if (state.winner !== null) return;
   const player = state.activePlayer;
   const owner = state.players[player];
   events.push({ type: 'turnStarted', player, turn: state.turn });
@@ -35,6 +37,8 @@ export function endTurn(state: MatchState, events: MatchEvent[], settle: () => v
   if (state.winner !== null) return;
   thawCharacters(state, events);
   expireTurn(state);
+  settle();
+  if (state.winner !== null) return;
   for (const player of state.players) {
     player.manaCrystals = Math.min(player.manaCrystals, getStat(player.stats.maxMana));
   }

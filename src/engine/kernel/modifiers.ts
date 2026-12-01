@@ -1,3 +1,5 @@
+import { expiryFor } from '../entities/expiry';
+import { sourceType } from '../entities/source';
 import type { EffectApi } from '../../effects/index';
 import { entityStat, resolveEntity } from '../entities/resolve';
 import { getStat } from '../stats';
@@ -12,12 +14,12 @@ export function modifierOperations({ state, catalog }: KernelContext): Pick<Effe
       if (!entity) return;
       const stat = entityStat(entity, name, catalog, true);
       stat.modifiers.push({ id: `modifier-${state.nextModifierId++}`, op, value,
-        duration: structuredClone(duration), source: structuredClone(source) });
+        duration: structuredClone(duration), source: structuredClone(source), ...expiryFor(state, target.player, duration) });
     },
     addStatus(target, status, duration, source) {
       const entity = resolveEntity(state, target);
       if (entity?.kind !== 'hero' && entity?.kind !== 'minion') return;
-      entity.value.statuses.push({ status, appliedOnTurn: state.turn, duration: structuredClone(duration), source: structuredClone(source) });
+      entity.value.statuses.push({ status, appliedOnTurn: state.turn, duration: structuredClone(duration), source: structuredClone(source), ...expiryFor(state, target.player, duration) });
     },
     removeStatus(target, status) {
       const entity = resolveEntity(state, target);
@@ -41,6 +43,7 @@ export function modifierOperations({ state, catalog }: KernelContext): Pick<Effe
       const entity = resolveEntity(state, owner);
       if (!entity) return;
       (entity.value.triggers ??= []).push({ ability: structuredClone(ability), once, source: structuredClone(source),
+        sourceType: sourceType(state, catalog, source),
         ...(owner.kind === 'player' || owner.kind === 'hero' ? { instanceId: state.nextInstanceId++ } : {}) });
     },
   };
