@@ -27,7 +27,7 @@ test('modifiers target minion, hero, player, weapon and lazy card stats using ca
   expect(state.players[0].hand[0]!.stats.cost!.modifiers[0]!.source).toEqual(minion);
 });
 
-test('only thisTurn expires across all entity stats/statuses; other durations remain serialized', () => {
+test('thisTurn expires everywhere while longer durations survive the current owner turn', () => {
   const { api, state, summon } = setup();
   const minion = summon(0);
   api.createCard(0, 'unit', 'hand');
@@ -96,8 +96,8 @@ test('triggers store independent ability/source snapshots for source and player;
   api.addTrigger(minion, ability, true, minion);
   api.addTrigger(player, ability, false, minion);
   ability.effects.length = 0;
-  expect(state.players[0].board[0]!.triggers).toEqual([{ ability: snapshot, once: true, source: minion }]);
-  expect(state.players[0].triggers).toEqual([{ ability: snapshot, once: false, source: minion, instanceId: state.nextInstanceId - 1 }]);
+  expect(state.players[0].board[0]!.triggers).toEqual([{ ability: snapshot, once: true, source: minion, sourceType: 'minion' }]);
+  expect(state.players[0].triggers).toEqual([{ ability: snapshot, once: false, source: minion, sourceType: 'minion', instanceId: state.nextInstanceId - 1 }]);
   expect(events).toHaveLength(1);
   api.destroy(minion);
   api.addTrigger(minion, ability, true, hero);

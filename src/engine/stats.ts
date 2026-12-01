@@ -1,6 +1,8 @@
+import type { Expiry } from './entities/expiry';
 import type { Duration, EntityRef, StatOp } from '../effects/index';
 
-export interface Modifier {
+export interface Modifier extends Expiry {
+  aura?: true;
   id: string;
   source: EntityRef;
   op: StatOp;

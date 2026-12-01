@@ -1,145 +1,97 @@
 # engine
 
-Чистые детерминированные функции состояния, действий и очереди событий.
-Публичный контракт — dispatch(state, action, catalog) → { state, events } через index.ts.
-Разрешены зависимости только от публичных API shared и effects.
-Случайность поступает только через RNG из состояния матча, реализованный в shared.
-Запрещены DOM, Vue, таймеры и Math.random.
-Для нового матча вызвать dispatch(createMatchState(), { type: 'startMatch', seed, decks }, catalog).
+Чистый детерминированный контракт через index.ts: dispatch(state, action, catalog) → { state, events, error? }.
+Зависимости только от публичных shared/effects; RNG хранится в MatchState. DOM, Vue, таймеры, Math.random запрещены.
+Новый матч: dispatch(createMatchState(), { type: 'startMatch', seed, decks }, catalog); повторный старт запрещён.
+Все прочие действия несут player: 0 | 1 и разрешены только после старта, до завершения матча.
+Права проверяются до эффектов; отказ возвращает исходный state, [], error. Внутренние функции мутируют рабочую копию.
+endTurn — только активному; concede — любому игроку матча, побеждает соперник. main изменяется только через PR.
+CardCatalog = ReadonlyMap<string, CardDef> из effects, вне MatchState. createEffectApi мутирует state; вне dispatch его клонирует вызывающий.
 
-Каждое действие, кроме startMatch, несёт player: PlayerId (0 | 1).
-Это обязательное правило и для всех новых действий: dispatch проверяет право
-игрока на действие до любых изменений состояния и создания событий.
-endTurn разрешён только активному игроку; отказ возвращает исходное состояние,
-пустой список событий и error. concede разрешён любому игроку во время матча:
-побеждает соперник сдавшегося. До старта и после завершения эти действия запрещены.
+## Сущности и характеристики
+CardInstance: instanceId/cardId, ленивые stats из каталога при первом модификаторе; неизвестный id/отсутствующий stat даёт базу 0.
+MinionState: owner, stats.attack/health/cost, damage, изменяемые keywords/statuses, summonedOnTurn, attacksThisTurn, triggers.
+health — максимум; текущее здоровье = getStat(health) − damage. WeaponState содержит stats.attack/durability.
+hero.health в API = hero.maxHealth; прочие характеристики — hero.stats. Атака героя = stats.attack + атака оружия.
+Игрок: weapon|null, triggers, counters. *ThisTurn сбрасываются в начале хода владельца, *ThisMatch сохраняются.
+Розыгрыш увеличивает cardsPlayed*, spellsCast* для заклинаний, manaSpentThisTurn; смерти — minionsDied*.
+getStat: последний set → multiply → add → max (нижние границы) → min (верхние), затем floor и минимум 0.
+Внутри группы сохраняется порядок массива. Обычные Modifier.id из nextModifierId, aura: true имеет стабильный ID.
 
-Внутренние функции изменяют только рабочую копию состояния, созданную dispatch.
-damage.ts: damageHero(state, player, amount, events) сначала расходует броню,
-затем увеличивает damage героя и создаёт heroDamaged. По умолчанию проверяет
-конец матча сразу; при розыгрыше проверка отложена до фазы смертей, включая усталость от эффектов добора.
-Усталость, а в будущем все атаки и заклинания, наносят урон герою только через
-эту функцию. rules.ts содержит checkWinner; draw.ts отвечает только за добор.
+## Выбор целей и операции
+query применяет AND относительно context.player; character = hero/minion, card = hand/deck/graveyard.
+Без zone выбирается board (hero/player/minion/weapon); off-board карты требуют zone. Соседи — индексы ±1 board.
+keyword берётся из изменяемых keywords существа, иначе каталога; status/damaged — только у hero/minion.
+attackAtLeast учитывает модификаторы; чтение ленивых статов не мутирует state. not обрабатывает effects.
+Удалённые/destroyed/существа с health ≤ 0 не выбираются и не изменяются по EntityRef; погибшие занимают слот до deaths.
+source — атрибуция, может отсутствовать. deferWinner позволяет лечить героя с отложенным летальным уроном до deaths.
+damage игнорирует immune, иначе снимает divineShield (shieldPopped) или даёт minionDamaged/heroDamaged с source.
+damageHero тратит броню перед здоровьем; весь урон герою, включая усталость, идёт через него. По умолчанию проверяет победу сразу.
+При бое, эффектах и обычном доборе проверка отложена до deaths; heal/armorGained/armorLost сообщают фактическое количество.
+destroy помечает существ destroyed; оружие сразу удаляет общим destroyWeapon и переносит в graveyard (также при замене).
+summon добавляет справа только minion из каталога; неизвестный id/занятые boardSlots ничего не делают.
+createCard кладёт в конец; top/bottom/random задают позицию, random использует RNG. Переполнение руки → graveyard/cardBurned.
+Успешные create/draw дают cardCreated/cardDrawn; карты в событиях — независимые снимки. Добор прекращается после конца матча.
+spellDamage = stat игрока + keyword spellDamage живых своих существ: строка +1, объект +amount.
 
-CardCatalog = ReadonlyMap<string, CardDef> из публичного effects; в MatchState каталога нет.
-Каталог нужен для способностей при startMatch/endTurn и для определения карты/базовых характеристик при playCard.
-createEffectApi(state, catalog, events) изменяет переданную рабочую копию; вне dispatch её явно клонирует вызывающий код.
-playCard вызывает runEffects через публичный API effects.
+## Ауры и длительности
+refreshAuras удаляет ВСЕ aura-модификаторы из всех зон, затем применяет ауры по instanceId источников и порядку каталога.
+Источники — живые несилённые существа board и действующее оружие; scope Filter/'source' разрешает resolveAuraTargets из effects.
+value считает evaluateValue; stat/op берутся из ауры. Статы карт создаются лениво; несколько источников складываются без накопления.
+whileDamaged требует damage > 0 источника, opponentTurn — ход противника. Проход однократный, без поиска неподвижной точки.
+Пересчёт — до проверок действия, после move перед resolve, на входе/выходе drain, после каждой способности и в конце dispatch.
+После удаления источников очищается whileSourceAlive; снятие бонусов здоровья проходит через очередную волну смертей.
+Срок модификаторов/статусов фиксируется при наложении (expiresOnTurn); владелец цели, а не источника, определяет окончания ходов.
+thisTurn снимается в конце текущего хода у обеих сторон; nextTurn — в конце следующего хода владельца цели (текущий не считается).
+{ turns: N } — после N окончаний ходов владельца цели, включая текущий его ход, если наложено в нём; чужие окончания не считаются.
+whileSourceAlive снимается после ухода источника с board, немота его не снимает; permanent не истекает.
+Проверяются статы hero/player/minion/weapon и карт hand/deck/graveyard, статусы hero/minion; перемещение карты не продлевает срок.
+addStatus сохраняет appliedOnTurn; removeStatus/hasStatus удаляют/проверяют статусы. frozen исключена из всех общих правил истечения.
+frozen запрещает атаку и снимается в конце хода владельца при appliedOnTurn < state.turn независимо от duration.
+Повторное наложение продлевает заморозку; полное снятие создаёт unfrozen { target }.
 
-CardInstance содержит instanceId/cardId и ленивые stats: первый модификатор создаёт Stat из базы каталога.
-Неизвестные id допустимы в экземплярах (включая coin); отсутствующая базовая характеристика равна 0.
-MinionState хранит owner, stats.attack/health/cost, damage, изменяемую копию keywords, statuses,
-summonedOnTurn, attacksThisTurn и triggers. stats.health — максимум; текущее здоровье = getStat(health) − damage.
-WeaponState хранит attack/durability; hero.health в API обращается к hero.maxHealth, прочие статы — hero.stats.
-Герой имеет stats.attack с базой 0 и attacksThisTurn; его атака в бою складывается с атакой оружия.
-Игрок хранит weapon|null, triggers, counters; ключи *ThisTurn сбрасываются в начале хода владельца,
-ключи *ThisMatch сохраняются. Розыгрыш наполняет cardsPlayed*, spellsCast* и manaSpentThisTurn.
+## Порядок действий
+playCard { player, instanceId, target?, position? }: известная карта руки, стоимость из stats.cost, позиция 0…board.length (справа по умолчанию).
+Стадии: validate → announce → pay → move → resolve → aftermath; перехваты добавляются перед pay. Ошибка стадии откатывает всё действие.
+validate не мутирует state; явно указанная цель обязана входить в validTargets, zone по умолчанию board.
+При обязательной цели без кандидатов spell запрещено, battlecry идёт без chosenTarget; эффекты с выбранной целью пропускаются.
+Существо/оружие сохраняет instanceId/stats карты; source клича — board. Source spell — карта из руки для атрибуции после move.
+resolve выполняет spell/battlecry через runEffects; после эффектов spell даёт spellResolved и уходит в graveyard, затем drain/deaths.
+attack { player, attacker, defender }: своё живое существо/герой против вражеского живого существа/героя board; проверки до изменений.
+frozen/dormant запрещают атаку; stealth запрещает выбор защитника и снимается с атакующего. Видимые живые taunt обязательны.
+Существо атакует один раз (windfury — два), герой — один; в ход появления charge разрешает любые цели, rush — только существ.
+После attackDeclared фиксируются урон/keywords обеих сторон; ответный урон только у существа. immune/щит дают 0 нанесённого урона.
+После обоих ударов poisonous помечает получившее положительный урон существо destroyed; lifesteal лечит героя на нанесённый урон (броня/избыток включены).
+Герой использует keywords оружия из каталога; прочность расходуется permanent add −1. Затем attacksThisTurn++, attackCompleted, drain/deaths.
+Оружие на последней прочности успевает выполнить afterAttack. turnEnd: событие → drain/deaths → thaw/истечение → deaths → смена игрока.
+Начало хода: пересчёт аур → сброс счётчиков/атак и начисление маны → turnStart/drain/deaths → каждый обычный добор с drain/deaths.
+Волна deaths удаляет всех погибших/destroyed по instanceId обоих игроков, переносит карты в graveyard, затем удаляет исчерпанное оружие.
+После всей волны исполняются её deathrattle по instanceId, затем drain и новые волны до стабилизации; лишь затем проверяется победа.
 
-Modifier использует StatOp, Duration и EntityRef из effects; id выдаёт отдельный nextModifierId.
-getStat: последний set → все multiply → все add → все max (нижние границы) → все min (верхние).
-В конце округление вниз и ограничение снизу 0; порядок внутри каждой группы соответствует массиву.
-В конце хода thisTurn удаляется из всех статов (включая карты/оружие) и статусов героев/существ, кроме frozen.
-permanent, nextTurn, {turns}, whileSourceAlive хранятся без истечения; ауры и прочие длительности — следующая задача.
+## Триггеры
+Источники: способности существ/оружия board (activeIn по умолчанию ['board']), карты hand/deck при явном activeIn, addTrigger сущности/игрока.
+spell/battlecry запускает только розыгрыш, deathrattle — только deaths; silenced отключает способности существа, включая хрипы.
+Летальный удар ещё вызывает триггеры до удаления существа; удалённый источник не слушает minionDied.
+Один dispatch: FIFO новых событий, способности события по instanceId владельца, при равенстве каталог перед регистрациями в порядке добавления.
+Новые события эффектов идут в хвост; drain читает только новые. Общий лимит 200 (включая хрипы) на всё действие и обе границы хода.
+201-я попытка даёт одно triggerLimitReached и не исполняется; оставшиеся способности пропускаются, погибшие удаляются.
+addTrigger хранит копии ability/once/исходного source и sourceType его карты при регистрации; у player/hero получает ID из nextInstanceId.
+Сопоставление/порядок/player относятся к владельцу; исполнение регистрации использует исходные source/sourceType, даже после его смерти.
+Для источника без карты тип определяется kind minion/weapon, иначе 'spell'. once удаляется после первого исполнения.
+Обычный EffectContext: player/source владельца, sourceType его карты, eventTarget из таблицы. who по умолчанию source, у оружия — его герой.
+who friendly/enemy/any проверяет субъект; whose — сторону относительно владельца (без поля любую). Без субъекта who не применяется.
+targetKind требует eventTarget, character = hero/minion; cardPlayed сохраняет identity source по instanceId при переходе на board.
+Усталость не имеет source и не вызывает dealtDamage; heroDamaged содержит source только при атрибутированном уроне.
 
-query применяет AND полей относительно context.player; character = hero/minion; card охватывает hand/deck/graveyard.
-Существа существуют только на board; без zone выбираются только сущности на board (hero/player/minion/weapon).
-Карты hand/deck/graveyard доступны только с явно указанной zone. Соседи — индексы ±1 массива board.
-keyword берётся из изменяемого списка существа, для карт/оружия — из каталога; status/damaged — только у героев/существ.
-attackAtLeast учитывает модификаторы; чтение ленивых статов не изменяет состояние. not разбирает effects, не kernel.
-Удалённые, destroyed и существа с health ≤ 0 не выбираются и не изменяются операциями по EntityRef.
-При deferWinner герой с летальным отложенным уроном ещё может лечиться до фазы смертей (lifesteal).
-Гибель существа только отмечается здоровьем; destroy выставляет destroyed, оружие удаляет сразу и переносит на кладбище.
-Погибшие/помеченные занимают слот до фазы смертей. source в операции — атрибуция, он может уже отсутствовать.
-
-damage игнорирует immune; иначе снимает divineShield с shieldPopped либо создаёт minionDamaged; герой получает урон через damageHero.
-heal создаёт healed только с фактически восстановленным количеством; armorGained/armorLost также содержат фактическое.
-summon берёт только minion из каталога и добавляет справа; при boardSlots/неизвестном id — ничего.
-createCard создаёт экземпляр; по умолчанию кладёт в конец, top/bottom/random задают позицию, random использует RNG матча.
-Переполненная рука переносит карту в graveyard с cardBurned; успешное создание даёт cardCreated, draw — cardDrawn.
-Карты в событиях — независимые снимки. draw использует прежнюю усталость и прекращается после конца матча.
-spellDamage = сумма keyword spellDamage (строка даёт +1, объект — amount) живых своих существ + stat игрока.
-addStatus сохраняет appliedOnTurn; removeStatus/hasStatus удаляют/проверяют статусы.
-frozen запрещает атаки и снимается только в конце хода владельца, если appliedOnTurn < state.turn.
-Это правило действует независимо от duration; новое наложение продлевает заморозку до своего срока.
-При полном снятии заморозки создаётся unfrozen { target }.
-addTrigger сохраняет копию ability/once/source у владельца без исполнения; для карт/оружия triggers создаётся лениво.
-addTrigger у игрока/героя также выделяет instanceId из nextInstanceId для порядка срабатывания.
-Ауры и прочие длительности — отдельная задача.
-
-playCard { player, instanceId, target?, position? } разыгрывает известную карту из руки.
-play/index.ts содержит массив функций-стадий: validate → announce → pay → move → resolve → aftermath.
-Будущие секреты и противодействие добавляются новой стадией перед pay, без изменения остальных стадий.
-Стадия отменяет розыгрыш возвратом строки ошибки; dispatch отбрасывает рабочую копию и все события.
-validate ничего не меняет в состоянии; стоимость читается из характеристики cost экземпляра.
-position существа — целый индекс 0…board.length, по умолчанию справа.
-Неизвестная карта (в том числе coin без определения) не разыгрывается.
-При обязательной цели без кандидатов заклинание запрещено; клич существа/оружия выполняется без chosenTarget.
-Эффекты с выбранной целью пропускаются, остальные выполняются.
-Явно переданная цель всегда должна входить в validTargets; zone сравнивается с учётом board по умолчанию.
-Существо/оружие сохраняет instanceId и модифицированные stats карты; source клича — сущность на board.
-source заклинания — card из руки, доступный для атрибуции после move; в кладбище карта попадает после resolve.
-События cardPlayed и minionSummoned содержат независимые снимки.
-
-Фаза deaths.ts вызывается в aftermath и после каждого успешного dispatch.
-Волна смертей удаляет существ с health ≤ 0 или destroyed по возрастанию instanceId среди обоих игроков.
-Карты уходят на кладбище владельца; растут minionsDiedThisTurn/minionsDiedThisMatch.
-Затем уничтожается оружие с durability ≤ 0 или destroyed.
-После удаления всей волны выполняются её deathrattle по instanceId, затем очередь триггеров.
-Эффекты хрипов/триггеров могут создать следующую волну; цикл идёт до стабилизации.
-Победа проверяется после стабилизации всех волн. silenced отключает и хрипы.
-Замена и уничтожение оружия используют общий destroyWeapon, включая перенос в graveyard.
-
-attack { player, attacker, defender } обрабатывается в combat/: validate.ts проверяет все условия до изменений.
-Разрешены только своё живое существо/герой против вражеского живого существа/героя на board.
-frozen/dormant запрещают атаку; stealth запрещает выбор защитника и снимается с атакующего.
-Видимые живые taunt обязательны. Существа имеют одну атаку (windfury — две); герой — одну.
-В ход появления charge разрешает любые цели, rush — только существ. beginTurn сбрасывает счётчики владельца.
-После attackDeclared фиксируются атаки и keywords; обе стороны наносят урон через kernel без проверки победы.
-Ответный урон есть только у защитника-существа. Щит/immune дают нулевой нанесённый урон.
-poisonous отмечает получившее положительный урон существо destroyed после обоих ударов.
-lifesteal лечит героя владельца на урон из damage-события (включая броню и избыточный урон).
-Герой использует боевые keywords оружия из каталога; расход прочности — permanent add −1.
-После увеличения attacksThisTurn создаётся attackCompleted; dispatch запускает фазу смертей.
-
-triggers/ содержит сбор источников, сопоставление событий и процессор очереди.
-Один dispatch использует общий курсор журнала и бюджет 200 срабатываний, включая хрипы.
-resolve розыгрыша сначала выполняет все spell/battlecry, отправляет spellResolved для заклинания,
-затем обрабатывает новые события. После атаки очередь обрабатывается до удаления погибших;
-оружие на последней прочности ещё может выполнить afterAttack.
-В конце хода триггеры и смерти завершаются до истечения thisTurn/снятия frozen и смены игрока.
-В начале хода сначала сбрасываются счётчики и начисляется мана, затем turnStart/смерти,
-затем обычный добор с триггерами/смертями после каждой карты. Каждый шаг дочитывает только новые события.
-События обрабатываются FIFO; способности одного события — по instanceId владельца,
-при равенстве сначала способности каталога, затем зарегистрированные в порядке добавления.
-Новые события эффектов попадают в хвост; очередь опустошается перед фазой смертей.
-
-| trigger.on | Событие журнала | Субъект для who | eventTarget для targetKind | Сторона для whose |
+| trigger.on | Событие | Субъект (who) | eventTarget (targetKind) | Сторона (whose) |
 | --- | --- | --- | --- | --- |
-| damaged | minionDamaged / heroDamaged | Получивший урон | Получивший урон | Получивший урон |
+| damaged | minionDamaged / heroDamaged | Получивший урон | Он же | Получивший урон |
 | dealtDamage | minionDamaged / heroDamaged | Источник урона | Получивший урон | Источник урона |
 | afterAttack | attackCompleted | Атакующий | Защитник | Атакующий |
 | afterSpell | spellResolved | — | — | Заклинатель |
 | turnStart | turnStarted | — | — | Активный игрок |
 | turnEnd | turnEnded | — | — | Активный игрок |
-| cardDrawn | cardDrawn | Добранная карта | Добранная карта | Владелец карты |
-| cardPlayed | cardPlayed | Разыгранная карта | Разыгранная карта | Владелец карты |
-| minionSummoned | minionSummoned | Призванное существо | Призванное существо | Владелец существа |
-| minionDied | minionDied | Погибшее существо | Погибшее существо | Владелец существа |
-
-who по умолчанию source; оружие сравнивается с героем владельца. friendly/enemy/any
-проверяют субъект. whose проверяется относительно владельца триггера; без поля — любая сторона.
-Для событий без субъекта who не применяется. targetKind требует eventTarget;
-character принимает hero/minion. Для cardPlayed сравнение source сохраняет instanceId
-при переходе карты из руки на стол. Усталость не имеет источника: dealtDamage не срабатывает.
-heroDamaged теперь содержит необязательный source, если урон нанесён через EffectApi.damage.
-
-Источники — способности существ/оружия на board (activeIn по умолчанию ['board']),
-карты hand/deck при явном activeIn и зарегистрированные триггеры сущностей/игрока.
-battlecry/spell исполняет только розыгрыш, deathrattle — только фаза смертей.
-silenced отключает все способности существа. Погибшие остаются источниками до удаления
-волны, поэтому реагируют на летальный удар; удалённые не реагируют на minionDied.
-EffectContext содержит player/source владельца, sourceType его карты и eventTarget из таблицы.
-Для player/hero, у которых нет карты, sourceType = 'spell'; сохранённый source регистрации
-остаётся атрибуцией регистрации и не подменяет владельца при исполнении.
-once удаляется после первого исполнения. 201-я попытка не исполняется и создаёт одно
-triggerLimitReached; оставшиеся способности этого действия пропускаются, погибшие удаляются.
+| cardDrawn | cardDrawn | Карта | Она же | Владелец карты |
+| cardPlayed | cardPlayed | Карта | Она же | Владелец карты |
+| minionSummoned | minionSummoned | Существо | Оно же | Владелец существа |
+| minionDied | minionDied | Существо | Оно же | Владелец существа |
