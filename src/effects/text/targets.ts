@@ -1,53 +1,94 @@
 import type { Filter, TargetSpec } from '../types/entities';
-import { keywordNames, statusNames } from './words';
+import { keywordNames, lowerFirst, statusNames } from './words';
 
-type Case = 'accusative' | 'dative';
+export type Case = 'accusative' | 'dative' | 'nominative' | 'genitive';
+// Singular accusative/dative/nominative/genitive, then plural in the same order.
 const nouns = {
-  minion: ['существо', 'существу', 'существам'],
-  hero: ['героя', 'герою', 'героям'],
-  character: ['персонажа', 'персонажу', 'персонажам'],
-  card: ['карту', 'карте', 'картам'],
-  player: ['игрока', 'игроку', 'игрокам'],
-  weapon: ['оружие', 'оружию', 'оружию'],
+  minion: ['существо', 'существу', 'существо', 'существа', 'существ', 'существам', 'существа', 'существ'],
+  hero: ['героя', 'герою', 'герой', 'героя', 'героев', 'героям', 'герои', 'героев'],
+  character: ['персонажа', 'персонажу', 'персонаж', 'персонажа', 'персонажей', 'персонажам', 'персонажи', 'персонажей'],
+  card: ['карту', 'карте', 'карта', 'карты', 'карты', 'картам', 'карты', 'карт'],
+  player: ['игрока', 'игроку', 'игрок', 'игрока', 'игроков', 'игрокам', 'игроки', 'игроков'],
+  weapon: ['оружие', 'оружию', 'оружие', 'оружия', 'оружие', 'оружию', 'оружие', 'оружия'],
+  spell: ['заклинание', 'заклинанию', 'заклинание', 'заклинания', 'заклинания', 'заклинаниям', 'заклинания', 'заклинаний'],
 } as const;
-const classes = { warrior: 'воин', mage: 'маг', neutral: 'нейтральный' };
-const cardTypes = { minion: 'существо', spell: 'заклинание', weapon: 'оружие' };
+const cases: Record<Case, number> = { accusative: 0, dative: 1, nominative: 2, genitive: 3 };
+const adjectives = {
+  enemy: ['вражеское', 'вражескому', 'вражеское', 'вражеского', 'вражеских', 'вражеским', 'вражеские', 'вражеских'],
+  friendly: ['ваше', 'вашему', 'ваше', 'вашего', 'ваших', 'вашим', 'ваши', 'ваших'],
+  damaged: ['раненое', 'раненому', 'раненое', 'раненого', 'раненых', 'раненым', 'раненые', 'раненых'],
+  frozen: ['замороженное', 'замороженному', 'замороженное', 'замороженного', 'замороженных', 'замороженным', 'замороженные', 'замороженных'],
+} as const;
+
+function adjective(name: keyof typeof adjectives, index: number, kind: keyof typeof nouns): string {
+  const word = adjectives[name][index]!;
+  if (index >= 4 || kind === 'minion' || kind === 'spell' || kind === 'weapon') return word;
+  const feminine = {
+    enemy: ['вражескую', 'вражеской', 'вражеская', 'вражеской'],
+    friendly: ['вашу', 'вашей', 'ваша', 'вашей'],
+    damaged: ['раненую', 'раненой', 'раненая', 'раненой'],
+    frozen: ['замороженную', 'замороженной', 'замороженная', 'замороженной'],
+  };
+  const masculine = {
+    enemy: ['вражеского', 'вражескому', 'вражеский', 'вражеского'],
+    friendly: ['вашего', 'вашему', 'ваш', 'вашего'],
+    damaged: ['раненого', 'раненому', 'раненый', 'раненого'],
+    frozen: ['замороженного', 'замороженному', 'замороженный', 'замороженного'],
+  };
+  return (kind === 'card' ? feminine : masculine)[name][index]!;
+}
 
 export function filterText(filter: Filter, grammaticalCase: Case = 'dative', plural = false): string {
-  const kind = filter.kind ?? 'character';
-  const noun = nouns[kind][plural ? 2 : grammaticalCase === 'dative' ? 1 : 0];
-  const side = filter.side === 'friendly' ? 'союзная сторона'
-    : filter.side === 'enemy' ? 'сторона противника' : '';
-  const details = [side];
-  if (filter.zone) details.push(`зона: ${({ hand: 'рука', deck: 'колода', graveyard: 'кладбище', board: 'стол' })[filter.zone]}`);
-  if (filter.cardType) details.push(`тип: ${cardTypes[filter.cardType]}`);
-  if (filter.class) details.push(`класс: ${classes[filter.class]}`);
-  if (filter.keyword) details.push(`свойство: ${keywordNames[filter.keyword]}`);
-  if (filter.status) details.push(`статус: ${statusNames[filter.status]}`);
-  if (filter.damaged !== undefined) details.push(filter.damaged ? 'раненые' : 'нераненые');
-  if (filter.attackAtLeast !== undefined) details.push(`атака не меньше ${filter.attackAtLeast}`);
-  if (filter.excludeSource) details.push('кроме источника');
-  if (filter.adjacentTo) details.push('рядом с указанной сущностью');
-  if (filter.not) details.push(`кроме: [${filterText(filter.not, grammaticalCase, plural)}]`);
-  const conditions = details.filter(Boolean);
-  return noun + (conditions.length ? ` (${conditions.join('; ')})` : '');
+  const kind = filter.kind === 'card' && filter.cardType ? filter.cardType === 'spell' ? 'spell' : filter.cardType
+    : filter.kind ?? 'character';
+  const index = cases[grammaticalCase] + (plural ? 4 : 0);
+  const words: string[] = [];
+  const simpleNotFrozen = filter.not?.status === 'frozen' && Object.keys(filter.not).length === 1;
+  if (filter.damaged !== undefined) words.push(`${filter.damaged ? '' : 'не'}${adjective('damaged', index, kind)}`);
+  if (filter.status === 'frozen' || simpleNotFrozen) words.push(`${simpleNotFrozen ? 'не' : ''}${adjective('frozen', index, kind)}`);
+  if (filter.excludeSource) words.push(['остальное', 'остальному', 'остальное', 'остального', 'остальных', 'остальным', 'остальные', 'остальных'][index]!);
+  const inHand = filter.kind === 'card' && filter.zone === 'hand';
+  if (!inHand && filter.side && filter.side !== 'any') words.push(adjective(filter.side, index, kind));
+  words.push(nouns[kind][index]!);
+  if (filter.keyword) words.push(`с ${filter.keyword === 'taunt' ? 'провокацией' : `свойством «${lowerFirst(keywordNames[filter.keyword])}»`}`);
+  if (filter.attackAtLeast !== undefined) words.push(`с атакой ${filter.attackAtLeast} или больше`);
+  if (filter.status && filter.status !== 'frozen') words.push(`со статусом «${lowerFirst(statusNames[filter.status])}»`);
+  if (filter.class) words.push(({ warrior: 'воина', mage: 'мага', neutral: 'нейтрального класса' })[filter.class]);
+  if (filter.zone && filter.zone !== 'board') {
+    const place = { hand: 'руке', deck: 'колоде', graveyard: 'кладбище' }[filter.zone];
+    const owner = filter.side === 'friendly' ? filter.zone === 'graveyard' ? 'вашем ' : 'вашей '
+      : filter.side === 'enemy' ? filter.zone === 'graveyard' ? 'вражеском ' : 'вражеской ' : '';
+    words.push(`в ${owner}${place}`);
+  }
+  if (filter.adjacentTo) words.push('рядом с указанной целью');
+  if (filter.not && !simpleNotFrozen) words.push(`(кроме: [${filterText(filter.not, grammaticalCase, plural)}])`);
+  return words.join(' ');
 }
 
 export function targetText(target: TargetSpec, grammaticalCase: Case = 'dative'): string {
   if (typeof target === 'string') {
-    const dative = grammaticalCase === 'dative';
-    const labels = {
-      source: dative ? 'источнику' : 'источник',
-      friendlyHero: dative ? 'вашему герою' : 'вашего героя',
-      enemyHero: dative ? 'герою противника' : 'героя противника',
-      friendlyPlayer: dative ? 'вам' : 'вас',
-      enemyPlayer: dative ? 'противнику' : 'противника',
-      eventTarget: dative ? 'цели события' : 'цель события',
+    const labels: Record<typeof target, readonly string[]> = {
+      source: ['это существо', 'этому существу', 'это существо', 'этого существа'],
+      friendlyHero: ['вашего героя', 'вашему герою', 'ваш герой', 'вашего героя'],
+      enemyHero: ['героя противника', 'герою противника', 'герой противника', 'героя противника'],
+      friendlyPlayer: ['вас', 'вам', 'вы', 'вас'], enemyPlayer: ['противника', 'противнику', 'противник', 'противника'],
+      eventTarget: ['его', 'ему', 'он', 'него'],
     };
-    return labels[target];
+    return labels[target][cases[grammaticalCase]]!;
   }
-  if (target.type === 'all') return `всем целям: ${filterText(target.filter, 'dative', true)}`;
+  if (target.type === 'all') {
+    const all = { accusative: 'всех', dative: 'всем', nominative: '', genitive: 'всех' }[grammaticalCase];
+    return `${all} ${filterText(target.filter, grammaticalCase, true)}`.trim();
+  }
   if (target.type === 'random') return `${target.count} случайным целям: ${filterText(target.filter, 'dative', true)}`;
   const base = filterText(target.filter, grammaticalCase);
-  return target.type === 'chosenAndAdjacent' ? `${base} и соседним существам` : base;
+  return target.type === 'chosenAndAdjacent'
+    ? `${base} и ${grammaticalCase === 'accusative' || grammaticalCase === 'nominative' ? 'соседние' : 'соседним'} с ним` : base;
+}
+
+export function splitTargetText(target: TargetSpec): string {
+  if (typeof target !== 'string' && target.type === 'all' && target.filter.kind === 'character'
+      && target.filter.side === 'enemy' && Object.keys(target.filter).length === 2) return 'врагами';
+  // «Между» takes the instrumental; plural dative shares the stem.
+  return targetText(target).replace(/^всем /, '').replace(/(ам|ям|ым|им)(?=\s|$|[),])/g, '$1и');
 }

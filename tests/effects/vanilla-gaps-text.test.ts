@@ -10,21 +10,21 @@ const describe = (effects: Effect[]): string => describeCard(card({
 test('count text includes multiplier before cap', () => {
   expect(describe([{ type: 'gainArmor', amount: { type: 'count',
     filter: { side: 'enemy', kind: 'minion' }, multiplier: 2, max: 10 } }]))
-    .toBe('Получите число целей: существу (сторона противника) × 2, не более 10 брони.');
+    .toBe('Получите 2 брони за каждое вражеское существо (не больше 10).');
 });
 
 test('damage text distinguishes nonfrozen and frozen enemy minions', () => {
   expect(describe([
     { type: 'damage', target: { type: 'all', filter: { side: 'enemy', kind: 'minion', not: { status: 'frozen' } } }, amount: 1 },
     { type: 'damage', target: { type: 'all', filter: { side: 'enemy', kind: 'minion', status: 'frozen' } }, amount: 2 },
-  ])).toBe('Нанесите 1 урона всем целям: существам (сторона противника; кроме: [персонажам (статус: Заморозка)]). '
-    + 'Нанесите 2 урона всем целям: существам (сторона противника; статус: Заморозка).');
+  ])).toBe('Нанесите 1 урон всем незамороженным вражеским существам. '
+    + 'Нанесите 2 урона всем замороженным вражеским существам.');
 });
 
 test('nested NOT renders each exclusion', () => {
   expect(describe([{ type: 'destroy', target: { type: 'chosen', filter: {
     kind: 'minion', not: { not: { status: 'frozen' } },
-  } } }])).toBe('Уничтожьте существо (кроме: [персонажа (кроме: [персонажа (статус: Заморозка)])]).');
+  } } }])).toBe('Уничтожьте существо (кроме: [незамороженного персонажа]).');
 });
 
 test('battlecry text retains freeze, delayed event, side, owner, once and damage filter', () => {
@@ -36,19 +36,19 @@ test('battlecry text retains freeze, delayed event, side, owner, once and damage
         { type: 'damage', amount: 2, target: { type: 'all', filter: { side: 'enemy', status: 'frozen' } } },
       ],
     } },
-  ] }] }))).toBe('Боевой клич: заморозьте всем целям: существам (сторона противника). '
-    + 'Дайте себе одноразовую способность «В начале хода (чьё: союзник): нанесите 2 урона всем целям: персонажам (сторона противника; статус: Заморозка)».');
+  ] }] }))).toBe('Боевой клич: заморозьте всех вражеских существ. '
+    + 'В начале вашего следующего хода нанесите 2 урона всем замороженным вражеским персонажам.');
 });
 
 test('permanent registered ability names source and uses the same trigger wording', () => {
   expect(describe([{ type: 'addTrigger', owner: 'source', once: false, ability: {
     trigger: { on: 'turnEnd' }, effects: [{ type: 'draw', count: 1 }],
-  } }])).toBe('Дайте источнику постоянную способность «В конце хода: возьмите карту».');
+  } }])).toBe('Дайте источнику постоянную способность «В конце хода возьмите карту».');
 });
 
 test.each([
-  ['whileDamaged', 3, 'Пока источник ранен, аура: источнику +3 атаки.'],
-  ['opponentTurn', 2, 'В ход противника, аура: источнику +2 атаки.'],
+  ['whileDamaged', 3, 'Пока это существо ранено, оно получает +3 к атаке.'],
+  ['opponentTurn', 2, 'Во время хода противника получает +2 к атаке.'],
 ] as const)('self aura text: %s', (condition, value, text) => {
   expect(describeCard(card({ keywords: ['taunt'], auras: [
     { scope: 'source', stat: 'attack', op: 'add', value, condition },

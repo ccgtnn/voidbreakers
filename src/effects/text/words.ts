@@ -27,5 +27,5 @@ export function durationText(duration: Duration): string {
 
 export const lowerFirst = (text: string): string => text.charAt(0).toLocaleLowerCase('ru') + text.slice(1);
 export const upperFirst = (text: string): string => text.charAt(0).toLocaleUpperCase('ru') + text.slice(1);
-export const sentence = (text: string): string => `${upperFirst(text.trim())}.`;
+export const sentence = (text: string): string => text.trim() ? `${upperFirst(text.trim())}.` : '';
 export const signed = (value: number): string => value < 0 ? `−${Math.abs(value)}` : `+${value}`;
