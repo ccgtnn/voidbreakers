@@ -4,6 +4,7 @@ import type { MatchEvent } from './events';
 
 // Internal helper: mutates only the working copy owned by dispatch.
 export function checkWinner(state: MatchState, events: MatchEvent[]): boolean {
+  if (state.winner !== null) return true;
   const firstDead = getHeroHealth(state.players[0].hero) <= 0;
   const secondDead = getHeroHealth(state.players[1].hero) <= 0;
   if (!firstDead && !secondDead) return false;

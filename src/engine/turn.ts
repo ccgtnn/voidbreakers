@@ -13,10 +13,8 @@ export function beginTurn(state: MatchState, events: MatchEvent[]): void {
   const previous = owner.manaCrystals;
   owner.manaCrystals = Math.min(getStat(owner.stats.maxMana), previous + getStat(owner.stats.manaPerTurn));
   owner.manaSpent = 0;
-  for (const participant of state.players) {
-    for (const name of Object.keys(participant.counters)) {
-      if (name.endsWith('ThisTurn')) participant.counters[name] = 0;
-    }
+  for (const name of Object.keys(owner.counters)) {
+    if (name.endsWith('ThisTurn')) owner.counters[name] = 0;
   }
   for (const minion of owner.board) minion.attacksThisTurn = 0;
   events.push({ type: 'manaGained', player, amount: owner.manaCrystals - previous, manaCrystals: owner.manaCrystals });

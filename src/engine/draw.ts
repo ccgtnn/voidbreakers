@@ -3,7 +3,7 @@ import { damageHero } from './damage';
 import type { MatchState, PlayerId } from './state';
 import type { MatchEvent } from './events';
 
-export function drawCards(state: MatchState, player: PlayerId, count: number, events: MatchEvent[]): void {
+export function drawCards(state: MatchState, player: PlayerId, count: number, events: MatchEvent[], checkEnd = true): void {
   const owner = state.players[player];
   for (let index = 0; index < count && state.winner === null; index += 1) {
     const card = owner.deck.shift();
@@ -15,7 +15,7 @@ export function drawCards(state: MatchState, player: PlayerId, count: number, ev
       owner.fatigue += 1;
       const amount = owner.fatigue;
       events.push({ type: 'fatigueDamage', player, amount });
-      damageHero(state, player, amount, events);
+      damageHero(state, player, amount, events, checkEnd);
     }
   }
 }

@@ -38,19 +38,20 @@ test('query applies side relative to context and character includes heroes plus 
 test('card queries cover hand/deck/graveyard, catalog class/type and preserve lazy stats', () => {
   const { api, state, context } = populated();
   const snapshot = structuredClone(state);
-  expect(api.query({ kind: 'card' }, context)).toHaveLength(3);
+  expect(api.query({ kind: 'card' }, context)).toEqual([]);
+  expect(api.query({}, context).some((ref) => ref.kind === 'card')).toBe(false);
   for (const zone of ['hand', 'deck', 'graveyard'] as const) {
     expect(api.query({ kind: 'card', zone }, context)).toEqual([
       { kind: 'card', player: 0, instanceId: state.players[0][zone][0]!.instanceId, zone },
     ]);
   }
-  expect(api.query({ kind: 'card', cardType: 'spell', class: 'mage' }, context)).toEqual([
+  expect(api.query({ kind: 'card', zone: 'graveyard', cardType: 'spell', class: 'mage' }, context)).toEqual([
     { kind: 'card', player: 0, instanceId: state.players[0].graveyard[0]!.instanceId, zone: 'graveyard' },
   ]);
   expect(api.query({ kind: 'card', zone: 'board' }, context)).toEqual([]);
   expect(api.query({ kind: 'minion', zone: 'hand' }, context)).toEqual([]);
-  expect(api.query({ kind: 'card', attackAtLeast: 4 }, context)).toHaveLength(1);
-  expect(api.query({ kind: 'card', keyword: 'spellDamage' }, context)).toHaveLength(1);
+  expect(api.query({ kind: 'card', zone: 'deck', attackAtLeast: 4 }, context)).toHaveLength(1);
+  expect(api.query({ kind: 'card', zone: 'hand', keyword: 'spellDamage' }, context)).toHaveLength(1);
   expect(state).toEqual(snapshot);
 });
 

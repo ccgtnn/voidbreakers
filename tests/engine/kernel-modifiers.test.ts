@@ -52,7 +52,7 @@ test('only thisTurn expires across all entity stats/statuses; other durations re
   }
   expect(owner.board[0]!.statuses).toEqual([]);
   expect(owner.hero.statuses[0]!.duration).toBe('nextTurn');
-  expect(owner.counters).toEqual({ cardsPlayedThisTurn: 0, spellsCastThisMatch: 5 });
+  expect(owner.counters).toEqual({ cardsPlayedThisTurn: 2, spellsCastThisMatch: 5 });
   expect(JSON.parse(JSON.stringify(result.state))).toEqual(result.state);
 });
 
