@@ -2,6 +2,8 @@ import type { CardInstance, PlayerId, Winner } from './state';
 import type { EntityRef } from '../effects/index';
 
 export type MatchEvent =
+  | { type: 'attackDeclared' | 'attackCompleted'; attacker: EntityRef; defender: EntityRef }
+  | { type: 'unfrozen'; target: EntityRef }
   | { type: 'matchStarted'; firstPlayer: PlayerId }
   | { type: 'turnStarted'; player: PlayerId; turn: number }
   | { type: 'manaGained'; player: PlayerId; amount: number; manaCrystals: number }

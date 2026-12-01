@@ -17,7 +17,7 @@ export function playCard(state: MatchState, action: PlayCardAction, catalog: Car
   const definition = catalog.get(card.cardId);
   if (!definition) return 'Unknown card';
   const context: PlayContext = {
-    state, action, catalog, events, card, definition, cost: 0, skipResolve: false,
+    state, action, catalog, events, card, definition, cost: 0,
     effect: { api: createEffectApi(state, catalog, events, true), player: action.player,
       source: { kind: 'card', player: action.player, instanceId: card.instanceId, zone: 'hand' },
       sourceType: definition.type, ...(action.target ? { chosenTarget: action.target } : {}) },

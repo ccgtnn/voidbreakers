@@ -38,7 +38,7 @@ test('only thisTurn expires across all entity stats/statuses; other durations re
     { kind: 'card', player: 0, instanceId: state.players[0].deck[0]!.instanceId, zone: 'deck' }];
   const durations: Duration[] = ['thisTurn', 'permanent', 'nextTurn', { turns: 2 }, 'whileSourceAlive'];
   for (const ref of refs) for (const duration of durations) api.addModifier(ref, 'attack', 'add', 1, duration, hero);
-  api.addStatus(minion, 'frozen', 'thisTurn', hero);
+  api.addStatus(minion, 'stealth', 'thisTurn', hero);
   api.addStatus(hero, 'stealth', 'nextTurn', hero);
   state.players[0].counters.cardsPlayedThisTurn = 2;
   state.players[0].counters.spellsCastThisMatch = 5;

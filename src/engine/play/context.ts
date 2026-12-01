@@ -19,6 +19,5 @@ export interface PlayContext {
   definition: CardDef;
   effect: EffectContext;
   cost: number;
-  skipResolve: boolean;
 }
 export type PlayStage = (context: PlayContext) => string | void;

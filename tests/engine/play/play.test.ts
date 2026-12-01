@@ -85,7 +85,7 @@ test.each(['missing', 'friendly', 'zone', 'none'])('target %s is rejected atomic
   expect(result.events).toEqual([]);
 });
 
-test('battlecry with no targets still plays minion and skips effects', () => {
+test('battlecry with no targets still plays minion and skips chosen damage', () => {
   const { play } = fixture('cry');
   const result = play();
   expect(result.error).toBeUndefined();
