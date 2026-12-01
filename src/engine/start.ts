@@ -2,7 +2,6 @@ import { BALANCE, createRng, nextRandom, shuffle } from '../shared/index';
 import type { MatchState, PlayerId } from './state';
 import type { MatchEvent } from './events';
 import { drawCards } from './draw';
-import { beginTurn } from './turn';
 import { createCardInstance } from './entities/create';
 
 export interface StartMatchAction {
@@ -24,11 +23,9 @@ export function startMatch(state: MatchState, action: StartMatchAction, events: 
   drawCards(state, first, BALANCE.openingHand.first, events);
   drawCards(state, second, BALANCE.openingHand.second, events);
   if (state.winner !== null) return;
-  if (BALANCE.openingHand.secondReceivesCoin) {
-    const card = createCardInstance(state.nextInstanceId++, 'coin');
-    state.players[second].hand.push(card);
-    events.push({ type: 'cardDrawn', player: second, card: structuredClone(card) });
+  for (const player of [first, second]) {
+    state.pendingChoices.push({ kind: 'mulligan', player });
+    events.push({ type: 'mulliganOffered', player, options: state.players[player].hand.map((card) => card.instanceId) });
   }
   settle();
-  if (state.winner === null) beginTurn(state, events, settle);
 }

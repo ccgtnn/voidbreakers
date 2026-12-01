@@ -2,6 +2,10 @@ import type { CardInstance, PlayerId, Winner } from './state';
 import type { EntityRef } from '../effects/index';
 
 export type MatchEvent =
+  | { type: 'discoverOffered'; player: PlayerId; options: string[] }
+  | { type: 'discoverChosen'; player: PlayerId; index: number; cardId: string }
+  | { type: 'mulliganOffered'; player: PlayerId; options: number[] }
+  | { type: 'mulliganDone'; player: PlayerId; replace: number[] }
   | { type: 'triggerLimitReached' }
   | { type: 'spellResolved'; player: PlayerId; card: CardInstance }
   | { type: 'attackDeclared' | 'attackCompleted'; attacker: EntityRef; defender: EntityRef }

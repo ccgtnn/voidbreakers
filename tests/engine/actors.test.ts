@@ -1,10 +1,11 @@
+import { startReady } from './start-fixture';
 import { catalog } from './catalog';
 import { expect, test } from 'vitest';
-import { createMatchState, dispatch } from '../../src/engine/index';
+import { dispatch } from '../../src/engine/index';
 
 function started() {
   const deck = Array.from({ length: 30 }, (_, index) => `card-${index}`);
-  return dispatch(createMatchState(), { type: 'startMatch', seed: 42, decks: [deck, deck] }, catalog);
+  return startReady(42, [deck, deck], catalog);
 }
 
 test('inactive endTurn returns an error without changing state or existing events', () => {

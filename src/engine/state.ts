@@ -1,3 +1,4 @@
+import type { PendingChoice } from './choices/types';
 import { BALANCE, createRng } from '../shared/index';
 import type { RngState } from '../shared/index';
 import { getStat } from './stats';
@@ -18,6 +19,7 @@ export interface HeroState {
   destroyed?: boolean;
 }
 export interface PlayerStats extends EntityStats {
+  tempMana: Stat;
   maxMana: Stat;
   manaPerTurn: Stat;
   handLimit: Stat;
@@ -40,6 +42,7 @@ export interface PlayerState {
   destroyed?: boolean;
 }
 export interface MatchState {
+  pendingChoices: PendingChoice[];
   players: [PlayerState, PlayerState];
   activePlayer: PlayerId;
   turn: number;
@@ -55,6 +58,7 @@ function createPlayer(): PlayerState {
     hero: { maxHealth: stat(BALANCE.heroHealth), stats: { attack: stat(0) }, attacksThisTurn: 0, damage: 0, armor: 0, statuses: [], triggers: [] },
     manaCrystals: 0, manaSpent: 0,
     stats: {
+      tempMana: stat(0),
       maxMana: stat(BALANCE.mana.maximum),
       manaPerTurn: stat(BALANCE.manaPerTurn),
       handLimit: stat(BALANCE.handLimit),
@@ -66,10 +70,10 @@ function createPlayer(): PlayerState {
   };
 }
 
-/** Unstarted state. dispatch(startMatch) initializes decks and the first turn. */
+/** Unstarted state. dispatch(startMatch) initializes decks and offers both mulligans. */
 export function createMatchState(): MatchState {
   return {
-    players: [createPlayer(), createPlayer()], activePlayer: 0, turn: 0,
+    pendingChoices: [], players: [createPlayer(), createPlayer()], activePlayer: 0, turn: 0,
     rng: createRng(0), nextInstanceId: 1, nextModifierId: 1, winner: null,
   };
 }

@@ -1,3 +1,4 @@
+import { discoverOperation } from '../choices/discover';
 import type { EffectApi } from '../../effects/index';
 import type { MatchState } from '../state';
 import type { CardCatalog } from '../entities/types';
@@ -12,6 +13,7 @@ export function createEffectApi(state: MatchState, catalog: CardCatalog, events:
   const context = { state, catalog, events, deferWinner };
   return {
     ...combatOperations(context), ...modifierOperations(context), ...resourceOperations(context),
+    discover: discoverOperation(context),
     query: (filter, effectContext) => query(state, catalog, filter, effectContext),
   };
 }
