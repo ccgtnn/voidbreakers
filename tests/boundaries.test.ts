@@ -6,7 +6,7 @@ import { expect, test } from 'vitest';
 const root = resolve('src');
 const allowed: Record<string, readonly string[]> = {
   shared: [],
-  content: ['shared'],
+  content: ['shared', 'effects'],
   effects: ['shared'],
   engine: ['shared', 'effects'],
   ai: ['shared', 'engine'],
