@@ -3,20 +3,26 @@
 Чистый детерминированный контракт через index.ts: dispatch(state, action, catalog) → { state, events, error? }.
 Зависимости только от публичных shared/effects; RNG хранится в MatchState. DOM, Vue, таймеры, Math.random запрещены.
 Новый матч: dispatch(createMatchState(), { type: 'startMatch', seed, decks }, catalog); повторный старт запрещён.
-Все прочие действия несут player: 0 | 1 и разрешены только после старта, до завершения матча.
+Все прочие действия несут player: 0 | 1; до старта и после завершения запрещены, выборы/сдача разрешены уже при муллигане.
 Права проверяются до эффектов; отказ возвращает исходный state, [], error. Внутренние функции мутируют рабочую копию.
 endTurn — только активному; concede — любому игроку матча, побеждает соперник. main изменяется только через PR.
 CardCatalog = ReadonlyMap<string, CardDef> из effects, вне MatchState. createEffectApi мутирует state; вне dispatch его клонирует вызывающий.
 
+## Ожидание выбора
+MatchState.pendingChoices — общая очередь FIFO: при ожидании разрешены только выбор головы её игроком и concede; остальные действия отклоняются без изменений.
+Исключение — начальные два { kind: 'mulligan', player }: отвечают в любом порядке, каждый один раз; turn = 0 до обоих ответов. startMatch перемешивает колоды и раздаёт 3/4, создаёт mulliganOffered; mulligan { player, replace: instanceId[] } проверяет уникальные id руки.
+Заменяемые возвращаются в колоду, затем shuffle/RNG и равный добор (могут вернуться); replace: [] сохраняет порядок/RNG. Событие mulliganDone.
+После обоих ответов второй игрок получает coin, затем начинается первый ход. thisTurn tempMana исчезает в конце хода; manaSpent сбрасывается в начале.
+discover выбирает до 3 разных id каталога по class/cardType без token через RNG; пустой пул ничего не делает. discoverOffered содержит варианты. Выбор { kind: 'discover', player, options, then, source, sourceType } хранится без API; текущие триггеры/смерти/ауры завершаются до следующего действия.
+choose { player, index } берёт голову, создаёт карту руки (переполнение → cardBurned), даёт discoverChosen и исполняет then с eventTarget этой карты. У сгоревшей карты нет цели в руке: адресованные ей эффекты пропускаются, прочие then выполняются; затем обычные drain/deaths/ауры.
+
 ## Сущности и характеристики
-CardInstance: instanceId/cardId, ленивые stats из каталога при первом модификаторе; неизвестный id/отсутствующий stat даёт базу 0.
-MinionState: owner, stats.attack/health/cost, damage, изменяемые keywords/statuses, summonedOnTurn, attacksThisTurn, triggers.
+CardInstance: instanceId/cardId, ленивые stats из каталога при первом модификаторе; неизвестный id/отсутствующий stat даёт базу 0. MinionState: owner, stats.attack/health/cost, damage, изменяемые keywords/statuses, summonedOnTurn, attacksThisTurn, triggers.
 health — максимум; текущее здоровье = getStat(health) − damage. WeaponState содержит stats.attack/durability.
 hero.health в API = hero.maxHealth; прочие характеристики — hero.stats. Атака героя = stats.attack + атака оружия.
-Игрок: weapon|null, triggers, counters. *ThisTurn сбрасываются в начале хода владельца, *ThisMatch сохраняются.
+Игрок: weapon|null, triggers, counters; tempMana с базой 0, доступная мана = manaCrystals + getStat(tempMana) − manaSpent. *ThisTurn сбрасываются в начале хода владельца, *ThisMatch сохраняются.
 Розыгрыш увеличивает cardsPlayed*, spellsCast* для заклинаний, manaSpentThisTurn; смерти — minionsDied*.
-getStat: последний set → multiply → add → max (нижние границы) → min (верхние), затем floor и минимум 0.
-Внутри группы сохраняется порядок массива. Обычные Modifier.id из nextModifierId, aura: true имеет стабильный ID.
+getStat: последний set → multiply → add → max (нижние границы) → min (верхние), затем floor и минимум 0. Внутри группы сохраняется порядок массива. Обычные Modifier.id из nextModifierId, aura: true имеет стабильный ID.
 
 ## Выбор целей и операции
 query применяет AND относительно context.player; character = hero/minion, card = hand/deck/graveyard.
@@ -47,8 +53,7 @@ thisTurn снимается в конце текущего хода у обеи�
 whileSourceAlive снимается после ухода источника с board, немота его не снимает; permanent не истекает.
 Проверяются статы hero/player/minion/weapon и карт hand/deck/graveyard, статусы hero/minion; перемещение карты не продлевает срок.
 addStatus сохраняет appliedOnTurn; removeStatus/hasStatus удаляют/проверяют статусы. frozen исключена из всех общих правил истечения.
-frozen запрещает атаку и снимается в конце хода владельца при appliedOnTurn < state.turn независимо от duration.
-Повторное наложение продлевает заморозку; полное снятие создаёт unfrozen { target }.
+frozen запрещает атаку и снимается в конце хода владельца при appliedOnTurn < state.turn независимо от duration. Повторное наложение продлевает заморозку; полное снятие создаёт unfrozen { target }.
 
 ## Порядок действий
 playCard { player, instanceId, target?, position? }: известная карта руки, стоимость из stats.cost, позиция 0…board.length (справа по умолчанию).
@@ -72,14 +77,12 @@ frozen/dormant запрещают атаку; stealth запрещает выб�
 Источники: способности существ/оружия board (activeIn по умолчанию ['board']), карты hand/deck при явном activeIn, addTrigger сущности/игрока.
 spell/battlecry запускает только розыгрыш, deathrattle — только deaths; silenced отключает способности существа, включая хрипы.
 Летальный удар ещё вызывает триггеры до удаления существа; удалённый источник не слушает minionDied.
-Один dispatch: FIFO новых событий, способности события по instanceId владельца, при равенстве каталог перед регистрациями в порядке добавления.
-Новые события эффектов идут в хвост; drain читает только новые. Общий лимит 200 (включая хрипы) на всё действие и обе границы хода.
+Один dispatch: FIFO новых событий, способности события по instanceId владельца, при равенстве каталог перед регистрациями в порядке добавления. Новые события эффектов идут в хвост; drain читает только новые. Общий лимит 200 (включая хрипы) на всё действие и обе границы хода.
 201-я попытка даёт одно triggerLimitReached и не исполняется; оставшиеся способности пропускаются, погибшие удаляются.
 addTrigger хранит копии ability/once/исходного source и sourceType его карты при регистрации; у player/hero получает ID из nextInstanceId.
 Сопоставление/порядок/player относятся к владельцу; исполнение регистрации использует исходные source/sourceType, даже после его смерти.
 Для источника без карты тип определяется kind minion/weapon, иначе 'spell'. once удаляется после первого исполнения.
-Обычный EffectContext: player/source владельца, sourceType его карты, eventTarget из таблицы. who по умолчанию source, у оружия — его герой.
-who friendly/enemy/any проверяет субъект; whose — сторону относительно владельца (без поля любую). Без субъекта who не применяется.
+Обычный EffectContext: player/source владельца, sourceType его карты, eventTarget из таблицы. who по умолчанию source, у оружия — его герой. who friendly/enemy/any проверяет субъект; whose — сторону относительно владельца (без поля любую). Без субъекта who не применяется.
 targetKind требует eventTarget, character = hero/minion; cardPlayed сохраняет identity source по instanceId при переходе на board.
 Усталость не имеет source и не вызывает dealtDamage; heroDamaged содержит source только при атрибутированном уроне.
 

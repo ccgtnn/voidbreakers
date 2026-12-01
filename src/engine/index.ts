@@ -12,3 +12,4 @@ export { createCardInstance, createMinion, getMinionHealth } from './entities/cr
 export { createStat } from './stats';
 export type { CardCatalog, EntityStats, MinionState, WeaponState, StoredStatus, RegisteredTrigger } from './entities/types';
 export type { AttackAction } from './combat/validate';
+export type { PendingChoice, ChoiceAction } from './choices/types';

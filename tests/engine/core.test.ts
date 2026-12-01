@@ -1,3 +1,4 @@
+import { finishMulligans, startReady } from './start-fixture';
 import { catalog } from './catalog';
 import { expect, test } from 'vitest';
 import { createMatchState, dispatch, getHeroHealth, getStat } from '../../src/engine/index';
@@ -5,7 +6,7 @@ import type { Action, MatchState, Modifier, Stat } from '../../src/engine/index'
 
 function started(seed = 42): MatchState {
   const deck = Array.from({ length: 30 }, (_, index) => `card-${index}`);
-  return dispatch(createMatchState(), { type: 'startMatch', seed, decks: [deck, deck] }, catalog).state;
+  return startReady(seed, [deck, deck], catalog).state;
 }
 function freeze(value: unknown): void {
   if (value && typeof value === 'object') {
@@ -22,9 +23,8 @@ function modifier(op: Modifier['op'], value: number, duration: Modifier['duratio
 
 test('same seed and actions produce identical states and ordered events', () => {
   function replay() {
-    const state = createMatchState();
     const deck = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-    const initial = dispatch(state, { type: 'startMatch', seed: 73, decks: [deck, deck] }, catalog);
+    const initial = startReady(73, [deck, deck], catalog);
     const second = dispatch(initial.state, { type: 'endTurn', player: initial.state.activePlayer }, catalog);
     const third = dispatch(second.state, { type: 'endTurn', player: second.state.activePlayer }, catalog);
     return [initial, second, third];
@@ -32,7 +32,8 @@ test('same seed and actions produce identical states and ordered events', () => 
   expect(replay()).toEqual(replay());
   const first = replay()[0]!;
   expect(first.events.map((event) => event.type)).toEqual([
-    'matchStarted', ...Array(8).fill('cardDrawn'), 'turnStarted', 'manaGained', 'cardDrawn',
+    'matchStarted', ...Array(7).fill('cardDrawn'), 'mulliganOffered', 'mulliganOffered',
+    'mulliganDone', 'mulliganDone', 'cardDrawn', 'turnStarted', 'manaGained', 'cardDrawn',
   ]);
   expect(JSON.parse(JSON.stringify(first.state))).toEqual(first.state);
 });
@@ -46,14 +47,15 @@ test('dispatch does not mutate deeply frozen states or action decks', () => {
   freeze(action);
   const start = dispatch(initial, action, catalog);
   expect(initial).toEqual(snapshot);
-  freeze(start.state);
-  expect(() => dispatch(start.state, { type: 'endTurn', player: start.state.activePlayer }, catalog)).not.toThrow();
-  expect(() => dispatch(start.state, { type: 'concede', player: start.state.activePlayer }, catalog)).not.toThrow();
+  const ready = finishMulligans(start);
+  freeze(ready.state);
+  expect(() => dispatch(ready.state, { type: 'endTurn', player: ready.state.activePlayer }, catalog)).not.toThrow();
+  expect(() => dispatch(ready.state, { type: 'concede', player: ready.state.activePlayer }, catalog)).not.toThrow();
 });
 
 test('opening deal is 3 / 4 plus coin, followed by the first turn draw', () => {
   const deck = Array.from({ length: 30 }, (_, index) => `card-${index}`);
-  const { state, events } = dispatch(createMatchState(), { type: 'startMatch', seed: 42, decks: [deck, deck] }, catalog);
+  const { state, events } = startReady(42, [deck, deck], catalog);
   const first = state.activePlayer;
   const second = nextPlayer(state);
   const turnStart = events.findIndex((event) => event.type === 'turnStarted');

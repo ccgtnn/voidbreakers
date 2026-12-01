@@ -9,7 +9,7 @@ export const validate: PlayStage = (context) => {
   if (action.player !== state.activePlayer) return 'Only the active player can play cards';
   if (!owner.hand.includes(card) || card.destroyed) return 'Card is not in hand';
   context.cost = readEntityStat({ kind: 'card', value: card, ref: effect.source }, 'cost', catalog);
-  if (context.cost > owner.manaCrystals - owner.manaSpent) return 'Not enough mana';
+  if (context.cost > owner.manaCrystals + getStat(owner.stats.tempMana) - owner.manaSpent) return 'Not enough mana';
   if (definition.type === 'minion') {
     if (owner.board.length >= getStat(owner.stats.boardSlots)) return 'Board is full';
     const position = action.position ?? owner.board.length;
