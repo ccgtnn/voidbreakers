@@ -1,3 +1,4 @@
+import { refreshAuras } from '../auras/index';
 import { runEffects } from '../../effects/index';
 import type { Ability, EffectContext } from '../../effects/index';
 import type { MatchState } from '../state';
@@ -22,9 +23,11 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
     }
     count++;
     runEffects(ability.effects, { ...context, api });
+    refreshAuras(state, catalog);
     return true;
   };
   const drain = () => {
+    refreshAuras(state, catalog);
     while (cursor < events.length && !limited) {
       const event = events[cursor++]!;
       const matches = triggerSources(state, catalog).flatMap((entry) => {
@@ -33,14 +36,15 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
       });
       for (const { entry, match } of matches) {
         if (entry.silenced() || entry.registered && used.has(entry.registered)) continue;
-        if (!execute(entry.ability, { player: entry.source.player, source: entry.source,
-          sourceType: entry.sourceType, ...(match.target ? { eventTarget: match.target } : {}) })) break;
+        if (!execute(entry.ability, { player: entry.source.player, source: entry.registered?.source ?? entry.source,
+          sourceType: entry.registered?.sourceType ?? entry.sourceType, ...(match.target ? { eventTarget: match.target } : {}) })) break;
         if (entry.registered?.once) {
           used.add(entry.registered);
           entry.remove();
         }
       }
     }
+    refreshAuras(state, catalog);
   };
   const settle = () => {
     drain();

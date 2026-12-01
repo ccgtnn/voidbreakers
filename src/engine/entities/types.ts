@@ -1,10 +1,11 @@
-import type { Ability, CardDef, Duration, EntityRef, Keyword, PlayerId, StatName, StatusName } from '../../effects/index';
+import type { Expiry } from './expiry';
+import type { Ability, CardDef, CardType, Duration, EntityRef, Keyword, PlayerId, StatName, StatusName } from '../../effects/index';
 import type { Stat } from '../stats';
 
 export type CardCatalog = ReadonlyMap<string, CardDef>;
 export type EntityStats = Partial<Record<StatName, Stat>>;
-export interface StoredStatus { status: StatusName; duration: Duration; source: EntityRef; appliedOnTurn: number }
-export interface RegisteredTrigger { ability: Ability; once: boolean; source: EntityRef; instanceId?: number }
+export interface StoredStatus extends Expiry { status: StatusName; duration: Duration; source: EntityRef; appliedOnTurn: number }
+export interface RegisteredTrigger { ability: Ability; once: boolean; source: EntityRef; sourceType: CardType; instanceId?: number }
 export interface CardInstance {
   instanceId: number;
   cardId: string;

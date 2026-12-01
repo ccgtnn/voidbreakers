@@ -1,3 +1,4 @@
+import { refreshAuras } from './auras/index';
 import { createMatchState } from './state';
 import type { MatchState, PlayerId } from './state';
 import type { MatchEvent } from './events';
@@ -36,6 +37,7 @@ export function dispatch(state: MatchState, action: Action, catalog: CardCatalog
     return { state, events: [], error: 'Only the active player can end the turn' };
   }
   const next = action.type === 'startMatch' ? createMatchState() : structuredClone(state);
+  refreshAuras(next, catalog);
   const events: MatchEvent[] = [];
   const triggers = createTriggerProcessor(next, catalog, events);
   if (action.type === 'startMatch') startMatch(next, action, events, triggers.settle);
@@ -53,5 +55,6 @@ export function dispatch(state: MatchState, action: Action, catalog: CardCatalog
   }
   else if (!checkWinner(next, events)) endTurn(next, events, triggers.settle);
   if (action.type !== 'concede') triggers.settle();
+  refreshAuras(next, catalog);
   return { state: next, events };
 }

@@ -20,6 +20,7 @@ export function destroyWeapon(state: MatchState, player: PlayerId, events: Match
 export function processDeaths(state: MatchState, events: MatchEvent[], catalog: CardCatalog,
   execute: (ability: Ability, context: Omit<EffectContext, 'api'>) => boolean, drain: () => void): void {
   while (true) {
+    drain();
     const dead = state.players.flatMap((owner, player) => owner.board
       .filter((minion) => minion.destroyed || getMinionHealth(minion) <= 0)
       .map((minion) => ({ minion, player: player as PlayerId })))
@@ -43,14 +44,16 @@ export function processDeaths(state: MatchState, events: MatchEvent[], catalog: 
     }
     for (const { minion, player } of dead) {
       if (minion.statuses.some((entry) => entry.status === 'silenced')) continue;
-      const abilities = [...(catalog.get(minion.cardId)?.abilities ?? []), ...minion.triggers.map((entry) => entry.ability)];
-      for (const ability of abilities) {
+      const source = { kind: 'minion' as const, player, instanceId: minion.instanceId, zone: 'board' as const };
+      const abilities = [
+        ...(catalog.get(minion.cardId)?.abilities ?? []).map((ability) => ({ ability, source, sourceType: 'minion' as const })),
+        ...minion.triggers,
+      ];
+      for (const { ability, source: origin, sourceType } of abilities) {
         if (ability.trigger.on !== 'deathrattle') continue;
-        execute(ability, { player, source: { kind: 'minion', player, instanceId: minion.instanceId, zone: 'board' },
-          sourceType: 'minion' });
+        execute(ability, { player, source: origin, sourceType });
       }
     }
-    drain();
     if (!removed) break;
   }
   checkWinner(state, events);

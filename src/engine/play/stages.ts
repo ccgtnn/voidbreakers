@@ -1,3 +1,4 @@
+import { refreshAuras } from '../auras/index';
 import { runEffects } from '../../effects/index';
 import { createMinion } from '../entities/create';
 import { createStat } from '../stats';
@@ -36,7 +37,8 @@ export const move: PlayStage = ({ state, action, card, definition, events, effec
     events.push({ type: 'weaponEquipped', player: action.player, instanceId: card.instanceId, cardId: card.cardId });
   }
 };
-export const resolve: PlayStage = ({ state, action, card, definition, effect, events, triggers }) => {
+export const resolve: PlayStage = ({ state, action, card, definition, effect, events, triggers, catalog }) => {
+  refreshAuras(state, catalog);
   const trigger = definition.type === 'spell' ? 'spell' : 'battlecry';
   for (const ability of definition.abilities) {
     if (ability.trigger.on === trigger) runEffects(ability.effects, effect);
