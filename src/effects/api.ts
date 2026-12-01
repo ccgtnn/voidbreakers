@@ -1,0 +1,37 @@
+import type { CardPosition } from './types/effects';
+import type {
+  CardType, Duration, EntityRef, Filter, PlayerId, StatName, StatOp, StatusName,
+} from './types/entities';
+
+/** Engine owns state, legality, filtering, trigger dispatch and duration expiry. */
+export interface EffectApi {
+  query(filter: Filter, context: EffectContext): EntityRef[];
+  random(): number;
+  damage(source: EntityRef, target: EntityRef, amount: number): void;
+  heal(target: EntityRef, amount: number): void;
+  getArmor(player: PlayerId): number;
+  gainArmor(player: PlayerId, amount: number): void;
+  loseArmor(player: PlayerId, amount: number): void;
+  draw(player: PlayerId, count: number): void;
+  destroy(target: EntityRef): void;
+  addModifier(target: EntityRef, stat: StatName, op: StatOp, value: number,
+    duration: Duration, source: EntityRef): void;
+  addStatus(target: EntityRef, status: StatusName, duration: Duration, source: EntityRef): void;
+  removeStatus(target: EntityRef, status: StatusName): void;
+  hasStatus(target: EntityRef, status: StatusName): boolean;
+  summon(player: PlayerId, cardId: string): void;
+  createCard(player: PlayerId, cardId: string, zone: 'hand' | 'deck',
+    position?: CardPosition): void;
+  destroyWeapon(player: PlayerId): void;
+  spellDamage(player: PlayerId): number;
+  counter(name: string, player: PlayerId): number;
+}
+
+export interface EffectContext {
+  api: EffectApi;
+  player: PlayerId;
+  source: EntityRef;
+  sourceType: CardType;
+  chosenTarget?: EntityRef;
+  eventTarget?: EntityRef;
+}

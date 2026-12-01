@@ -1,0 +1,26 @@
+import type {
+  CardClass, CardType, Condition, Duration, Side, StatName, StatOp, StatusName,
+  TargetSpec, Value,
+} from './entities';
+
+export interface DiscoverPool { class?: CardClass; cardType?: CardType }
+export type CardPosition = 'top' | 'bottom' | 'random';
+type CardCreation = { cardId: string; pool?: never }
+  | { pool: readonly string[]; cardId?: never };
+
+export type Effect =
+  | { type: 'damage'; target: TargetSpec; amount: Value; split?: boolean }
+  | { type: 'heal'; target: TargetSpec; amount: Value }
+  | { type: 'gainArmor'; amount: Value }
+  | { type: 'loseArmor'; amount: Value }
+  | { type: 'draw'; count: Value }
+  | { type: 'destroy'; target: TargetSpec }
+  | { type: 'modifyStat'; target: TargetSpec; stat: StatName; op: StatOp;
+      value: Value; duration: Duration }
+  | { type: 'addStatus'; target: TargetSpec; status: StatusName; duration: Duration }
+  | { type: 'removeStatus'; target: TargetSpec; status: StatusName }
+  | { type: 'summon'; cardId: string; count: Value }
+  | ({ type: 'createCard'; zone: 'hand' | 'deck'; position?: CardPosition } & CardCreation)
+  | { type: 'destroyWeapon'; side: Side }
+  | { type: 'if'; condition: Condition; then: Effect[]; else?: Effect[] }
+  | { type: 'discover'; pool: DiscoverPool; then?: Effect[] };
