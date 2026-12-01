@@ -1,3 +1,4 @@
+import { hasProperty } from '../entities/properties';
 import { expiryFor } from '../entities/expiry';
 import { sourceType } from '../entities/source';
 import type { EffectApi } from '../../effects/index';
@@ -29,7 +30,7 @@ export function modifierOperations({ state, catalog }: KernelContext): Pick<Effe
     hasStatus(target, status) {
       const entity = resolveEntity(state, target);
       return (entity?.kind === 'hero' || entity?.kind === 'minion')
-        && entity.value.statuses.some((entry) => entry.status === status);
+        && hasProperty(entity.value, status);
     },
     spellDamage(player) {
       const owner = state.players[player];

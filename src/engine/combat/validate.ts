@@ -1,3 +1,4 @@
+import { hasProperty } from '../entities/properties';
 import type { EntityRef } from '../../effects/index';
 import type { MatchState, PlayerId } from '../state';
 import { resolveEntity } from '../entities/resolve';
@@ -28,15 +29,15 @@ export function validateAttack(state: MatchState, action: AttackAction): string 
       || !defender || (defender.kind !== 'hero' && defender.kind !== 'minion')) return 'Invalid combat characters';
   if (attackValue(state, attacker, player) <= 0) return 'Attacker has no attack';
   if (hasStatus(attacker, 'frozen') || hasStatus(attacker, 'dormant')) return 'Attacker cannot attack';
-  if (hasStatus(defender, 'stealth')) return 'Defender is stealthed';
-  const limit = attacker.kind === 'minion' && attacker.value.keywords.includes('windfury') ? 2 : 1;
+  if (hasProperty(defender.value, 'stealth')) return 'Defender is stealthed';
+  const limit = attacker.kind === 'minion' && hasProperty(attacker.value, 'windfury') ? 2 : 1;
   if (attacker.value.attacksThisTurn >= limit) return 'No attacks remaining';
   if (attacker.kind === 'minion' && attacker.value.summonedOnTurn === state.turn
-      && !attacker.value.keywords.includes('charge')
-      && !(attacker.value.keywords.includes('rush') && defender.kind === 'minion')) return 'Summoning sickness';
+      && !hasProperty(attacker.value, 'charge')
+      && !(hasProperty(attacker.value, 'rush') && defender.kind === 'minion')) return 'Summoning sickness';
   const taunts = state.players[to.player].board.filter((minion) => {
     const entity = resolveEntity(state, { kind: 'minion', player: to.player, instanceId: minion.instanceId });
-    return entity?.kind === 'minion' && minion.keywords.includes('taunt') && !hasStatus(entity, 'stealth');
+    return entity?.kind === 'minion' && hasProperty(minion, 'taunt') && !hasProperty(entity.value, 'stealth');
   });
   if (taunts.length && (defender.kind !== 'minion' || !taunts.includes(defender.value))) return 'Must attack taunt';
 }
