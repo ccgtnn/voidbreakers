@@ -2,12 +2,21 @@ import { BALANCE, createRng } from '../shared/index';
 import type { RngState } from '../shared/index';
 import { getStat } from './stats';
 import type { Stat } from './stats';
+import type { EntityStats, CardInstance, MinionState, WeaponState, RegisteredTrigger, StoredStatus } from './entities/types';
+export type { CardInstance } from './entities/types';
 
 export type PlayerId = 0 | 1;
 export type Winner = PlayerId | 'draw' | null;
-export interface CardInstance { instanceId: number; cardId: string }
-export interface HeroState { maxHealth: Stat; damage: number; armor: number }
-export interface PlayerStats {
+export interface HeroState {
+  maxHealth: Stat;
+  stats: EntityStats;
+  damage: number;
+  armor: number;
+  statuses: StoredStatus[];
+  triggers: RegisteredTrigger[];
+  destroyed?: boolean;
+}
+export interface PlayerStats extends EntityStats {
   maxMana: Stat;
   manaPerTurn: Stat;
   handLimit: Stat;
@@ -21,9 +30,13 @@ export interface PlayerState {
   stats: PlayerStats;
   deck: CardInstance[];
   hand: CardInstance[];
-  board: CardInstance[];
+  board: MinionState[];
   graveyard: CardInstance[];
   fatigue: number;
+  weapon: WeaponState | null;
+  triggers: RegisteredTrigger[];
+  counters: Record<string, number>;
+  destroyed?: boolean;
 }
 export interface MatchState {
   players: [PlayerState, PlayerState];
@@ -31,13 +44,14 @@ export interface MatchState {
   turn: number;
   rng: RngState;
   nextInstanceId: number;
+  nextModifierId: number;
   winner: Winner;
 }
 
 const stat = (base: number): Stat => ({ base, modifiers: [] });
 function createPlayer(): PlayerState {
   return {
-    hero: { maxHealth: stat(BALANCE.heroHealth), damage: 0, armor: 0 },
+    hero: { maxHealth: stat(BALANCE.heroHealth), stats: {}, damage: 0, armor: 0, statuses: [], triggers: [] },
     manaCrystals: 0, manaSpent: 0,
     stats: {
       maxMana: stat(BALANCE.mana.maximum),
@@ -47,6 +61,7 @@ function createPlayer(): PlayerState {
       drawsPerTurn: stat(BALANCE.drawsPerTurn),
     },
     deck: [], hand: [], board: [], graveyard: [], fatigue: 0,
+    weapon: null, triggers: [], counters: {},
   };
 }
 
@@ -54,7 +69,7 @@ function createPlayer(): PlayerState {
 export function createMatchState(): MatchState {
   return {
     players: [createPlayer(), createPlayer()], activePlayer: 0, turn: 0,
-    rng: createRng(0), nextInstanceId: 1, winner: null,
+    rng: createRng(0), nextInstanceId: 1, nextModifierId: 1, winner: null,
   };
 }
 

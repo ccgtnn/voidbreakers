@@ -5,6 +5,7 @@ import { startMatch } from './start';
 import type { StartMatchAction } from './start';
 import { endTurn } from './turn';
 import { checkWinner } from './rules';
+import type { CardCatalog } from './entities/types';
 
 export type Action = StartMatchAction
   | { type: 'endTurn'; player: PlayerId }
@@ -15,7 +16,7 @@ export interface DispatchResult {
   error?: string;
 }
 
-export function dispatch(state: MatchState, action: Action): DispatchResult {
+export function dispatch(state: MatchState, action: Action, catalog: CardCatalog): DispatchResult {
   if (state.winner !== null) return { state, events: [], error: 'Match has ended' };
   if (action.type === 'startMatch' && state.turn !== 0) {
     return { state, events: [], error: 'Match has already started' };

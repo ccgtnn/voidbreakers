@@ -1,4 +1,5 @@
 import type { CardInstance, PlayerId, Winner } from './state';
+import type { EntityRef } from '../effects/index';
 
 export type MatchEvent =
   | { type: 'matchStarted'; firstPlayer: PlayerId }
@@ -6,7 +7,14 @@ export type MatchEvent =
   | { type: 'manaGained'; player: PlayerId; amount: number; manaCrystals: number }
   | { type: 'cardDrawn'; player: PlayerId; card: CardInstance }
   | { type: 'cardBurned'; player: PlayerId; card: CardInstance }
+  | { type: 'cardCreated'; player: PlayerId; zone: 'hand' | 'deck'; card: CardInstance }
   | { type: 'fatigueDamage'; player: PlayerId; amount: number }
   | { type: 'heroDamaged'; player: PlayerId; amount: number; armorAbsorbed: number; healthDamage: number }
   | { type: 'turnEnded'; player: PlayerId; turn: number }
+  | { type: 'shieldPopped'; source: EntityRef; target: EntityRef }
+  | { type: 'minionDamaged'; source: EntityRef; target: EntityRef; amount: number }
+  | { type: 'healed'; target: EntityRef; amount: number }
+  | { type: 'armorGained' | 'armorLost'; player: PlayerId; amount: number }
+  | { type: 'minionSummoned'; player: PlayerId; target: EntityRef; cardId: string }
+  | { type: 'weaponDestroyed'; player: PlayerId; instanceId: number; cardId: string }
   | { type: 'matchEnded'; winner: Exclude<Winner, null> };
