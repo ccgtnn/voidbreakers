@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { runEffects, UnsupportedEffectError } from '../../src/effects/index';
+import { runEffects } from '../../src/effects/index';
 import type { Effect, StatOp } from '../../src/effects/index';
 import { context, enemy, FakeApi, friend, source } from './fake';
 
@@ -77,9 +77,12 @@ test('counter condition, nested if, omitted else and sequential reads', () => {
   expect(api.writes()).toEqual([['draw', 0, 1]]);
 });
 
-test('discovery fails explicitly instead of pretending to execute a choice', () => {
-  expect(() => runEffects([{ type: 'discover', pool: { class: 'mage' } }], context()))
-    .toThrow(UnsupportedEffectError);
+test('discover forwards an empty continuation when then is omitted', () => {
+  const api = new FakeApi();
+  const ctx = context(api);
+  const pool = { class: 'mage' } as const;
+  runEffects([{ type: 'discover', pool }], ctx);
+  expect(api.writes()).toEqual([['discover', 0, pool, [], ctx]]);
 });
 
 test('all targets are deduplicated; unsupported or absent targets skip cleanly', () => {

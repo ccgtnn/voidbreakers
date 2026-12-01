@@ -16,7 +16,9 @@ const handlers: TextHandlers = {
   draw: (e) => typeof e.count === 'number' && e.count === 1
     ? 'Возьмите карту' : `Возьмите ${valueText(e.count)} карт(ы)`,
   destroy: (e) => `Уничтожьте ${targetText(e.target, 'accusative')}`,
-  modifyStat: (e) => `${targetText(e.target)} ${modificationText(e.stat, e.op, e.value)} ${durationText(e.duration)}`.trim(),
+  modifyStat: (e) => e.stat === 'tempMana' && e.op === 'add' && e.target === 'friendlyPlayer'
+    ? `Получите ${valueText(e.value)} временной маны ${durationText(e.duration)}`.trim()
+    : `${targetText(e.target)} ${modificationText(e.stat, e.op, e.value)} ${durationText(e.duration)}`.trim(),
   addStatus: (e) => e.status === 'frozen'
     ? `Заморозьте ${targetText(e.target, 'accusative')} ${durationText(e.duration)}`.trim()
     : `Дайте статус «${statusNames[e.status]}» цели: ${targetText(e.target)} ${durationText(e.duration)}`.trim(),

@@ -13,7 +13,7 @@ export const statNames: Record<StatName, string> = {
   attack: 'атаки', health: 'здоровья', cost: 'стоимости', durability: 'прочности',
   maxMana: 'максимальной маны', manaPerTurn: 'маны за ход', handLimit: 'лимита руки',
   boardSlots: 'мест на столе', drawsPerTurn: 'карт за ход', turnTime: 'секунд на ход',
-  spellDamage: 'урона от заклинаний', heroPowerCost: 'стоимости силы героя',
+  spellDamage: 'урона от заклинаний', heroPowerCost: 'стоимости силы героя', tempMana: 'временной маны',
 };
 
 export function durationText(duration: Duration): string {

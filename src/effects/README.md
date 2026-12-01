@@ -1,7 +1,7 @@
 # effects
 Карта — данные; новая механика = новый член Effect/StatusName/TriggerEvent/Value/Condition/StatName/KeywordName/CardType/Zone, без переделки существующих. Условий по id нет.
 Зависимости: только публичный shared; engine, content и UI запрещены. Весь публичный API — index.ts.
-Кирпичики: damage/heal, gainArmor/loseArmor, draw, destroy, modifyStat, addStatus/removeStatus, summon, createCard, destroyWeapon, if, addTrigger; discover — только тип/текст (исполнение бросает UnsupportedEffectError).
+Кирпичики: damage/heal, gainArmor/loseArmor, draw, destroy, modifyStat, addStatus/removeStatus, summon, createCard, destroyWeapon, if, addTrigger, discover.
 Цели: source, герои/игроки сторон, eventTarget, chosen, all, random (без повторов), chosenAndAdjacent. Нет целей — пропуск; split заново выбирает цель каждого 1 урона; spellDamage прибавляется к общему урону один раз.
 query исполняет AND фильтров относительно context.player; character = minion/hero; minion/hero/weapon — живые сущности стола, card — экземпляры карт. adjacentTo возвращает соседей по столу, без самой цели; порядок задаёт engine. not?: Filter исключает совпадения со всем вложенным фильтром; рекурсивное отрицание разрешается effects для целей, count, условий и аур.
 Выбор при розыгрыше: requiresTarget/validTargets смотрят battlecry/spell; все chosen-фильтры, включая ветви if, пересекаются. Отложенные эффекты discover не участвуют; выбранная цель перепроверяется при исполнении.
@@ -11,7 +11,10 @@ Value: число, armor (multiplier → округление вниз → max),
 addTrigger {ability, owner: 'source' | 'player', once}: только регистрация через api.addTrigger(ownerRef, ability, once, source); вложенные эффекты не исполняются и не требуют цели при розыгрыше. Для player ownerRef = сам игрок, регистрация не зависит от жизни источника; engine при once удаляет её после первого подходящего события (turnStart/whose: friendly — следующий свой ход).
 Aura.scope: Filter | 'source'; source — только источник, например attack/add/+3/whileDamaged или +2/opponentTurn. resolveAuraTargets выбирает цели без применения ауры; условия, пересчёт и модификаторы остаются в engine.
 EffectApi — синхронный контракт без состояния effects; все изменения/ограничения/модификаторы/ауры выполняет engine. add/set/multiply/min/max — арифметика со значением; max задаёт нижнюю границу. Ауры применяются по порядку данных.
-createCard.pool — явный массив id, выбор через api.random(); пустой пул пропускается. discover.pool — фильтр class/cardType будущего выбора. Пулы и CardDef поставляет content; карта здесь не создаётся.
+createCard.pool — явный массив id, выбор через api.random(); пустой пул пропускается. discover.pool — фильтр class/cardType выбора. Пулы и CardDef поставляет content; карта здесь не создаётся.
+Метод EffectApi.discover необязателен; без него исполнитель бросает UnsupportedEffectError. При наличии discover вызывает api.discover(context.player, pool, then ?? [], context); engine выбирает варианты, ждёт игрока и исполняет then с выбранной картой в eventTarget.
+discover обязан быть последним эффектом в своём списке; validateCard(card) → string[] проверяет все abilities, ветви if/else, discover.then и addTrigger рекурсивно. Функция экспортирована через index.ts; выполнение выбора/пауза — engine.
+tempMana — мана сверх кристаллов; Монета: modifyStat friendlyPlayer/tempMana/add/1/thisTurn → «Получите 1 временной маны до конца хода». Расход/учёт — engine.
 Текст: keywords → abilities → auras, порядок данных сохранён; каждое предложение с точкой. Триггер — префикс с двоеточием и строчной буквой; spell без префикса. Числа/фильтры/условия/сроки выводятся явно, фильтры — в скобках.
 Текст: damage + frozen одной неслучайной цели объединяются через «и»; draw 1 — «Возьмите карту»; add — подписанное число и характеристика; permanent без суффикса, thisTurn — «до конца хода». count выводит × multiplier перед max; not — «кроме: [вложенный фильтр]»; addTrigger — «Дайте себе/источнику одноразовую/постоянную способность «триггер: эффекты»»; аура source — «источнику». Имена/id карт не определяют формулировку.
 Покрытие: «новый» означает добавление члена типа и соответствующего API/обработчика, а не готовое исполнение; keyword/status/trigger/aura требуют семантики engine. Таблица — план расширений, не список реализованных правил.
@@ -32,15 +35,15 @@ createCard.pool — явный массив id, выбор через api.random
 | Заморозка | addStatus frozen; запрет атак и снятие — engine |
 | Неуязвимость | addStatus immune; предотвращение — engine |
 | Секрет | Новые Zone secret, TriggerEvent до действия, Effect отмены; engine |
-| Раскопка | discover; исполнитель выбора и продолжение — позже |
+| Раскопка | discover → api.discover; варианты, ожидание выбора и исполнение then — engine |
 | Сверхурон | Новый Condition overkill + данные фактического урона от engine |
 | Бешенство | Новый TriggerEvent frenzy (однократно, выжил после урона); engine |
 | Резонанс | Новый TriggerEvent spellburst (одно заклинание); engine |
 | Броня | gainArmor/loseArmor; Value armor |
 | Оружие | CardType weapon, attack/durability, destroyWeapon; экипировка — engine |
 | Сила героя | Stat heroPowerCost; новые CardType heroPower и операция активации engine |
-| Монета | modifyStat friendlyPlayer: временная доступная мана; новый StatName mana |
-| Временная мана | Новый StatName mana + modifyStat thisTurn; ресурс/границы — engine |
+| Монета | modifyStat friendlyPlayer/tempMana/add/1/thisTurn |
+| Временная мана | StatName tempMana + modifyStat thisTurn; ресурс/границы — engine |
 | Усталость | Операция engine при draw из пустой колоды; растущий счётчик |
 | Сгорание | Операция engine при draw/createCard сверх handLimit |
 | Токены | token: true + summon/createCard |
