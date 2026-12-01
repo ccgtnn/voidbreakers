@@ -2,7 +2,8 @@ import type { MatchState } from './state';
 import type { MatchEvent } from './events';
 import { getStat } from './stats';
 import type { Stat } from './stats';
-import { checkWinner, drawCards } from './draw';
+import { drawCards } from './draw';
+import { checkWinner } from './rules';
 
 export function beginTurn(state: MatchState, events: MatchEvent[]): void {
   state.turn += 1;

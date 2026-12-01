@@ -1,12 +1,14 @@
 import { createMatchState } from './state';
-import type { MatchState } from './state';
+import type { MatchState, PlayerId } from './state';
 import type { MatchEvent } from './events';
 import { startMatch } from './start';
 import type { StartMatchAction } from './start';
 import { endTurn } from './turn';
-import { checkWinner } from './draw';
+import { checkWinner } from './rules';
 
-export type Action = StartMatchAction | { type: 'endTurn' } | { type: 'concede' };
+export type Action = StartMatchAction
+  | { type: 'endTurn'; player: PlayerId }
+  | { type: 'concede'; player: PlayerId };
 export interface DispatchResult {
   state: MatchState;
   events: MatchEvent[];
@@ -21,14 +23,20 @@ export function dispatch(state: MatchState, action: Action): DispatchResult {
   if (action.type !== 'startMatch' && state.turn === 0) {
     return { state, events: [], error: 'Match has not started' };
   }
+  if (action.type !== 'startMatch' && action.player !== 0 && action.player !== 1) {
+    return { state, events: [], error: 'Invalid player' };
+  }
+  if (action.type === 'endTurn' && action.player !== state.activePlayer) {
+    return { state, events: [], error: 'Only the active player can end the turn' };
+  }
   const next = action.type === 'startMatch' ? createMatchState() : structuredClone(state);
   const events: MatchEvent[] = [];
   if (action.type === 'startMatch') startMatch(next, action, events);
-  else if (checkWinner(next, events)) return { state: next, events };
-  else if (action.type === 'endTurn') endTurn(next, events);
-  else {
-    next.winner = next.activePlayer === 0 ? 1 : 0;
+  else if (action.type === 'concede') {
+    next.winner = action.player === 0 ? 1 : 0;
     events.push({ type: 'matchEnded', winner: next.winner });
   }
+  else if (checkWinner(next, events)) return { state: next, events };
+  else endTurn(next, events);
   return { state: next, events };
 }

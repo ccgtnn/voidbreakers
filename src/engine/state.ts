@@ -41,10 +41,10 @@ function createPlayer(): PlayerState {
     manaCrystals: 0, manaSpent: 0,
     stats: {
       maxMana: stat(BALANCE.mana.maximum),
-      manaPerTurn: stat(BALANCE.mana.initial),
+      manaPerTurn: stat(BALANCE.manaPerTurn),
       handLimit: stat(BALANCE.handLimit),
       boardSlots: stat(BALANCE.boardSlots),
-      drawsPerTurn: stat(BALANCE.mana.initial),
+      drawsPerTurn: stat(BALANCE.drawsPerTurn),
     },
     deck: [], hand: [], board: [], graveyard: [], fatigue: 0,
   };
