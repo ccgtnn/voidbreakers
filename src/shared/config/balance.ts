@@ -1,6 +1,8 @@
 export const BALANCE = {
   heroHealth: 30,
   mana: { initial: 1, maximum: 10 },
+  manaPerTurn: 1,
+  drawsPerTurn: 1,
   boardSlots: 7,
   handLimit: 10,
   deckSize: 30,
