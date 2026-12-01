@@ -1,0 +1,31 @@
+import type { MatchState } from './state';
+import type { MatchEvent } from './events';
+import { getStat } from './stats';
+import type { Stat } from './stats';
+import { checkWinner, drawCards } from './draw';
+
+export function beginTurn(state: MatchState, events: MatchEvent[]): void {
+  state.turn += 1;
+  const player = state.activePlayer;
+  const owner = state.players[player];
+  events.push({ type: 'turnStarted', player, turn: state.turn });
+  const previous = owner.manaCrystals;
+  owner.manaCrystals = Math.min(getStat(owner.stats.maxMana), previous + getStat(owner.stats.manaPerTurn));
+  owner.manaSpent = 0;
+  events.push({ type: 'manaGained', player, amount: owner.manaCrystals - previous, manaCrystals: owner.manaCrystals });
+  drawCards(state, player, getStat(owner.stats.drawsPerTurn), events);
+}
+
+export function endTurn(state: MatchState, events: MatchEvent[]): void {
+  events.push({ type: 'turnEnded', player: state.activePlayer, turn: state.turn });
+  for (const player of state.players) {
+    const stats: Stat[] = [player.hero.maxHealth, ...Object.values(player.stats)];
+    for (const stat of stats) {
+      stat.modifiers = stat.modifiers.filter((modifier) => modifier.duration !== 'thisTurn');
+    }
+    player.manaCrystals = Math.min(player.manaCrystals, getStat(player.stats.maxMana));
+  }
+  if (checkWinner(state, events)) return;
+  state.activePlayer = state.activePlayer === 0 ? 1 : 0;
+  beginTurn(state, events);
+}
