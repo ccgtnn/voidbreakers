@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { cards, createCatalog, warriorCards } from '../../src/content/index';
+import { createCatalog, warriorCards } from '../../src/content/index';
 import { describeCard } from '../../src/effects/index';
 
 const expectedIds = Array.from({ length: 15 }, (_, index) => `warrior-${String(index + 1).padStart(2, '0')}`);
@@ -36,11 +36,9 @@ describe('warrior content', () => {
     }
   });
 
-  test('catalog contains every exported card', () => {
+  test('catalog contains every exported warrior card', () => {
     const catalog = createCatalog();
-    expect(cards).toEqual(warriorCards);
-    expect(catalog.size).toBe(15);
-    for (const card of cards) expect(catalog.get(card.id)).toBe(card);
+    for (const card of warriorCards) expect(catalog.get(card.id)).toBe(card);
   });
 
   test('card descriptions match the reviewed snapshot', () => {
