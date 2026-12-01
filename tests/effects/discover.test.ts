@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { describeCard, runEffects, validateCard } from '../../src/effects/index';
-import type { Effect } from '../../src/effects/index';
+import { describeCard, runEffects, UnsupportedEffectError, validateCard } from '../../src/effects/index';
+import type { Effect, EffectApi } from '../../src/effects/index';
 import { card, context, FakeApi } from './fake';
 
 const discover: Effect = { type: 'discover', pool: { class: 'mage', cardType: 'spell' } };
@@ -70,4 +70,13 @@ test('other temporary mana operations keep their target, operation and duration 
   expect(text).toContain('Противнику');
   expect(text).toContain('временной маны не меньше 2');
   expect(text).toContain('на следующий ход');
+});
+
+
+test('discover throws UnsupportedEffectError when the engine has no discover method', () => {
+  const api: EffectApi = new FakeApi();
+  Object.defineProperty(api, 'discover', { value: undefined });
+  const ctx = { ...context(), api };
+  expect(() => runEffects([discover], ctx)).toThrow(UnsupportedEffectError);
+  expect(() => runEffects([discover], ctx)).toThrow('Effect executor is not implemented: discover');
 });
