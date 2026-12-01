@@ -9,7 +9,8 @@ export type PlayerId = 0 | 1;
 export type Winner = PlayerId | 'draw' | null;
 export interface HeroState {
   maxHealth: Stat;
-  stats: EntityStats;
+  stats: EntityStats & { attack: Stat };
+  attacksThisTurn: number;
   damage: number;
   armor: number;
   statuses: StoredStatus[];
@@ -51,7 +52,7 @@ export interface MatchState {
 const stat = (base: number): Stat => ({ base, modifiers: [] });
 function createPlayer(): PlayerState {
   return {
-    hero: { maxHealth: stat(BALANCE.heroHealth), stats: {}, damage: 0, armor: 0, statuses: [], triggers: [] },
+    hero: { maxHealth: stat(BALANCE.heroHealth), stats: { attack: stat(0) }, attacksThisTurn: 0, damage: 0, armor: 0, statuses: [], triggers: [] },
     manaCrystals: 0, manaSpent: 0,
     stats: {
       maxMana: stat(BALANCE.mana.maximum),

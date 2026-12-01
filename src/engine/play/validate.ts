@@ -19,7 +19,6 @@ export const validate: PlayStage = (context) => {
   if (requiresTarget(definition)) {
     if (!targets.length) {
       if (definition.type === 'spell') return 'No valid targets';
-      context.skipResolve = true;
     } else if (!action.target) return 'Target is required';
   }
   if (action.target && !targets.some((target) => sameEntity(target, action.target!)

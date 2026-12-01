@@ -3,6 +3,7 @@ import type { MatchEvent } from './events';
 import { getStat } from './stats';
 import { drawCards } from './draw';
 import { checkWinner } from './rules';
+import { thawCharacters } from './combat/freeze';
 import { expireTurn } from './entities/expiry';
 
 export function beginTurn(state: MatchState, events: MatchEvent[]): void {
@@ -16,6 +17,7 @@ export function beginTurn(state: MatchState, events: MatchEvent[]): void {
   for (const name of Object.keys(owner.counters)) {
     if (name.endsWith('ThisTurn')) owner.counters[name] = 0;
   }
+  owner.hero.attacksThisTurn = 0;
   for (const minion of owner.board) minion.attacksThisTurn = 0;
   events.push({ type: 'manaGained', player, amount: owner.manaCrystals - previous, manaCrystals: owner.manaCrystals });
   drawCards(state, player, getStat(owner.stats.drawsPerTurn), events);
@@ -23,6 +25,7 @@ export function beginTurn(state: MatchState, events: MatchEvent[]): void {
 
 export function endTurn(state: MatchState, events: MatchEvent[]): void {
   events.push({ type: 'turnEnded', player: state.activePlayer, turn: state.turn });
+  thawCharacters(state, events);
   expireTurn(state);
   for (const player of state.players) {
     player.manaCrystals = Math.min(player.manaCrystals, getStat(player.stats.maxMana));

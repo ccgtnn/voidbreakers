@@ -3,6 +3,8 @@ import type { MatchState, PlayerId } from './state';
 import type { MatchEvent } from './events';
 import { startMatch } from './start';
 import type { StartMatchAction } from './start';
+import { attack } from './combat/index';
+import type { AttackAction } from './combat/validate';
 import { endTurn } from './turn';
 import { playCard } from './play/index';
 import type { PlayCardAction } from './play/index';
@@ -10,7 +12,7 @@ import { processDeaths } from './deaths';
 import { checkWinner } from './rules';
 import type { CardCatalog } from './entities/types';
 
-export type Action = StartMatchAction | PlayCardAction
+export type Action = StartMatchAction | PlayCardAction | AttackAction
   | { type: 'endTurn'; player: PlayerId }
   | { type: 'concede'; player: PlayerId };
 export interface DispatchResult {
@@ -39,6 +41,10 @@ export function dispatch(state: MatchState, action: Action, catalog: CardCatalog
   else if (action.type === 'concede') {
     next.winner = action.player === 0 ? 1 : 0;
     events.push({ type: 'matchEnded', winner: next.winner });
+  }
+  else if (action.type === 'attack') {
+    const error = attack(next, action, catalog, events);
+    if (error) return { state, events: [], error };
   }
   else if (action.type === 'playCard') {
     const error = playCard(next, action, catalog, events);

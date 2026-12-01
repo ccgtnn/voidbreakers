@@ -11,3 +11,4 @@ export { createEffectApi } from './kernel/index';
 export { createCardInstance, createMinion, getMinionHealth } from './entities/create';
 export { createStat } from './stats';
 export type { CardCatalog, EntityStats, MinionState, WeaponState, StoredStatus, RegisteredTrigger } from './entities/types';
+export type { AttackAction } from './combat/validate';

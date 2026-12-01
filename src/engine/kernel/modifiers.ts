@@ -17,7 +17,7 @@ export function modifierOperations({ state, catalog }: KernelContext): Pick<Effe
     addStatus(target, status, duration, source) {
       const entity = resolveEntity(state, target);
       if (entity?.kind !== 'hero' && entity?.kind !== 'minion') return;
-      entity.value.statuses.push({ status, duration: structuredClone(duration), source: structuredClone(source) });
+      entity.value.statuses.push({ status, appliedOnTurn: state.turn, duration: structuredClone(duration), source: structuredClone(source) });
     },
     removeStatus(target, status) {
       const entity = resolveEntity(state, target);

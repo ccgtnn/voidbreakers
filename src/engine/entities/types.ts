@@ -3,7 +3,7 @@ import type { Stat } from '../stats';
 
 export type CardCatalog = ReadonlyMap<string, CardDef>;
 export type EntityStats = Partial<Record<StatName, Stat>>;
-export interface StoredStatus { status: StatusName; duration: Duration; source: EntityRef }
+export interface StoredStatus { status: StatusName; duration: Duration; source: EntityRef; appliedOnTurn: number }
 export interface RegisteredTrigger { ability: Ability; once: boolean; source: EntityRef }
 export interface CardInstance {
   instanceId: number;

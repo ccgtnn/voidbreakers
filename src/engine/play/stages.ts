@@ -36,12 +36,10 @@ export const move: PlayStage = ({ state, action, card, definition, events, effec
     events.push({ type: 'weaponEquipped', player: action.player, instanceId: card.instanceId, cardId: card.cardId });
   }
 };
-export const resolve: PlayStage = ({ state, action, card, definition, effect, skipResolve }) => {
-  if (!skipResolve) {
-    const trigger = definition.type === 'spell' ? 'spell' : 'battlecry';
-    for (const ability of definition.abilities) {
-      if (ability.trigger.on === trigger) runEffects(ability.effects, effect);
-    }
+export const resolve: PlayStage = ({ state, action, card, definition, effect }) => {
+  const trigger = definition.type === 'spell' ? 'spell' : 'battlecry';
+  for (const ability of definition.abilities) {
+    if (ability.trigger.on === trigger) runEffects(ability.effects, effect);
   }
   if (definition.type === 'spell') state.players[action.player].graveyard.push(card);
 };

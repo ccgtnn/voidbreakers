@@ -10,7 +10,7 @@ export function expireTurn(state: MatchState): void {
     const stats = [player.hero.maxHealth, ...collections.flatMap((collection) => Object.values(collection))];
     for (const stat of stats) stat.modifiers = stat.modifiers.filter((modifier) => modifier.duration !== 'thisTurn');
     for (const entity of [player.hero, ...player.board]) {
-      entity.statuses = entity.statuses.filter((entry) => entry.duration !== 'thisTurn');
+      entity.statuses = entity.statuses.filter((entry) => entry.status === 'frozen' || entry.duration !== 'thisTurn');
     }
   }
 }

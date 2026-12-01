@@ -11,6 +11,8 @@ export function combatOperations({ state, events, deferWinner }: KernelContext):
       const entity = resolveEntity(state, target);
       amount = quantity(amount);
       if (!entity || !amount) return;
+      if ((entity.kind === 'hero' || entity.kind === 'minion')
+          && entity.value.statuses.some((entry) => entry.status === 'immune')) return;
       if (entity.kind === 'hero') damageHero(state, target.player, amount, events, !deferWinner);
       else if (entity.kind === 'minion') {
         const minion = entity.value;
@@ -24,7 +26,11 @@ export function combatOperations({ state, events, deferWinner }: KernelContext):
       }
     },
     heal(target, amount) {
-      const entity = resolveEntity(state, target);
+      // A hero with lethal pending damage is still in combat until the deferred death phase.
+      const pendingHero = deferWinner && target.kind === 'hero' && target.instanceId === undefined
+        && (!target.zone || target.zone === 'board') ? state.players[target.player]?.hero : undefined;
+      const entity = resolveEntity(state, target) ?? (pendingHero && !pendingHero.destroyed
+        ? { kind: 'hero' as const, value: pendingHero } : undefined);
       if (!entity || entity.kind !== 'hero' && entity.kind !== 'minion') return;
       const actual = Math.min(entity.value.damage, quantity(amount));
       entity.value.damage -= actual;
