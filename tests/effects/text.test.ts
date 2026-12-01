@@ -26,7 +26,7 @@ test('Сержант-подстрекатель', () => {
   expect(describeCard(card({ name: 'Сержант-подстрекатель', abilities: [{ trigger: { on: 'battlecry' }, effects: [
     { type: 'modifyStat', target: { type: 'chosen', filter: { kind: 'minion' } },
       stat: 'attack', op: 'add', value: 2, duration: 'thisTurn' },
-  ] }] }))).toBe('Боевой клич: существу +2 атаки до конца хода.');
+  ] }] }))).toBe('Боевой клич: существо получает +2 к атаке до конца хода.');
 });
 
 test('auras preserve operation order, floor and conditions', () => {
@@ -35,9 +35,9 @@ test('auras preserve operation order, floor and conditions', () => {
     { stat: 'cost', op: 'add', value: -2, scope },
     { stat: 'cost', op: 'max', value: 1, scope, condition: 'opponentTurn' },
     { stat: 'attack', op: 'multiply', value: 2, scope: { kind: 'minion' }, condition: 'whileDamaged' },
-  ] }))).toBe('Аура: карте (союзная сторона; тип: заклинание) −2 стоимости. '
-    + 'В ход противника, аура: карте (союзная сторона; тип: заклинание) стоимости не меньше 1. '
-    + 'Пока источник ранен, аура: существу атаки × 2.');
+  ] }))).toBe('Ваши заклинания стоят на 2 меньше. '
+    + 'Во время хода противника у ваших заклинаний стоимости не меньше 1. '
+    + 'Пока это существо ранено, у существ атаки × 2.');
 });
 
 test('descriptions cover every effect without relying on card id or name', () => {
@@ -67,10 +67,10 @@ test('descriptions cover every effect without relying on card id or name', () =>
   const text = describeCard(a);
   expect(text).toBe(describeCard({ ...a, id: 'another', name: 'Другое имя' }));
   expect(text).not.toMatch(/undefined|NaN/);
-  expect(text).toContain('Раскопайте карту');
+  expect(text).toContain('Раскопайте заклинание мага');
   expect(text).toContain('округление вниз');
   expect(text).toContain('не более 10');
-  expect(text).toContain('Иначе: возьмите карту.');
+  expect(text).toContain('иначе возьмите карту.');
 });
 
 test.each(['battlecry', 'spell', 'deathrattle', 'damaged', 'dealtDamage', 'afterAttack',

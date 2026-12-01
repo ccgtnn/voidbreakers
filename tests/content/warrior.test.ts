@@ -42,7 +42,8 @@ describe('warrior content', () => {
   });
 
   test('card descriptions match the reviewed snapshot', () => {
-    const descriptions = Object.fromEntries(warriorCards.map((card) => [card.id, describeCard(card)]));
+    const catalog = createCatalog();
+    const descriptions = Object.fromEntries(warriorCards.map((card) => [card.id, describeCard(card, catalog.get.bind(catalog))]));
     expect(descriptions).toMatchSnapshot();
   });
 });
