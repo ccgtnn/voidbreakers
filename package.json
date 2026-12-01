@@ -7,7 +7,9 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "ctx": "node scripts/ctx.mjs"
+    "ctx": "node scripts/ctx.mjs",
+    "health": "node scripts/health.mjs",
+    "bundle": "node scripts/bundle.mjs"
   },
   "dependencies": {
     "vue": "^3.5.25"
