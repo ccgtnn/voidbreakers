@@ -125,12 +125,8 @@ export const mageCards: CardDef[] = [
     id: 'mage-15', name: 'Эйра Велес, Певчая Инея', type: 'minion', cost: 7, attack: 5, health: 7,
     class: 'mage', faction: 'choir', rarity: 'legendary', keywords: [], auras: [],
     abilities: [{ trigger: { on: 'battlecry' }, effects: [
+      { type: 'damage', target: { type: 'all', filter: enemyMinions }, amount: 2 },
       { type: 'addStatus', target: { type: 'all', filter: enemyMinions }, ...frozen },
-      { type: 'addTrigger', owner: 'player', once: true, ability: {
-        trigger: { on: 'turnStart', whose: 'friendly' }, effects: [
-          { type: 'damage', target: { type: 'all', filter: { side: 'enemy', kind: 'character', status: 'frozen' } }, amount: 2 },
-        ],
-      } },
     ] }],
     tags: ['freeze', 'aoe'],
   },

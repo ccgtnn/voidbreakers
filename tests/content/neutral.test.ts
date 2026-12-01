@@ -3,6 +3,7 @@ import { cards, createCatalog, mageCards, neutralCards, warriorCards } from '../
 import { describeCard } from '../../src/effects/index';
 
 const expectedIds = Array.from({ length: 18 }, (_, index) => `neutral-${String(index + 1).padStart(2, '0')}`);
+const numberedCards = neutralCards.filter((card) => /^neutral-\d{2}$/.test(card.id));
 
 function collectReferencedCardIds(value: unknown): string[] {
   if (Array.isArray(value)) return value.flatMap(collectReferencedCardIds);
@@ -14,14 +15,14 @@ function collectReferencedCardIds(value: unknown): string[] {
 }
 
 describe('neutral content', () => {
-  test('contains 18 uniquely identified cards in artwork order', () => {
-    expect(neutralCards).toHaveLength(18);
-    expect(neutralCards.map((card) => card.id)).toEqual(expectedIds);
-    expect(new Set(neutralCards.map((card) => card.id)).size).toBe(18);
+  test('contains 19 uniquely identified cards with numbered cards in artwork order', () => {
+    expect(neutralCards).toHaveLength(19);
+    expect(numberedCards.map((card) => card.id)).toEqual(expectedIds);
+    expect(new Set(neutralCards.map((card) => card.id)).size).toBe(19);
   });
 
   test('has stats appropriate to each card type', () => {
-    for (const card of neutralCards) {
+    for (const card of numberedCards) {
       expect(card.type).toBe('minion');
       expect(card.attack).toEqual(expect.any(Number));
       expect(card.health).toEqual(expect.any(Number));
@@ -29,13 +30,13 @@ describe('neutral content', () => {
     }
   });
 
-  test('uses the neutral class and marks only the two tokens', () => {
+  test('uses the neutral class and marks only the three tokens', () => {
     for (const card of neutralCards) {
       expect(card.class).toBe('neutral');
       expect(card.faction).toBeUndefined();
     }
     expect(neutralCards.filter((card) => card.token).map((card) => card.id))
-      .toEqual(['neutral-09', 'neutral-17']);
+      .toEqual(['neutral-09', 'neutral-17', 'coin']);
   });
 
   test('describes every card without errors', () => {
@@ -44,12 +45,12 @@ describe('neutral content', () => {
     }
   });
 
-  test('catalog contains all 49 cards with globally unique ids', () => {
+  test('catalog contains all 50 cards with globally unique ids', () => {
     const catalog = createCatalog();
     expect(cards).toEqual([...warriorCards, ...mageCards, ...neutralCards]);
-    expect(cards).toHaveLength(49);
-    expect(new Set(cards.map((card) => card.id)).size).toBe(49);
-    expect(catalog.size).toBe(49);
+    expect(cards).toHaveLength(50);
+    expect(new Set(cards.map((card) => card.id)).size).toBe(50);
+    expect(catalog.size).toBe(50);
     for (const card of cards) expect(catalog.get(card.id)).toBe(card);
   });
 
