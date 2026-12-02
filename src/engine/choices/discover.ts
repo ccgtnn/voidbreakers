@@ -30,7 +30,8 @@ export function choose(state: MatchState, player: PlayerId, index: number, catal
   state.pendingChoices.shift();
   const cardId = choice.options[index]!;
   const instanceId = state.nextInstanceId;
-  const api = createEffectApi(state, catalog, events, true);
+  const api = createEffectApi(state, catalog, events, true,
+    choice.sourceType === 'heroPower' ? { sourceType: 'heroPower' } : {});
   api.createCard(player, cardId, 'hand');
   events.push({ type: 'discoverChosen', player, index, cardId });
   runEffects(choice.then, { api, player, source: choice.source, sourceType: choice.sourceType,

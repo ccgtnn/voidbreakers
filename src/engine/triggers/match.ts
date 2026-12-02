@@ -30,6 +30,9 @@ function signal(event: MatchEvent, on: Trigger['on']): Signal | undefined {
 
 export function matchTrigger(entry: TriggerSource, event: MatchEvent): { target?: EntityRef } | undefined {
   const trigger = entry.ability.trigger;
+  if (trigger.on === 'dealtDamage' && entry.source.kind === 'weapon'
+      && (event.type === 'minionDamaged' || event.type === 'heroDamaged')
+      && event.sourceType === 'heroPower') return;
   const value = signal(event, trigger.on);
   if (!value || value.on !== trigger.on || entry.silenced()) return;
   const owner = entry.source;
@@ -42,6 +45,8 @@ export function matchTrigger(entry: TriggerSource, event: MatchEvent): { target?
     const isSelf = sameEntity(self, value.subject) || (self.instanceId !== undefined
       && self.instanceId === value.subject.instanceId && self.player === value.subject.player);
     if (who === 'source' && !isSelf) return;
+    if ((trigger.on === 'cardPlayed' || trigger.on === 'minionSummoned')
+        && (who === 'friendly' || who === 'any') && isSelf) return;
     if ((who === 'friendly' || who === 'enemy')
       && (value.subject.player === owner.player) !== (who === 'friendly')) return;
   } else if (trigger.on === 'damaged' || trigger.on === 'dealtDamage') return;

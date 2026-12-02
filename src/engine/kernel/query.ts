@@ -20,7 +20,7 @@ export function references(state: MatchState): EntityRef[] {
 
 function adjacent(state: MatchState, ref: EntityRef, center: EntityRef): boolean {
   if (center.kind !== 'minion' || ref.kind !== 'minion' || center.player !== ref.player
-      || !resolveEntity(state, center)) return false;
+      || center.zone && center.zone !== 'board') return false;
   const board = state.players[center.player].board;
   const index = board.findIndex((entity) => entity.instanceId === center.instanceId);
   const targetIndex = board.findIndex((entity) => entity.instanceId === ref.instanceId);

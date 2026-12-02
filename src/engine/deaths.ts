@@ -1,3 +1,4 @@
+import { refreshAuras } from './auras/index';
 import type { Ability, EffectContext } from '../effects/index';
 import type { CardCatalog } from './entities/types';
 import type { MatchState, PlayerId } from './state';
@@ -42,6 +43,7 @@ export function processDeaths(state: MatchState, events: MatchEvent[], catalog: 
         removed = true;
       }
     }
+    if (removed) refreshAuras(state, catalog);
     for (const { minion, player } of dead) {
       if (minion.statuses.some((entry) => entry.status === 'silenced')) continue;
       const source = { kind: 'minion' as const, player, instanceId: minion.instanceId, zone: 'board' as const };

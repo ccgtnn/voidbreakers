@@ -1,10 +1,8 @@
-import { BALANCE, shuffle } from '../../shared/index';
+import { shuffle } from '../../shared/index';
 import type { MatchState, PlayerId } from '../state';
 import type { MatchEvent } from '../events';
 import { drawCards } from '../draw';
-import { beginTurn } from '../turn';
-import { createCardInstance } from '../entities/create';
-import { getStat } from '../stats';
+import { resumeTurn } from '../turn';
 import { mulliganError } from './validate';
 
 export function mulligan(state: MatchState, player: PlayerId, replace: number[], events: MatchEvent[],
@@ -22,16 +20,9 @@ export function mulligan(state: MatchState, player: PlayerId, replace: number[],
     drawCards(state, player, replace.length, events, false);
   }
   events.push({ type: 'mulliganDone', player, replace: [...replace] });
-  settle();
-  if (state.winner !== null || state.pendingChoices.some((choice) => choice.kind === 'mulligan')) return;
-  const second: PlayerId = state.activePlayer === 0 ? 1 : 0;
-  if (BALANCE.openingHand.secondReceivesCoin) {
-    const card = createCardInstance(state.nextInstanceId++, 'coin');
-    const receiver = state.players[second];
-    const burned = receiver.hand.length >= getStat(receiver.stats.handLimit);
-    (burned ? receiver.graveyard : receiver.hand).push(card);
-    events.push({ type: burned ? 'cardBurned' : 'cardDrawn', player: second, card: structuredClone(card) });
+  if (!state.pendingChoices.some((choice) => choice.kind === 'mulligan')) {
+    state.turnContinuation = { phase: 'openingCoin' };
   }
   settle();
-  if (state.winner === null) beginTurn(state, events, settle);
+  resumeTurn(state, events, settle);
 }

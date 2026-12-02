@@ -1,3 +1,4 @@
+import type { DamageOptions } from './context';
 import { discoverOperation } from '../choices/discover';
 import type { EffectApi } from '../../effects/index';
 import type { MatchState } from '../state';
@@ -9,8 +10,8 @@ import { resourceOperations } from './resources';
 import { query } from './query';
 
 /** Mutates a working state; callers outside dispatch must explicitly clone first. */
-export function createEffectApi(state: MatchState, catalog: CardCatalog, events: MatchEvent[], deferWinner = false): EffectApi {
-  const context = { state, catalog, events, deferWinner };
+export function createEffectApi(state: MatchState, catalog: CardCatalog, events: MatchEvent[], deferWinner = false, damageOptions: DamageOptions = {}): EffectApi {
+  const context = { state, catalog, events, deferWinner, ...damageOptions };
   return {
     ...combatOperations(context), ...modifierOperations(context), ...resourceOperations(context),
     discover: discoverOperation(context),
