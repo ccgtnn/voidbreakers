@@ -1,5 +1,6 @@
+import { hasProperty } from '../entities/properties';
 import { requiresTarget, validTargets } from '../../effects/index';
-import { readEntityStat, sameEntity } from '../entities/resolve';
+import { readEntityStat, resolveEntity, sameEntity } from '../entities/resolve';
 import { getStat } from '../stats';
 import type { PlayStage } from './context';
 
@@ -15,7 +16,11 @@ export const validate: PlayStage = (context) => {
     const position = action.position ?? owner.board.length;
     if (!Number.isInteger(position) || position < 0 || position > owner.board.length) return 'Invalid position';
   }
-  const targets = validTargets(definition, effect);
+  const targets = validTargets(definition, effect).filter((target) => {
+    const entity = resolveEntity(state, target);
+    return target.player === action.player || !entity || (entity.kind !== 'hero' && entity.kind !== 'minion')
+      || !hasProperty(entity.value, 'stealth');
+  });
   if (requiresTarget(definition)) {
     if (!targets.length) {
       if (definition.type === 'spell') return 'No valid targets';

@@ -1,3 +1,4 @@
+import { hasProperty } from '../entities/properties';
 import type { EffectContext, EntityRef, Filter, PlayerId } from '../../effects/index';
 import type { MatchState } from '../state';
 import type { CardCatalog } from '../entities/types';
@@ -39,10 +40,9 @@ function matches(entity: ResolvedEntity, filter: Filter, player: PlayerId,
   if (filter.cardType && card?.type !== filter.cardType) return false;
   if (filter.class && card?.class !== filter.class) return false;
   const keywords = kind === 'minion' ? value.keywords : card?.keywords ?? [];
-  if (filter.keyword && !keywords.some((keyword) =>
-    (typeof keyword === 'string' ? keyword : keyword.type) === filter.keyword)) return false;
+  if (filter.keyword && !hasProperty({ keywords, ...('statuses' in value ? { statuses: value.statuses } : {}) }, filter.keyword)) return false;
   if (filter.status && (kind !== 'minion' && kind !== 'hero'
-      || !entity.value.statuses.some((entry) => entry.status === filter.status))) return false;
+      || !hasProperty(entity.value, filter.status))) return false;
   if (filter.damaged !== undefined && (kind !== 'minion' && kind !== 'hero'
       || (entity.value.damage > 0) !== filter.damaged)) return false;
   if (filter.attackAtLeast !== undefined && readEntityStat(entity, 'attack', catalog) < filter.attackAtLeast) return false;

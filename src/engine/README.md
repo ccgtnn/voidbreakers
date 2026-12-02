@@ -15,9 +15,9 @@ MatchState.pendingChoices — общая очередь FIFO: при ожида�
 После обоих ответов второй игрок получает coin, затем начинается первый ход. thisTurn tempMana исчезает в конце хода; manaSpent сбрасывается в начале.
 discover выбирает до 3 разных id каталога по class/cardType без token через RNG; пустой пул ничего не делает. discoverOffered содержит варианты. Выбор { kind: 'discover', player, options, then, source, sourceType } хранится без API; текущие триггеры/смерти/ауры завершаются до следующего действия.
 choose { player, index } берёт голову, создаёт карту руки (переполнение → cardBurned), даёт discoverChosen и исполняет then с eventTarget этой карты. У сгоревшей карты нет цели в руке: адресованные ей эффекты пропускаются, прочие then выполняются; затем обычные drain/deaths/ауры.
-
 ## Сущности и характеристики
 CardInstance: instanceId/cardId, ленивые stats из каталога при первом модификаторе; неизвестный id/отсутствующий stat даёт базу 0. MinionState: owner, stats.attack/health/cost, damage, изменяемые keywords/statuses, summonedOnTurn, attacksThisTurn, triggers.
+hasProperty(entity, name) проверяет keywords ИЛИ statuses: stealth, poisonous, lifesteal, taunt, divineShield, windfury, charge, rush.
 health — максимум; текущее здоровье = getStat(health) − damage. WeaponState содержит stats.attack/durability.
 hero.health в API = hero.maxHealth; прочие характеристики — hero.stats. Атака героя = stats.attack + атака оружия.
 Игрок: weapon|null, triggers, counters; tempMana с базой 0, доступная мана = manaCrystals + getStat(tempMana) − manaSpent. *ThisTurn сбрасываются в начале хода владельца, *ThisMatch сохраняются.
@@ -27,7 +27,7 @@ getStat: последний set → multiply → add → max (нижние гр�
 ## Выбор целей и операции
 query применяет AND относительно context.player; character = hero/minion, card = hand/deck/graveyard.
 Без zone выбирается board (hero/player/minion/weapon); off-board карты требуют zone. Соседи — индексы ±1 board.
-keyword берётся из изменяемых keywords существа, иначе каталога; status/damaged — только у hero/minion.
+keyword берётся из keywords существа, иначе каталога; у персонажей keyword/status учитывают hasProperty; damaged — только hero/minion.
 attackAtLeast учитывает модификаторы; чтение ленивых статов не мутирует state. not обрабатывает effects.
 Удалённые/destroyed/существа с health ≤ 0 не выбираются и не изменяются по EntityRef; погибшие занимают слот до deaths.
 source — атрибуция, может отсутствовать. deferWinner позволяет лечить героя с отложенным летальным уроном до deaths.
@@ -52,21 +52,21 @@ thisTurn снимается в конце текущего хода у обеи�
 { turns: N } — после N окончаний ходов владельца цели, включая текущий его ход, если наложено в нём; чужие окончания не считаются.
 whileSourceAlive снимается после ухода источника с board, немота его не снимает; permanent не истекает.
 Проверяются статы hero/player/minion/weapon и карт hand/deck/graveyard, статусы hero/minion; перемещение карты не продлевает срок.
-addStatus сохраняет appliedOnTurn; removeStatus/hasStatus удаляют/проверяют статусы. frozen исключена из всех общих правил истечения.
+addStatus сохраняет appliedOnTurn; removeStatus удаляет статусы; hasStatus проверяет hasProperty. frozen исключена из всех общих правил истечения.
 frozen запрещает атаку и снимается в конце хода владельца при appliedOnTurn < state.turn независимо от duration. Повторное наложение продлевает заморозку; полное снятие создаёт unfrozen { target }.
 
 ## Порядок действий
 playCard { player, instanceId, target?, position? }: известная карта руки, стоимость из stats.cost, позиция 0…board.length (справа по умолчанию).
 Стадии: validate → announce → pay → move → resolve → aftermath; перехваты добавляются перед pay. Ошибка стадии откатывает всё действие.
-validate не мутирует state; явно указанная цель обязана входить в validTargets, zone по умолчанию board.
+validate не мутирует state; выбранная цель входит в validTargets без вражеских stealth; zone по умолчанию board.
 При обязательной цели без кандидатов spell запрещено, battlecry идёт без chosenTarget; эффекты с выбранной целью пропускаются.
 Существо/оружие сохраняет instanceId/stats карты; source клича — board. Source spell — карта из руки для атрибуции после move.
 resolve выполняет spell/battlecry через runEffects; после эффектов spell даёт spellResolved и уходит в graveyard, затем drain/deaths.
 attack { player, attacker, defender }: своё живое существо/герой против вражеского живого существа/героя board; проверки до изменений.
 frozen/dormant запрещают атаку; stealth запрещает выбор защитника и снимается с атакующего. Видимые живые taunt обязательны.
 Существо атакует один раз (windfury — два), герой — один; в ход появления charge разрешает любые цели, rush — только существ.
-После attackDeclared фиксируются урон/keywords обеих сторон; ответный урон только у существа. immune/щит дают 0 нанесённого урона.
-После обоих ударов poisonous помечает получившее положительный урон существо destroyed; lifesteal лечит героя на нанесённый урон (броня/избыток включены).
+После attackDeclared фиксируется урон обеих сторон; ответный урон только у существа. immune/щит дают 0 нанесённого урона.
+При любом положительном уроне от существа poisonous помечает цель-существо destroyed; lifesteal лечит героя на нанесённый урон (броня/избыток включены).
 Герой использует keywords оружия из каталога; прочность расходуется permanent add −1. Затем attacksThisTurn++, attackCompleted, drain/deaths.
 Оружие на последней прочности успевает выполнить afterAttack. turnEnd: событие → drain/deaths → thaw/истечение → deaths → смена игрока.
 Начало хода: пересчёт аур → сброс счётчиков/атак и начисление маны → turnStart/drain/deaths → каждый обычный добор с drain/deaths.
