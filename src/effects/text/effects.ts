@@ -1,9 +1,10 @@
 import type { CardDef } from '../types/cards';
 import type { Effect } from '../types/effects';
 import type { TargetSpec } from '../types/entities';
-import { filterText, splitTargetText, targetText } from './targets';
-import { armorText, conditionText, countedText, modificationText, valueText } from './values';
+import { filterText, singleSplitTarget, splitTargetText, targetText } from './targets';
+import { armorText, conditionText, countedText, modificationText, resourceText, valueText } from './values';
 import { durationText, lowerFirst, sentence, signed, statusNames } from './words';
+import { summonText } from './summon';
 import { prefixEffects } from './triggers';
 
 export interface TextContext {
@@ -11,9 +12,9 @@ export interface TextContext {
   sourceType?: CardDef['type'];
   pronoun?: boolean;
   delayed?: boolean;
+  eventNoun?: 'Она' | 'Оно';
 }
-const damageForms = ['урон', 'урона', 'урона'] as const;
-const armorForms = ['брони', 'брони', 'брони'] as const;
+const damageForms = ['ед. урона', 'ед. урона', 'ед. урона'] as const;
 const bare = (text: string): string => text.replace(/\.$/, '');
 const target = (spec: TargetSpec, ctx: TextContext, accusative = false): string =>
   ctx.pronoun && typeof spec !== 'string' && spec.type === 'chosen'
@@ -24,7 +25,8 @@ const handlers: TextHandlers = {
   damage: (e, ctx) => {
     const armor = typeof e.amount === 'object' && e.amount.type === 'armor' ? e.amount : undefined;
     const amount = armor ? `урон, равный ${armorText(armor)}` : countedText(e.amount, damageForms);
-    if (e.split) return `Нанесите ${amount}, ${armor ? 'распределённый' : 'распределённых'} случайным образом между ${splitTargetText(e.target)}${armor?.max === undefined ? '' : ` (не больше ${armor.max})`}`;
+    if (e.split && e.amount === 1) return `Нанесите ${amount} ${singleSplitTarget(e.target)}`;
+    if (e.split) return `Нанесите ${amount}, ${armor ? 'распределённый' : 'распределённые'} случайным образом между ${splitTargetText(e.target)}${armor?.max === undefined ? '' : ` (не больше ${armor.max})`}`;
     let to = target(e.target, ctx);
     if (ctx.delayed && typeof e.target !== 'string' && e.target.type === 'all' && e.target.filter.kind === 'character'
         && e.target.filter.side === 'enemy' && e.target.filter.status === 'frozen'
@@ -33,30 +35,30 @@ const handlers: TextHandlers = {
       : ctx.pronoun && typeof e.target !== 'string' && e.target.type === 'chosen'
         ? `Нанесите ${to} ${amount}` : `Нанесите ${amount} ${to}`;
   },
-  heal: (e, ctx) => `Восстановите ${valueText(e.amount)} здоровья ${target(e.target, ctx)}`,
-  gainArmor: (e) => `Получите ${countedText(e.amount, armorForms)}`,
+  heal: (e, ctx) => typeof e.amount === 'object' && e.amount.type === 'armor'
+    ? `Восстановите ${target(e.target, ctx)} ${resourceText(e.amount, 'здоровья')}`
+    : `Восстановите ${resourceText(e.amount, 'здоровья')} ${target(e.target, ctx)}`,
+  gainArmor: (e) => `Получите ${resourceText(e.amount, 'брони')}`,
   loseArmor: (e) => typeof e.amount === 'object' && e.amount.type === 'armor' && e.amount.of === 'friendly'
       && e.amount.multiplier === 0.5 && e.amount.max === undefined
-    ? 'Потеряйте половину брони' : `Потеряйте ${countedText(e.amount, armorForms)}`,
+    ? 'Потеряйте половину брони' : `Потеряйте ${resourceText(e.amount, 'брони')}`,
   draw: (e) => e.count === 1 ? 'Возьмите карту' : `Возьмите ${countedText(e.count, ['карту', 'карты', 'карт'])}`,
   destroy: (e, ctx) => `Уничтожьте ${target(e.target, ctx, true)}`,
-  modifyStat: (e) => {
+  modifyStat: (e, ctx) => {
     if (e.stat === 'tempMana' && e.op === 'add' && e.target === 'friendlyPlayer') {
-      return `Получите ${valueText(e.value)} временной маны ${durationText(e.duration)}`.trim();
+      return `Получите ${countedText(e.value, ['кристалл', 'кристалла', 'кристаллов'])} маны ${durationText(e.duration)}`.trim();
     }
     if (e.target === 'eventTarget' && e.stat === 'cost' && e.op === 'add' && typeof e.value === 'number' && e.value < 0) {
-      return `Оно стоит на ${Math.abs(e.value)} меньше ${durationText(e.duration)}`.trim();
+      return `${ctx.eventNoun ?? 'Оно'} стоит на ${Math.abs(e.value)} меньше ${durationText(e.duration)}`.trim();
     }
     const receives = e.op === 'add' && (e.stat === 'attack' || e.stat === 'health');
-    const subject = targetText(e.target, receives ? 'nominative' : 'dative');
-    const plural = typeof e.target !== 'string' && e.target.type === 'all';
-    return `${subject}${receives ? plural ? ' получают' : ' получает' : ''} ${modificationText(e.stat, e.op, e.value)} ${durationText(e.duration)}`.trim();
+    return `${buffTarget(e.target, receives, ctx)} ${modificationText(e.stat, e.op, e.value)} ${durationText(e.duration)}`.trim();
   },
   addStatus: (e, ctx) => e.status === 'frozen'
     ? `Заморозьте ${target(e.target, ctx, true)} ${durationText(e.duration)}`.trim()
     : `Дайте статус «${statusNames[e.status]}» цели: ${target(e.target, ctx)} ${durationText(e.duration)}`.trim(),
   removeStatus: (e, ctx) => `Снимите статус «${statusNames[e.status]}» с цели: ${target(e.target, ctx)}`,
-  summon: (e, ctx) => `Призовите ${e.count === 1 ? 'существо' : countedText(e.count, ['существо', 'существа', 'существ'])} «${ctx.lookup?.(e.cardId)?.name ?? e.cardId}»`,
+  summon: (e, ctx) => summonText(e.count, e.cardId, ctx.lookup),
   createCard: (e, ctx) => {
     const card = e.cardId === undefined ? `случайную карту из [${e.pool.join(', ')}]` : `карту «${ctx.lookup?.(e.cardId)?.name ?? e.cardId}»`;
     const position = e.position ? ` (${({ top: 'наверх', bottom: 'вниз', random: 'случайная позиция' })[e.position]})` : '';
@@ -82,11 +84,20 @@ const handlers: TextHandlers = {
   discover: (e, ctx) => {
     const kind = e.pool.cardType ?? 'card';
     const noun = filterText({ kind: 'card', ...e.pool }, 'accusative');
-    const then = describeEffects(e.then ?? [], ctx);
-    const followup = kind === 'spell' || kind === 'weapon' ? then : then.replace(/^Оно /, kind === 'card' ? 'Она ' : 'Оно ');
+    const followup = describeEffects(e.then ?? [], { ...ctx,
+      eventNoun: kind === 'card' || kind === 'heroPower' ? 'Она' : 'Оно' });
     return `Раскопайте ${noun}${followup ? `. ${bare(followup)}` : ''}`;
   },
 };
+
+function buffTarget(spec: TargetSpec, receives: boolean, ctx: TextContext): string {
+  if (typeof spec !== 'string' && ['chosen', 'chosenAndAdjacent'].includes(spec.type)) {
+    return `Дайте ${targetText(spec)}`;
+  }
+  if (spec === 'eventTarget' && ctx.eventNoun) return `${ctx.eventNoun}${receives ? ' получает' : ''}`;
+  const plural = typeof spec !== 'string' && (spec.type === 'all' || spec.type === 'random' && spec.count !== 1);
+  return `${targetText(spec, receives ? 'nominative' : 'dative')}${receives ? plural ? ' получают' : ' получает' : ''}`;
+}
 
 export function sameData(a: unknown, b: unknown): boolean {
   const canonical = (value: unknown): string => {
@@ -102,21 +113,30 @@ export function describeEffects(effects: readonly Effect[], ctx: TextContext = {
   for (let i = 0; i < effects.length; i++) {
     const effect = effects[i]!;
     const next = effects[i + 1];
-    if (effect.type === 'damage' && !effect.split
-        && (typeof effect.target === 'string' || effect.target.type !== 'random') && next?.type === 'addStatus'
-        && next.status === 'frozen' && sameData(effect.target, next.target) && typeof effect.amount === 'number') {
-      const all = typeof effect.target !== 'string' && effect.target.type === 'all';
-      const damage = all ? `${handlers.damage(effect, ctx)} и заморозьте их`
-        : `Нанесите ${countedText(effect.amount, damageForms)} и заморозьте ${target(effect.target, ctx, true)}`;
-      parts.push(sentence(`${damage} ${durationText(next.duration)}`));
+    const damage = effect.type === 'damage' ? effect : next?.type === 'damage' ? next : undefined;
+    const freeze = effect.type === 'addStatus' ? effect : next?.type === 'addStatus' ? next : undefined;
+    if (damage && freeze?.status === 'frozen' && !damage.split
+        && (typeof damage.target === 'string' || damage.target.type !== 'random')
+        && sameData(damage.target, freeze.target)) {
+      const multiple = typeof damage.target !== 'string' && ['all', 'chosenAndAdjacent'].includes(damage.target.type);
+      const pronoun = multiple ? 'их' : 'его';
+      const amount = typeof damage.amount === 'number' ? countedText(damage.amount, damageForms)
+        : undefined;
+      const to = multiple ? 'им' : 'ему';
+      const per = multiple ? 'по ' : '';
+      const first = effect.type === 'damage';
+      const phrase = first
+        ? `${amount ? `Нанесите ${target(damage.target, ctx)} ${per}${amount}` : handlers.damage(damage, ctx)} и заморозьте ${pronoun} ${durationText(freeze.duration)}`
+        : `${handlers.addStatus(freeze, ctx)}, затем ${lowerFirst(amount
+          ? `Нанесите ${to} ${per}${amount}` : handlers.damage(damage, ctx))}`;
+      parts.push(sentence(phrase));
       i++;
     } else if (effect.type === 'modifyStat' && next?.type === 'modifyStat'
         && effect.stat === 'attack' && next.stat === 'health' && effect.op === 'add' && next.op === 'add'
         && typeof effect.value === 'number' && typeof next.value === 'number' && sameData(effect.value, next.value)
         && sameData(effect.target, next.target) && sameData(effect.duration, next.duration)
         && (typeof effect.target === 'string' || effect.target.type !== 'random')) {
-      const plural = typeof effect.target !== 'string' && effect.target.type === 'all';
-      parts.push(sentence(`${targetText(effect.target, 'nominative')} ${plural ? 'получают' : 'получает'} ${signed(effect.value)}/${signed(next.value)} ${durationText(effect.duration)}`));
+      parts.push(sentence(`${buffTarget(effect.target, true, ctx)} ${signed(effect.value)}/${signed(next.value)} ${durationText(effect.duration)}`));
       i++;
     } else {
       parts.push(sentence(handlers[effect.type](effect as never, ctx)));

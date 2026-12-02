@@ -10,15 +10,15 @@ const describe = (effects: Effect[]): string => describeCard(card({
 test('count text includes multiplier before cap', () => {
   expect(describe([{ type: 'gainArmor', amount: { type: 'count',
     filter: { side: 'enemy', kind: 'minion' }, multiplier: 2, max: 10 } }]))
-    .toBe('Получите 2 брони за каждое вражеское существо (не больше 10).');
+    .toBe('Получите 2 ед. брони за каждое вражеское существо (не больше 10).');
 });
 
 test('damage text distinguishes nonfrozen and frozen enemy minions', () => {
   expect(describe([
     { type: 'damage', target: { type: 'all', filter: { side: 'enemy', kind: 'minion', not: { status: 'frozen' } } }, amount: 1 },
     { type: 'damage', target: { type: 'all', filter: { side: 'enemy', kind: 'minion', status: 'frozen' } }, amount: 2 },
-  ])).toBe('Нанесите 1 урон всем незамороженным вражеским существам. '
-    + 'Нанесите 2 урона всем замороженным вражеским существам.');
+  ])).toBe('Нанесите 1 ед. урона всем незамороженным вражеским существам. '
+    + 'Нанесите 2 ед. урона всем замороженным вражеским существам.');
 });
 
 test('nested NOT renders each exclusion', () => {
@@ -37,7 +37,7 @@ test('battlecry text retains freeze, delayed event, side, owner, once and damage
       ],
     } },
   ] }] }))).toBe('Боевой клич: заморозьте всех вражеских существ. '
-    + 'В начале вашего следующего хода нанесите 2 урона всем замороженным вражеским персонажам.');
+    + 'В начале вашего следующего хода нанесите 2 ед. урона всем замороженным вражеским персонажам.');
 });
 
 test('permanent registered ability names source and uses the same trigger wording', () => {

@@ -8,12 +8,12 @@ test('Иней', () => {
   expect(describeCard(card({ name: 'Иней', abilities: [{ trigger: { on: 'spell' }, effects: [
     { type: 'damage', target: chosenCharacter, amount: 3 },
     { type: 'addStatus', target: chosenCharacter, status: 'frozen', duration: 'permanent' },
-  ] }] }))).toBe('Нанесите 3 урона и заморозьте персонажа.');
+  ] }] }))).toBe('Нанесите персонажу 3 ед. урона и заморозьте его.');
 });
 test('Сомкнуть щиты', () => {
   expect(describeCard(card({ name: 'Сомкнуть щиты', abilities: [{ trigger: { on: 'spell' }, effects: [
     { type: 'gainArmor', amount: 5 }, { type: 'draw', count: 1 },
-  ] }] }))).toBe('Получите 5 брони. Возьмите карту.');
+  ] }] }))).toBe('Получите 5 ед. брони. Возьмите карту.');
 });
 test('Трюмный сборщик', () => {
   expect(describeCard(card({ name: 'Трюмный сборщик', abilities: [{ trigger: { on: 'deathrattle' },
@@ -26,7 +26,7 @@ test('Сержант-подстрекатель', () => {
   expect(describeCard(card({ name: 'Сержант-подстрекатель', abilities: [{ trigger: { on: 'battlecry' }, effects: [
     { type: 'modifyStat', target: { type: 'chosen', filter: { kind: 'minion' } },
       stat: 'attack', op: 'add', value: 2, duration: 'thisTurn' },
-  ] }] }))).toBe('Боевой клич: существо получает +2 к атаке до конца хода.');
+  ] }] }))).toBe('Боевой клич: дайте существу +2 к атаке до конца хода.');
 });
 
 test('auras preserve operation order, floor and conditions', () => {

@@ -10,8 +10,8 @@ const damage: Effect = {
 };
 
 test.each([
-  [armor, 'Получите 2 брони.'],
-  [damage, 'Нанесите 1 урон персонажу.'],
+  [armor, 'Получите 2 ед. брони.'],
+  [damage, 'Нанесите 1 ед. урона персонажу.'],
 ] as const)('heroPower describes %j like a spell without a prefix', (effect, text) => {
   for (const type of ['spell', 'heroPower'] as const) {
     expect(describeCard(card({ type, abilities: [{ trigger: { on: 'spell' }, effects: [effect] }] })))
