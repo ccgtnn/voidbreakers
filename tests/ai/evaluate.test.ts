@@ -27,6 +27,24 @@ test('health, armor, current minion stats, keywords, weapon and hand score symme
   expect(evaluate(state, catalog, 0)).toBe(expected - bonus);
 });
 
+test('status-granted taunt adds value to an otherwise identical minion', () => {
+  const state = ready();
+  const minion = unit(state, 0, 2, 3);
+  const before = evaluate(state, catalog, 0);
+  const api = createEffectApi(state, catalog, []);
+  api.addStatus({ kind: 'minion', player: 0, instanceId: minion.instanceId },
+    'taunt' as Parameters<typeof api.addStatus>[1], 'permanent', { kind: 'hero', player: 0 });
+  expect(evaluate(state, catalog, 0)).toBe(before + DEFAULT_WEIGHTS.taunt);
+});
+
+test('hero attack counts as one weapon-weighted attack without a weapon', () => {
+  const state = ready();
+  const before = evaluate(state, catalog, 0);
+  state.players[0].hero.stats.attack = createStat(2);
+  expect(state.players[0].weapon).toBeNull();
+  expect(evaluate(state, catalog, 0)).toBe(before + 2 * DEFAULT_WEIGHTS.weapon);
+});
+
 test('terminal wins and losses override any material advantage', () => {
   const state = ready();
   state.winner = 0;
