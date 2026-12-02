@@ -21,13 +21,14 @@ const powerAvailable = computed(() => props.side === 'player' && available.value
     <Slot kind="weapon">
       <template v-if="details.weapon">
         <CardArt :card-id="details.weapon.cardId" />
-        <StatBadge kind="attack" :value="details.weapon.attack" :base="details.weapon.attack" />
-        <StatBadge kind="durability" :value="details.weapon.durability" :base="details.weapon.durability" />
+        <StatBadge kind="attack" :value="details.weapon.attack" :base="details.weapon.baseAttack" />
+        <StatBadge kind="durability" :value="details.weapon.durability" :base="details.weapon.baseDurability" />
       </template>
     </Slot>
     <button class="hero-character character-button" :class="characterClasses(character)" :aria-label="hero.name"
       @click.stop="input({ kind: 'character', ref: character })">
       <img class="hero-portrait" v-bind="{ src: artUrl(hero.id) }" :alt="hero.name">
+      <strong v-if="details.attack > 0" class="hero-attack" :aria-label="`Атака: ${details.attack}`">{{ details.attack }}</strong>
       <strong class="hero-health" :aria-label="`Здоровье: ${details.health}`">{{ details.health }}</strong>
       <strong v-if="details.armor > 0" class="hero-armor" :aria-label="`Броня: ${details.armor}`">{{ details.armor }}</strong>
       <CharacterNumbers :character="character" />

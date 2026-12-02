@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { calculateSceneScale, isPortrait, selectBattleLayout, type BattleLayout } from '../layout';
-import { enterPhoneFullscreen } from '../fullscreen';
+import { createFullscreenTouch } from '../fullscreen';
 import Hero from './Hero.vue';
 import BoardRow from './BoardRow.vue';
 import MatchOverlays from './MatchOverlays.vue';
@@ -14,8 +14,8 @@ import Deck from './Deck.vue';
 import EndTurnButton from './EndTurnButton.vue';
 import TurnLog from './TurnLog.vue';
 
-const { input } = provideControls();
 const handoff = ref(mode.value === 'hot-seat');
+const { input } = provideControls(handoff);
 function restart() { if (mode.value) { handoff.value = mode.value === 'hot-seat'; newMatch(mode.value); } }
 watch(viewer, () => { handoff.value = mode.value === 'hot-seat' && match.value.winner === null; }, { flush: 'sync' });
 const sides = computed(() => battleSides(match.value, actions.value, heroes, viewer.value));
@@ -28,13 +28,12 @@ const hideHand = computed(() => handoff.value || match.value.pendingChoices.leng
 
 
 const layout = ref<BattleLayout>('desktop');
-let fullscreenAttempted = false;
-function firstBattleTouch(event: PointerEvent) {
-  if (event.pointerType !== 'touch' || layout.value !== 'phone' || fullscreenAttempted) return;
-  fullscreenAttempted = true;
-  void enterPhoneFullscreen();
-}
 const showRotationOverlay = ref(false);
+const touchFullscreen = createFullscreenTouch();
+function firstBattleTouch(event: PointerEvent) {
+  void touchFullscreen(event.pointerType, mode.value !== null && layout.value === 'phone'
+    && !showRotationOverlay.value && !isPortrait(window.innerWidth, window.innerHeight));
+}
 const scene = ref<HTMLElement>();
 
 async function resizeScene() {
@@ -69,8 +68,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main @pointerdown.capture="firstBattleTouch" class="battle-viewport" aria-label="Поле боя" @contextmenu.prevent="input({ kind: 'cancel' })">
-    <div ref="scene" class="battle-scene" :data-layout="layout">
+  <main @pointerup.capture="firstBattleTouch" class="battle-viewport" aria-label="Поле боя" @contextmenu.prevent="input({ kind: 'cancel' })">
+    <div ref="scene" :inert="handoff" class="battle-scene" :data-layout="layout">
       <div class="battle-table" aria-hidden="true" @click="input({ kind: 'cancel' })"><span class="battle-rift" /></div>
       <button class="battle-menu" type="button" aria-label="В меню" @click="goToMenu">
         <span /><span /><span />

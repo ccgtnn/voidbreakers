@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as engine from '../../src/engine/index';
 import * as ai from '../../src/ai/index';
 import { createCardInstance, createMatchState, dispatch, type Action, type MatchState } from '../../src/engine/index';
 import { getDeck, getHero } from '../../src/content/index';
@@ -189,4 +190,64 @@ it('forces endTurn after 40 decisions even if the turn never progresses', () => 
   expect(send).toHaveBeenLastCalledWith({ type: 'endTurn', player: bot });
   expect(vi.getTimerCount()).toBe(0);
   runner.stop();
+});
+
+it.each(['mulligan', 'turn', 'discover'] as const)('halts after two rejections during %s', phase => {
+  const state = fixture();
+  const bot = state.activePlayer;
+  if (phase === 'mulligan') state.pendingChoices = [{ kind: 'mulligan', player: bot }];
+  if (phase === 'discover') {
+    state.players[bot].manaCrystals = 10;
+    const card = createCardInstance(state.nextInstanceId++, 'mage-08');
+    state.players[bot].hand.push(card);
+    Object.assign(state, dispatch(state, { type: 'playCard', player: bot,
+      instanceId: card.instanceId }, catalog).state);
+  }
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const send = vi.fn(() => false), failed = vi.fn();
+  const runner = createBotRunner({ read: () => ({ state, bot }), catalog,
+    act: send, error: () => 'rejected', onFailure: failed });
+  runner.update();
+  vi.runAllTimers();
+  runner.update();
+  vi.runAllTimers();
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(failed).toHaveBeenCalledOnce();
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it('releases store input after fallback failure and resets failure for a new match', () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const realDispatch = engine.dispatch;
+  const reject = vi.spyOn(engine, 'dispatch').mockImplementation((state, action, cards) =>
+    action.type === 'mulligan' && action.player === 0
+      ? { state, events: [], error: 'rejected' } : realDispatch(state, action, cards));
+  newMatch('bot');
+  expect(botBusy.value).toBe(false);
+  expect(viewer.value).toBe(0);
+  expect(actions.value.some(a => a.type === 'mulligan' && a.player === 0)).toBe(true);
+  vi.runAllTimers();
+  expect(vi.getTimerCount()).toBe(0);
+  reject.mockRestore();
+  expect(act({ type: 'mulligan', player: 0, replace: [] })).toBe(true);
+  newMatch('bot');
+  expect(viewer.value).toBe(1);
+  keepHand();
+  if (!botBusy.value) pass();
+  expect(botBusy.value).toBe(true);
+});
+
+it('stops when no fallback choice exists', () => {
+  const state = fixture(), bot = state.activePlayer;
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(ai, 'chooseAction').mockImplementation(() => { throw new Error('failed'); });
+  vi.spyOn(engine, 'legalActions').mockReturnValue([]);
+  state.pendingChoices = [{ kind: 'mulligan', player: bot }];
+  const send = vi.fn(() => false), failed = vi.fn();
+  const runner = createBotRunner({ read: () => ({ state, bot }), catalog,
+    act: send, error: () => undefined, onFailure: failed });
+  runner.update();
+  expect(send).not.toHaveBeenCalled();
+  expect(failed).toHaveBeenCalledOnce();
+  expect(vi.getTimerCount()).toBe(0);
 });

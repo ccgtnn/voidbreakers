@@ -14,6 +14,7 @@ type RunnerOptions = {
   catalog: CardCatalog;
   act: (action: Action) => boolean;
   error: () => string | undefined;
+  onFailure?: () => void;
 };
 
 // Owns scheduling only; all match decisions and transitions use public APIs.
@@ -24,6 +25,7 @@ export function createBotRunner(options: RunnerOptions) {
   let turn = -1;
   let count = 0;
   let ending = false;
+  let failed = false;
 
   function stop() {
     clearTimeout(timer);
@@ -32,6 +34,14 @@ export function createBotRunner(options: RunnerOptions) {
     turn = -1;
     count = 0;
     ending = false;
+    failed = false;
+  }
+
+  function fail() {
+    stop();
+    failed = true;
+    console.error('Bot stopped: fallback action unavailable or rejected');
+    options.onFailure?.();
   }
 
   function send(action: Action): boolean {
@@ -40,15 +50,20 @@ export function createBotRunner(options: RunnerOptions) {
     return ok;
   }
 
-  function endTurn(state: MatchState, bot: PlayerId) {
+  function endTurn(state: MatchState, bot: PlayerId): boolean {
     // The engine requires resolving a pending choice before endTurn is legal.
     const pending = state.pendingChoices[0];
     if (pending?.player === bot) {
       const action = legalActions(state, options.catalog, bot)[0];
-      if (action) send(action);
-      return;
+      return action ? send(action) : false;
     }
-    send({ type: 'endTurn', player: bot });
+    return send({ type: 'endTurn', player: bot });
+  }
+
+  function finishTurn(state: MatchState, bot: PlayerId) {
+    try { if (endTurn(state, bot)) return; }
+    catch (error) { console.error('Bot fallback failed', error); }
+    fail();
   }
 
   function step() {
@@ -61,19 +76,19 @@ export function createBotRunner(options: RunnerOptions) {
       if (state.turn !== turn) { turn = state.turn; count = 0; ending = false; }
       if (ending || count >= 40) {
         ending = true;
-        endTurn(state, bot);
+        finishTurn(state, bot);
       } else {
         count++;
         const action = chooseAction(state, options.catalog, bot, { seed: state.turn });
         if (!send(action)) {
           ending = true;
-          endTurn(options.read().state, bot);
+          finishTurn(options.read().state, bot);
         }
       }
     } catch (error) {
       console.error('Bot decision failed', error);
       ending = true;
-      endTurn(options.read().state, bot);
+      finishTurn(options.read().state, bot);
     } finally {
       executing = false;
     }
@@ -81,7 +96,7 @@ export function createBotRunner(options: RunnerOptions) {
   }
 
   function update() {
-    if (executing) return;
+    if (executing || failed) return;
     const { state, bot } = options.read();
     if (!needsBot(state, bot)) {
       clearTimeout(timer);
@@ -89,7 +104,7 @@ export function createBotRunner(options: RunnerOptions) {
       return;
     }
     if (timer !== undefined) return;
-    if (state.pendingChoices[0]?.kind === 'mulligan') step();
+    if (state.pendingChoices[0]?.kind === 'mulligan' && count === 0) step();
     else timer = setTimeout(step, 700);
   }
 
