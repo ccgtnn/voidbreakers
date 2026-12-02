@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { enterPhoneFullscreen } from '../../src/ui/fullscreen';
+import { createFullscreenTouch, enterPhoneFullscreen } from '../../src/ui/fullscreen';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -33,8 +33,24 @@ it('silently handles rejected and missing fullscreen/orientation APIs', async ()
   const p = platform();
   p.requestFullscreen.mockRejectedValue(new Error('denied'));
   p.lock.mockRejectedValue(new Error('unsupported'));
-  await expect(enterPhoneFullscreen()).resolves.toBeUndefined();
+  await expect(enterPhoneFullscreen()).resolves.toBe(false);
   vi.stubGlobal('document', { documentElement: {} });
   vi.stubGlobal('screen', {});
-  await expect(enterPhoneFullscreen()).resolves.toBeUndefined();
+  await expect(enterPhoneFullscreen()).resolves.toBe(false);
+});
+
+it('only attempts on an eligible touch, retries a rejection and stops after success', async () => {
+  const p = platform();
+  p.requestFullscreen.mockRejectedValueOnce(new Error('denied'));
+  const touch = createFullscreenTouch();
+  await touch('touch', false); // menu, portrait or rotation overlay
+  await touch('mouse', true);
+  expect(p.requestFullscreen).not.toHaveBeenCalled();
+  const first = touch('touch', true);
+  await touch('touch', true); // a pending attempt cannot be duplicated
+  await first;
+  expect(p.requestFullscreen).toHaveBeenCalledTimes(1);
+  await touch('touch', true);
+  await touch('touch', true);
+  expect(p.requestFullscreen).toHaveBeenCalledTimes(2);
 });

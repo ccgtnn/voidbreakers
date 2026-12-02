@@ -4,29 +4,27 @@ import type { CardDef } from '../../effects/index';
 import type { handCard } from '../game/selectors';
 import { useControls } from '../game/controls';
 import CardView from './CardView.vue';
+import { createHandPress } from '../game/handPress';
 defineProps<{ side: 'enemy' | 'player'; cards: ReturnType<typeof handCard>[]; count: number }>();
 const { selection, input } = useControls();
-let pressTimer: ReturnType<typeof setTimeout> | undefined;
-let longPressed = false;
+let openLongPreview = () => {};
+const press = createHandPress(() => openLongPreview(), closePreview);
 let pressPoint: { x: number; y: number } | undefined;
-function stopPress() { clearTimeout(pressTimer); pressPoint = undefined; }
+function stopPress() { press.cancelTimer(); pressPoint = undefined; }
 function startPress(card: CardDef, event: PointerEvent, cost: number) {
   if (event.pointerType === 'mouse') return;
   stopPress();
-  longPressed = false;
   pressPoint = { x: event.clientX, y: event.clientY };
   const target = event.currentTarget;
-  pressTimer = setTimeout(() => {
-    longPressed = true;
-    showPreview(card, { currentTarget: target } as FocusEvent, cost);
-  }, 450);
+  openLongPreview = () => showPreview(card, { currentTarget: target } as FocusEvent, cost);
+  press.start();
 }
 function movePress(event: PointerEvent) {
   if (pressPoint && Math.hypot(event.clientX - pressPoint.x, event.clientY - pressPoint.y) > 12) stopPress();
 }
 function choose(instanceId: number) {
   stopPress();
-  if (longPressed) { longPressed = false; return; }
+  if (!press.choose()) return;
   closePreview();
   input({ kind: 'card', instanceId });
 }
@@ -53,10 +51,46 @@ function showPreview(card: CardDef, event: MouseEvent | FocusEvent, cost: number
 }
 function closePreview() { previewCard.value = undefined; }
 function leaveHand() {
-  if (!row.value?.contains(document.activeElement)) closePreview();
+  if (!press.isPinned() && !row.value?.contains(document.activeElement)) closePreview();
 }
-onMounted(() => { window.addEventListener('resize', closePreview); });
-onBeforeUnmount(() => { stopPress(); window.removeEventListener('resize', closePreview); });
+function blurPreview() { if (!press.isPinned()) closePreview(); }
+function escapePreview(event: KeyboardEvent) { if (event.key === 'Escape') press.dismiss(); }
+let consumingClick = false;
+function outsidePress(event: PointerEvent) {
+  // A cancelled gesture may produce no click; never swallow the next gesture.
+  if (consumingClick) window.removeEventListener('click', consumeClick, true);
+  consumingClick = false;
+  if (!press.isPinned() || row.value?.contains(event.target as Node)) return;
+  press.dismiss();
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  // Consume the click generated after this pointer gesture as well.
+  consumingClick = true;
+  window.addEventListener('click', consumeClick, { capture: true, once: true });
+}
+function consumeClick(event: MouseEvent) {
+  consumingClick = false;
+  event.preventDefault(); event.stopImmediatePropagation();
+}
+function endPress() { stopPress(); press.end(); }
+onMounted(() => {
+  window.addEventListener('resize', press.dismiss);
+  window.addEventListener('keydown', escapePreview);
+  window.addEventListener('pointerdown', outsidePress, true);
+  window.addEventListener('pointerup', endPress);
+  window.addEventListener('pointercancel', endPress);
+  window.addEventListener('contextmenu', endPress);
+});
+onBeforeUnmount(() => {
+  stopPress();
+  window.removeEventListener('resize', press.dismiss);
+  window.removeEventListener('keydown', escapePreview);
+  window.removeEventListener('pointerdown', outsidePress, true);
+  window.removeEventListener('pointerup', endPress);
+  window.removeEventListener('pointercancel', endPress);
+  window.removeEventListener('contextmenu', endPress);
+  window.removeEventListener('click', consumeClick, true);
+});
 </script>
 
 <template>
@@ -66,9 +100,9 @@ onBeforeUnmount(() => { stopPress(); window.removeEventListener('resize', closeP
       <div v-for="entry in cards" :key="entry.instanceId" class="hand-card" :class="{ playable: entry.playable, selected: selection.kind === 'card' && selection.instanceId === entry.instanceId }" tabindex="0" role="button"
         @click.stop="choose(entry.instanceId)" @keydown.enter.prevent="choose(entry.instanceId)" @keydown.space.prevent="choose(entry.instanceId)"
         @pointerdown="startPress(entry.card, $event, entry.cost)" @pointermove="movePress"
-        @pointerup="stopPress" @pointercancel="stopPress"
+        @pointerup="endPress" @pointercancel="endPress" @contextmenu="endPress"
         :aria-label="entry.card.name" @pointerenter="$event.pointerType === 'mouse' && showPreview(entry.card, $event, entry.cost)"
-        @focus="($event.currentTarget as HTMLElement).matches(':focus-visible') && showPreview(entry.card, $event, entry.cost)" @blur="closePreview" @keydown.esc="closePreview">
+        @focus="($event.currentTarget as HTMLElement).matches(':focus-visible') && showPreview(entry.card, $event, entry.cost)" @blur="blurPreview">
         <CardView :card="entry.card" :cost="entry.cost" />
       </div>
     </template>

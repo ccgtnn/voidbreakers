@@ -11,6 +11,7 @@ export const heroes = decks.map(deck => getHero(deck.hero)!);
 export type MatchMode = 'bot' | 'hot-seat';
 const selectedMode = shallowRef<MatchMode | null>(null);
 const botSide = shallowRef<PlayerId | null>(null);
+const botFailed = shallowRef(false);
 export const mode = shallowReadonly(selectedMode);
 export const botPlayer = shallowReadonly(botSide);
 const current = shallowRef<MatchState>(createMatchState());
@@ -22,19 +23,20 @@ export const match = shallowReadonly(current);
 export const lastEvents = shallowReadonly(events);
 export const recentEvents = shallowReadonly(recent);
 export const lastError = shallowReadonly(error);
-export const viewer = computed<PlayerId>(() => botSide.value === null
+export const viewer = computed<PlayerId>(() => botSide.value === null || botFailed.value
   ? watchingPlayer(current.value) : (1 - botSide.value) as PlayerId);
-export const botBusy = computed(() => selectedMode.value === 'bot' && needsBot(current.value, botSide.value));
+export const botBusy = computed(() => selectedMode.value === 'bot' && !botFailed.value && needsBot(current.value, botSide.value));
 export const actions = computed(() => selectedMode.value === null || botBusy.value
   ? [] : legalActions(current.value, catalog, viewer.value));
 const runner = createBotRunner({
-  read: () => ({ state: current.value, bot: botSide.value }), catalog,
+  read: () => ({ state: current.value, bot: botFailed.value ? null : botSide.value }), catalog,
+  onFailure: () => { botFailed.value = true; },
   act: action => act(action, 'bot'), error: () => error.value,
 });
 
 export function act(action: Action, source: 'player' | 'bot' = 'player'): boolean {
   if (selectedMode.value === null) return false;
-  if (botSide.value !== null) {
+  if (botSide.value !== null && !botFailed.value) {
     if (source === 'player' && (botBusy.value || !('player' in action) || action.player !== viewer.value)) return false;
     if (source === 'bot' && (!needsBot(current.value, botSide.value) || !('player' in action)
       || action.player !== botSide.value)) return false;
@@ -59,6 +61,7 @@ function apply(action: Action): boolean {
 
 function reset() {
   runner.stop();
+  botFailed.value = false;
   clearTimeout(errorTimer);
   error.value = undefined;
   current.value = createMatchState();

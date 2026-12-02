@@ -150,15 +150,17 @@ it('projects the watching hero below and uses engine hero and weapon stats', asy
   const p = state.players[player];
   p.hero.damage = 5;
   p.hero.armor = 4;
-  p.weapon = { instanceId: 200, cardId: 'warrior-01',
+  p.weapon = { instanceId: 200, cardId: 'warrior-07',
     stats: { attack: createStat(7), durability: createStat(2) } };
+  p.hero.stats.attack = createStat(3);
   p.heroPower!.usedThisTurn = true;
-  expect(heroDetails(p)).toMatchObject({ health: 25, armor: 4, powerDim: true,
-    weapon: { attack: 7, durability: 2 } });
+  expect(heroDetails(p)).toMatchObject({ health: 25, armor: 4, powerDim: true, attack: 10,
+    weapon: { attack: 7, durability: 2, baseAttack: catalog.get('warrior-07')!.attack,
+      baseDurability: catalog.get('warrior-07')!.durability } });
   p.weapon = null;
   p.heroPower!.usedThisTurn = false;
   p.manaCrystals = 0;
-  expect(heroDetails(p)).toMatchObject({ weapon: null, powerDim: true });
+  expect(heroDetails(p)).toMatchObject({ weapon: null, powerDim: true, attack: 3 });
   p.manaCrystals = 10;
   expect(heroDetails(p).powerDim).toBe(false);
   expect(canEndTurn([])).toBe(false);

@@ -11,14 +11,16 @@ function worker() {
     put: vi.fn(async (request: Request | string, response: Response) => {
       entries.set(key(request), response.clone());
     }),
-    addAll: vi.fn(async (_requests: Request[]) => {}),
+    addAll: vi.fn(async (requests: Request[]) => {
+      for (const request of requests) entries.set(request.url, await fetch(request));
+    }),
   };
   const caches = {
     open: vi.fn(async () => cache),
-    keys: vi.fn(async () => ['voidbreakers-v0', 'voidbreakers-v1', 'another-app-v1']),
-    delete: vi.fn(async () => true),
+    keys: vi.fn(async () => ['voidbreakers-v0', 'voidbreakers-v1', 'voidbreakers-v2', 'another-app-v1']),
+    delete: vi.fn(async (_key: string) => true),
   };
-  const fetch = vi.fn(async () => new Response('new deployment'));
+  const fetch = vi.fn(async (_request?: Request | string, _options?: RequestInit) => new Response('new deployment'));
   const self = {
     registration: { scope: 'https://example.com/voidbreakers/' },
     addEventListener: (name: string, listener: (event: any) => void) => { listeners[name] = listener; },
@@ -44,9 +46,7 @@ function worker() {
 it('gets fresh navigation and index HTML, then falls back offline', async () => {
   const w = worker();
   await w.lifecycle('install');
-  expect(w.cache.addAll.mock.calls[0]![0].map((request: Request) => request.url)).toEqual([
-    'https://example.com/voidbreakers/', 'https://example.com/voidbreakers/index.html',
-  ]);
+  expect(w.entries.has('https://example.com/voidbreakers/index.html')).toBe(true);
   expect(w.self.skipWaiting).toHaveBeenCalledOnce();
   const index = 'https://example.com/voidbreakers/index.html';
   w.entries.set(index, new Response('old deployment'));
@@ -72,7 +72,7 @@ it('caches static assets on first use and ignores other applications and writes'
 it('removes only old game caches and claims clients', async () => {
   const w = worker();
   await w.lifecycle('activate');
-  expect(w.caches.delete).toHaveBeenCalledExactlyOnceWith('voidbreakers-v0');
+  expect(w.caches.delete.mock.calls.map(([key]) => key)).toEqual(['voidbreakers-v0', 'voidbreakers-v1']);
   expect(w.self.clients.claim).toHaveBeenCalledOnce();
 });
 
@@ -80,4 +80,38 @@ it('returns the online response even if cache storage is full', async () => {
   const w = worker();
   w.cache.put.mockRejectedValue(new Error('quota exceeded'));
   expect(await (await w.request('/voidbreakers/assets/app.js'))!.text()).toBe('new deployment');
+});
+
+it('uses a single latest HTML record for base, index and query navigations', async () => {
+  const w = worker();
+  for (const path of ['/voidbreakers/', '/voidbreakers/index.html', '/voidbreakers/?v=2',
+    '/voidbreakers/index.html?v=3', '/voidbreakers/battle?q=4']) {
+    w.fetch.mockResolvedValueOnce(new Response(path));
+    await w.request(path, 'navigate');
+    expect([...w.entries.keys()]).toEqual(['https://example.com/voidbreakers/index.html']);
+    w.fetch.mockRejectedValueOnce(new Error('offline'));
+    expect(await (await w.request('/voidbreakers/', 'navigate'))!.text()).toBe(path);
+  }
+});
+
+it('precaches only in-base local JS/CSS and serves the shell and assets offline', async () => {
+  const w = worker();
+  w.fetch.mockResolvedValueOnce(new Response(`
+    <script src="/voidbreakers/assets/app.js"></script>
+    <link href='./assets/app.css?v=2' rel="stylesheet">
+    <link href="https://example.com/voidbreakers/assets/app.js" rel="modulepreload">
+    <script src="https://cdn.example.com/voidbreakers/other.js"></script>
+    <script src="/other-app/app.js"></script><link href="./icons/icon.png">
+    <script src="../escaped.js"></script>`));
+  await w.lifecycle('install');
+  expect(w.caches.open).toHaveBeenCalledWith('voidbreakers-v2');
+  expect(w.cache.addAll.mock.calls[0]![0].map(r => r.url)).toEqual([
+    'https://example.com/voidbreakers/assets/app.js',
+    'https://example.com/voidbreakers/assets/app.css?v=2',
+  ]);
+  w.fetch.mockRejectedValue(new Error('offline'));
+  expect(await (await w.request('/voidbreakers/?offline', 'navigate'))!.text()).toContain('<script');
+  for (const asset of ['/voidbreakers/assets/app.js', '/voidbreakers/assets/app.css?v=2']) {
+    expect(await (await w.request(asset))!.text()).toBe('new deployment');
+  }
 });

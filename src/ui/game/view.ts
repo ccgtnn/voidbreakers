@@ -20,10 +20,13 @@ export function heroDetails(player: PlayerState) {
   const weapon = player.weapon;
   return {
     health: getHeroHealth(player.hero), armor: player.hero.armor,
+    attack: getStat(player.hero.stats.attack) + (weapon ? getStat(weapon.stats.attack) : 0),
     power: catalog.get(player.heroPower?.cardId ?? ''), cost,
     powerDim: Boolean(player.heroPower?.usedThisTurn) || manaCrystals(player).lit < cost,
     weapon: weapon ? { cardId: weapon.cardId, attack: getStat(weapon.stats.attack),
-      durability: getStat(weapon.stats.durability) } : null,
+      durability: getStat(weapon.stats.durability),
+      baseAttack: catalog.get(weapon.cardId)?.attack ?? 0,
+      baseDurability: catalog.get(weapon.cardId)?.durability ?? 0 } : null,
   };
 }
 

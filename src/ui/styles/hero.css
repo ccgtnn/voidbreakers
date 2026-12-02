@@ -23,7 +23,8 @@
   transform: var(--center-both);
 }
 .hero-character .hero-portrait { inset: var(--zero); transform: none; }
-.hero-character .hero-health, .hero-character .hero-armor {
+.hero-character .hero-health, .hero-character .hero-armor, .hero-character .hero-attack {
+  position: absolute;
   display: grid;
   place-items: center;
   top: auto;
@@ -61,4 +62,9 @@
 .hero-character .hero-health {
   border-radius: var(--zero);
   clip-path: var(--badge-health-shape);
+}
+.hero-character .hero-attack {
+  right: auto;
+  left: var(--hero-badge-right);
+  background: var(--badge-attack-fill);
 }
