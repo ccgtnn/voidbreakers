@@ -6,7 +6,7 @@ import { getDeck, getHero } from '../../src/content/index';
 import { catalog } from '../../src/ui/game/catalog';
 import { createBotRunner } from '../../src/ui/game/botRunner';
 import { actions, act, botBusy, botPlayer, goToMenu, heroes, lastError, match,
-  mode, newMatch, viewer } from '../../src/ui/game/store';
+  mode, newMatch, viewer, shownViewer, botFailure, inputBusy } from '../../src/ui/game/store';
 import { battleSides } from '../../src/ui/game/view';
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(123456); });
@@ -216,7 +216,7 @@ it.each(['mulligan', 'turn', 'discover'] as const)('halts after two rejections d
   expect(vi.getTimerCount()).toBe(0);
 });
 
-it('releases store input after fallback failure and resets failure for a new match', () => {
+it('stops the game after fallback failure, keeps the human side and resets on a new match', () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   const realDispatch = engine.dispatch;
   const reject = vi.spyOn(engine, 'dispatch').mockImplementation((state, action, cards) =>
@@ -224,13 +224,18 @@ it('releases store input after fallback failure and resets failure for a new mat
       ? { state, events: [], error: 'rejected' } : realDispatch(state, action, cards));
   newMatch('bot');
   expect(botBusy.value).toBe(false);
-  expect(viewer.value).toBe(0);
-  expect(actions.value.some(a => a.type === 'mulligan' && a.player === 0)).toBe(true);
+  expect(botFailure.value).toBe(true);
+  expect(inputBusy.value).toBe(true);
+  expect(viewer.value).toBe(1);
+  expect(shownViewer.value).toBe(1);
+  expect(actions.value).toEqual([]);
   vi.runAllTimers();
   expect(vi.getTimerCount()).toBe(0);
   reject.mockRestore();
-  expect(act({ type: 'mulligan', player: 0, replace: [] })).toBe(true);
+  expect(act({ type: 'mulligan', player: 0, replace: [] })).toBe(false);
+  expect(act({ type: 'mulligan', player: 1, replace: [] })).toBe(false);
   newMatch('bot');
+  expect(botFailure.value).toBe(false);
   expect(viewer.value).toBe(1);
   keepHand();
   if (!botBusy.value) pass();

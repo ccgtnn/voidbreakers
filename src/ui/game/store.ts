@@ -5,14 +5,15 @@ import { createMatchState, dispatch, legalActions, type Action, type MatchEvent,
 import { catalog } from './catalog';
 import { watchingPlayer } from './selectors';
 import { createAnimationPlayback } from './animationPlayback';
-import { createBotRunner, needsBot } from './botRunner';
+import { createBotRunner, needsBot, type BotActResult } from './botRunner';
 
 export const decks = [getDeck('starter-virgil')!, getDeck('starter-soladris')!] as const;
 export const heroes = decks.map(deck => getHero(deck.hero)!);
 export type MatchMode = 'bot' | 'hot-seat';
 const selectedMode = shallowRef<MatchMode | null>(null);
 const botSide = shallowRef<PlayerId | null>(null);
-const botFailed = shallowRef(false);
+const failedBot = shallowRef(false);
+export const botFailure = shallowReadonly(failedBot);
 export const mode = shallowReadonly(selectedMode);
 export const botPlayer = shallowReadonly(botSide);
 const current = shallowRef<MatchState>(createMatchState());
@@ -33,29 +34,37 @@ export function reducedMotion() {
 export const lastEvents = shallowReadonly(events);
 export const recentEvents = shallowReadonly(recent);
 export const lastError = shallowReadonly(error);
-export const viewer = computed<PlayerId>(() => botSide.value === null || botFailed.value
+export const viewer = computed<PlayerId>(() => botSide.value === null
   ? watchingPlayer(current.value) : (1 - botSide.value) as PlayerId);
-export const shownViewer = computed<PlayerId>(() => botSide.value === null || botFailed.value
+export const shownViewer = computed<PlayerId>(() => botSide.value === null
   ? watchingPlayer(shown.value) : (1 - botSide.value) as PlayerId);
-export const botBusy = computed(() => selectedMode.value === 'bot' && !botFailed.value && needsBot(current.value, botSide.value));
-export const inputBusy = computed(() => botBusy.value || animationBusy.value);
-export const actions = computed(() => selectedMode.value === null || botBusy.value
+export const botBusy = computed(() => selectedMode.value === 'bot' && !failedBot.value && needsBot(current.value, botSide.value));
+export const inputBusy = computed(() => failedBot.value || botBusy.value || animationBusy.value);
+export const actions = computed(() => selectedMode.value === null || failedBot.value || botBusy.value
   ? [] : legalActions(current.value, catalog, viewer.value));
 const runner = createBotRunner({
-  read: () => ({ state: current.value, bot: botFailed.value ? null : botSide.value }), catalog,
-  animationDelay: playback.remaining,
-  onFailure: () => { botFailed.value = true; },
+  read: () => ({ state: current.value, bot: failedBot.value ? null : botSide.value }), catalog,
+  isAnimating: () => animationBusy.value,
+  skipAnimations: playback.skip,
+  onFailure: () => { playback.skip(); failedBot.value = true; },
   act: action => act(action, 'bot'), error: () => error.value,
 });
 
-export function act(action: Action, source: 'player' | 'bot' = 'player'): boolean {
-  if (selectedMode.value === null || animationBusy.value) return false;
-  if (botSide.value !== null && !botFailed.value) {
-    if (source === 'player' && (botBusy.value || !('player' in action) || action.player !== viewer.value)) return false;
+export function act(action: Action, source: 'bot'): BotActResult;
+export function act(action: Action, source?: 'player'): boolean;
+export function act(action: Action, source: 'player' | 'bot' = 'player'): boolean | BotActResult {
+  const result = attempt(action, source);
+  return source === 'bot' ? result : result === 'applied';
+}
+function attempt(action: Action, source: 'player' | 'bot'): BotActResult {
+  if (selectedMode.value === null || failedBot.value) return 'inactive';
+  if (animationBusy.value) return 'busy';
+  if (botSide.value !== null) {
+    if (source === 'player' && (botBusy.value || !('player' in action) || action.player !== viewer.value)) return 'inactive';
     if (source === 'bot' && (!needsBot(current.value, botSide.value) || !('player' in action)
-      || action.player !== botSide.value)) return false;
+      || action.player !== botSide.value)) return 'inactive';
   }
-  return apply(action);
+  return apply(action) ? 'applied' : 'rejected';
 }
 
 function apply(action: Action): boolean {
@@ -76,7 +85,7 @@ function apply(action: Action): boolean {
 
 function reset() {
   runner.stop();
-  botFailed.value = false;
+  failedBot.value = false;
   clearTimeout(errorTimer);
   error.value = undefined;
   current.value = createMatchState();
