@@ -1,0 +1,11 @@
+# Кирпичики, значения и EffectApi
+
+Кирпичики: damage/heal, gainArmor/loseArmor, draw, destroy, modifyStat, addStatus/removeStatus, summon, createCard, destroyWeapon, if, addTrigger, discover.
+
+Value: число, armor (multiplier → округление вниз → max), count (число уникальных целей × multiplier, затем max; multiplier по умолчанию 1, без округления), counter (имя определяет счётчик матча/хода). Значения вычисляются перед каждым кирпичиком; if проверяет chosenTarget → eventTarget → source; counterAtLeast — свой счётчик.
+
+EffectApi — синхронный контракт без состояния effects; все изменения/ограничения/модификаторы/ауры выполняет engine. add/set/multiply/min/max — арифметика со значением; max задаёт нижнюю границу. Ауры применяются по порядку данных.
+createCard.pool — явный массив id, выбор через api.random(); пустой пул пропускается. discover.pool — фильтр class/cardType выбора. Пулы и CardDef поставляет content; карта здесь не создаётся.
+Метод EffectApi.discover необязателен; без него исполнитель бросает UnsupportedEffectError. При наличии discover вызывает api.discover(context.player, pool, then ?? [], context); engine выбирает варианты, ждёт игрока и исполняет then с выбранной картой в eventTarget.
+discover обязан быть последним эффектом в своём списке; validateCard(card) → string[] проверяет все abilities, ветви if/else, discover.then и addTrigger рекурсивно. Функция экспортирована через index.ts; выполнение выбора/пауза — engine.
+tempMana — мана сверх кристаллов; Монета: modifyStat friendlyPlayer/tempMana/add/1/thisTurn → «Получите 1 кристалл маны до конца хода». Расход/учёт — engine.
