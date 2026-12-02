@@ -8,7 +8,7 @@
 heroPowers?: [cardId|null, cardId|null] принимает только heroPower каталога; игрок хранит heroPower: {cardId, usedThisTurn}|null и stats.heroPowerCost с базой cost силы.
 heroPower {player, target?}: общие проверки хода/маны/выбора цели, наличие/неиспользованность силы; обязательная цель без кандидатов запрещает активацию.
 Оплата heroPowerCost (включая tempMana), runEffects для trigger.on spell с source = свой герой и sourceType heroPower, usedThisTurn = true, heroPowerUsed {player, cardId, target?}, затем drain/deaths/ауры; сброс флага в начале своего хода.
-legalActions(state, catalog, player): кандидаты проходят тот же actionError, что dispatch; проверки без клонирования состояния, ауры вычисляются общим refreshAuras в изолированной проекции записей.
+Инвариант: createMatchState и любое состояние, возвращённое dispatch (включая startMatch), содержат актуальные ауры; dispatch пересчитывает их в конце каждого действия, legalActions/actionError читают переданное состояние без проекции и клонирования.
 Завершённый/не начатый матч, чужой ход/выбор → []; свой discover → choose по индексам, свой mulligan → один replace: [] (оба начальных игрока отвечают в любом порядке).
 В свой ход: playCard × цели × позиции 0…board.length для существ, attack × защитники, heroPower × цели, endTurn; concede исключён. Позиции и EntityRef канонические; допустимость каждого кандидата ⇔ dispatch без error.
 CardCatalog = ReadonlyMap<string, CardDef> из effects, вне MatchState. createEffectApi мутирует state; вне dispatch его клонирует вызывающий.
@@ -45,7 +45,7 @@ refreshAuras удаляет ВСЕ aura-модификаторы из всех �
 Источники — живые несилённые существа board и действующее оружие; scope Filter/'source' разрешает resolveAuraTargets из effects.
 value считает evaluateValue; stat/op берутся из ауры. Статы карт создаются лениво; несколько источников складываются без накопления.
 whileDamaged требует damage > 0 источника, opponentTurn — ход противника. Проход однократный, без поиска неподвижной точки.
-Пересчёт — до проверок действия, после move перед resolve, на входе/выходе drain, после каждой способности и в конце dispatch.
+legalActions фильтрует кандидатов общим с dispatch actionError; пересчёт аур — после move перед resolve, на входе/выходе drain, после каждой способности и в конце dispatch.
 После удаления источников очищается whileSourceAlive; снятие бонусов здоровья проходит через очередную волну смертей.
 Срок модификаторов/статусов фиксируется при наложении (expiresOnTurn); владелец цели, а не источника, определяет окончания ходов.
 thisTurn снимается в конце текущего хода у обеих сторон; nextTurn — в конце следующего хода владельца цели (текущий не считается).

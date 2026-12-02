@@ -1,7 +1,6 @@
 import { choose } from './choices/discover';
 import { mulligan } from './choices/mulligan';
 import { actionError } from './validate';
-import { actionView } from './auras/view';
 import { useHeroPower } from './hero-power';
 import type { HeroPowerAction } from './hero-power';
 import type { ChoiceAction } from './choices/types';
@@ -30,10 +29,9 @@ export interface DispatchResult {
 }
 
 export function dispatch(state: MatchState, action: Action, catalog: CardCatalog): DispatchResult {
-  const error = actionError(actionView(state, catalog), action, catalog);
+  const error = actionError(state, action, catalog);
   if (error) return { state, events: [], error };
   const next = action.type === 'startMatch' ? createMatchState() : structuredClone(state);
-  refreshAuras(next, catalog);
   const events: MatchEvent[] = [];
   const triggers = createTriggerProcessor(next, catalog, events);
   if (action.type === 'startMatch') startMatch(next, action, events, catalog, triggers.settle);

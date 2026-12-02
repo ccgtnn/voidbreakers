@@ -2,6 +2,8 @@ import { expect, test, vi } from 'vitest';
 import { createCardInstance, createEffectApi, createMatchState, dispatch, legalActions } from '../../../src/engine/index';
 import type { Action, MatchState } from '../../../src/engine/index';
 import type { EntityRef } from '../../../src/effects/index';
+import { actionError } from '../../../src/engine/validate';
+import { refreshAuras } from '../../../src/engine/auras/index';
 import { catalog, ready, start } from './fixture';
 
 function seeded(seed: number) {
@@ -9,9 +11,17 @@ function seeded(seed: number) {
   return () => { value ^= value << 13; value ^= value >>> 17; value ^= value << 5; return (value >>> 0) / 4294967296; };
 }
 
+function expectCurrentAuras(state: MatchState) {
+  const refreshed = structuredClone(state);
+  refreshAuras(refreshed, catalog);
+  expect(refreshed).toEqual(state);
+}
+
 test.each(Array.from({ length: 20 }, (_, i) => i + 1))('seed %i: up to 150 randomly selected legal actions all dispatch', (seed) => {
   const random = seeded(seed * 7919);
+  expectCurrentAuras(createMatchState());
   let { state } = start(seed);
+  expectCurrentAuras(state);
   let steps = 0;
   for (; steps < 150 && state.winner === null; steps++) {
     const player = state.pendingChoices[0]?.player ?? state.activePlayer;
@@ -21,6 +31,7 @@ test.each(Array.from({ length: 20 }, (_, i) => i + 1))('seed %i: up to 150 rando
     const result = dispatch(state, action, catalog);
     expect(result.error, JSON.stringify({ seed, steps, action })).toBeUndefined();
     state = result.state;
+    expectCurrentAuras(state);
   }
   expect(state.winner !== null || steps === 150).toBe(true);
 });
@@ -128,18 +139,23 @@ test('both mulligans expose one template, including the player behind the FIFO h
   expect(legalActions(next, catalog, 1)).toEqual([]);
 });
 
-test('aura projection is read-only, uses no structuredClone, and matches dispatch on stale/frozen inputs', () => {
+test('legalActions and actionError read current auras without cloning or mutating frozen input', () => {
   const state = ready('damagePower');
   state.players[0].hand = [createCardInstance(state.nextInstanceId++, 'bolt')];
   state.players[0].manaCrystals = 0;
   const api = createEffectApi(state, catalog, []);
   api.summon(0, 'discount');
+  // Direct test setup bypasses dispatch: prepare its aura invariant explicitly.
+  refreshAuras(state, catalog);
   const before = structuredClone(state);
   const freeze = (value: object) => { Object.freeze(value); for (const item of Object.values(value)) if (item && typeof item === 'object') freeze(item); };
   freeze(state);
   const spy = vi.spyOn(globalThis, 'structuredClone').mockImplementation(() => { throw new Error('validation cloned state'); });
   let actions: Action[];
-  try { actions = legalActions(state, catalog, 0); } finally { spy.mockRestore(); }
+  try {
+    actions = legalActions(state, catalog, 0);
+    for (const action of actions) expect(actionError(state, action, catalog)).toBeUndefined();
+  } finally { spy.mockRestore(); }
   expect(actions!.some((a) => a.type === 'playCard')).toBe(true);
   expect(state).toEqual(before);
   for (const action of actions!) expect(dispatch(state, action, catalog).error).toBeUndefined();

@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { createEffectApi, createMatchState, dispatch, getStat, legalActions } from '../../../src/engine/index';
 import type { Action } from '../../../src/engine/index';
+import { refreshAuras } from '../../../src/engine/auras/index';
 import { catalog, ready, start } from './fixture';
 
 const use = { type: 'heroPower', player: 0 } as const;
@@ -91,6 +92,7 @@ test('cost modifiers/auras and temporary mana apply; enemy stealth cannot be tar
   const api = createEffectApi(state, catalog, []);
   api.summon(0, 'powerAura');
   api.addModifier({ kind: 'player', player: 0 }, 'tempMana', 'add', 1, 'thisTurn', enemy);
+  refreshAuras(state, catalog);
   expect(legalActions(state, catalog, 0)).toContainEqual({ ...use, target: enemy });
   expect(dispatch(state, { ...use, target: enemy }, catalog).state.players[0].manaSpent).toBe(1);
   api.summon(1, 'rush');

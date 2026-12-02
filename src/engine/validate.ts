@@ -7,7 +7,7 @@ import { preparePlay } from './play/index';
 import { validate } from './play/validate';
 import { heroPowerError } from './hero-power';
 
-/** Shared read-only checks. Caller supplies the current aura view once per batch. */
+/** Shared read-only checks on the supplied state; dispatch maintains current auras. */
 export function actionError(state: MatchState, action: Action, catalog: CardCatalog): string | undefined {
   if (state.winner !== null) return 'Match has ended';
   if (action.type === 'startMatch') {

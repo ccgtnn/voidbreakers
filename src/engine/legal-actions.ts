@@ -2,7 +2,6 @@ import type { Action } from './dispatch';
 import type { MatchState, PlayerId } from './state';
 import type { CardCatalog } from './entities/types';
 import { references } from './kernel/query';
-import { actionView } from './auras/view';
 import { actionError } from './validate';
 import { actionTargets } from './targets';
 import { preparePlay } from './play/index';
@@ -19,16 +18,15 @@ export function legalActions(state: MatchState, catalog: CardCatalog, player: Pl
     return candidates.filter((action) => !actionError(state, action, catalog));
   }
   if (actionError(state, { type: 'endTurn', player }, catalog)) return [];
-  const view = actionView(state, catalog);
-  const refs = references(view);
+  const refs = references(state);
   const actions: Action[] = [];
-  const add = (action: Action) => { if (!actionError(view, action, catalog)) actions.push(action); };
-  for (const card of view.players[player].hand) {
-    const context = preparePlay(view, { type: 'playCard', player, instanceId: card.instanceId }, catalog);
+  const add = (action: Action) => { if (!actionError(state, action, catalog)) actions.push(action); };
+  for (const card of state.players[player].hand) {
+    const context = preparePlay(state, { type: 'playCard', player, instanceId: card.instanceId }, catalog);
     if (typeof context === 'string') continue;
-    const targets = [undefined, ...actionTargets(view, context.definition, context.effect)];
+    const targets = [undefined, ...actionTargets(state, context.definition, context.effect)];
     const positions = catalog.get(card.cardId)?.type === 'minion'
-      ? Array.from({ length: view.players[player].board.length + 1 }, (_, i) => i) : [undefined];
+      ? Array.from({ length: state.players[player].board.length + 1 }, (_, i) => i) : [undefined];
     for (const target of targets) for (const position of positions) {
       add({ type: 'playCard', player, instanceId: card.instanceId,
         ...(target ? { target: { ...target } } : {}), ...(position !== undefined ? { position } : {}) });
@@ -38,11 +36,11 @@ export function legalActions(state: MatchState, catalog: CardCatalog, player: Pl
   for (const attacker of characters) for (const defender of characters) {
     add({ type: 'attack', player, attacker: { ...attacker }, defender: { ...defender } });
   }
-  const power = view.players[player].heroPower;
+  const power = state.players[player].heroPower;
   const definition = power && catalog.get(power.cardId);
   if (definition) {
-    const context = powerContext(view, { type: 'heroPower', player }, catalog);
-    for (const target of [undefined, ...actionTargets(view, definition, context)]) {
+    const context = powerContext(state, { type: 'heroPower', player }, catalog);
+    for (const target of [undefined, ...actionTargets(state, definition, context)]) {
       add({ type: 'heroPower', player, ...(target ? { target: { ...target } } : {}) });
     }
   }
