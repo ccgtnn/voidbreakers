@@ -1,6 +1,11 @@
+<script setup lang="ts">
+defineProps<{ enabled: boolean }>();
+defineEmits<{ end: [] }>();
+</script>
+
 <template>
   <div class="turn-timer" aria-hidden="true" />
-  <button class="end-turn" type="button" disabled aria-label="Конец хода" />
+  <button class="end-turn" type="button" :disabled="!enabled" @click="$emit('end')">Конец хода</button>
 </template>
 
 <style scoped>

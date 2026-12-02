@@ -10,3 +10,5 @@ export { default as TurnLog } from './components/TurnLog.vue';
 export { default as CardView } from './components/CardView.vue';
 export { default as MinionToken } from './components/MinionToken.vue';
 export { artUrl, statColor } from './cards/presentation';
+export { default as BoardRow } from './components/BoardRow.vue';
+export { default as MatchOverlays } from './components/MatchOverlays.vue';

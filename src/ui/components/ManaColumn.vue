@@ -1,11 +1,11 @@
 <script setup lang="ts">
-defineProps<{ side: 'enemy' | 'player' }>();
+defineProps<{ side: 'enemy' | 'player'; crystals: { lit: number; dim: number } }>();
 </script>
 
 <template>
-  <div class="mana-column" :class="`side-${side}`" aria-hidden="true">
-    <div v-for="crystal in 10" :key="crystal" class="mana-cell">
-      <span class="mana-crystal" :class="{ lit: crystal <= 6 }" />
+  <div class="mana-column" :class="`side-${side}`" :aria-label="`Мана: ${crystals.lit}`">
+    <div v-for="crystal in (crystals.lit + crystals.dim)" :key="crystal" class="mana-cell">
+      <span class="mana-crystal" :class="{ lit: crystal <= crystals.lit }" />
     </div>
   </div>
 </template>

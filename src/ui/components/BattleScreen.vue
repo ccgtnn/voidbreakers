@@ -1,13 +1,24 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { calculateSceneScale, isPortrait, selectBattleLayout, type BattleLayout } from '../layout';
 import Hero from './Hero.vue';
-import BoardShowcase from './BoardShowcase.vue';
+import BoardRow from './BoardRow.vue';
+import MatchOverlays from './MatchOverlays.vue';
+import { match, viewer, actions, recentEvents, lastError, heroes, act, newHotSeatMatch } from '../game/store';
+import { battleSides, canEndTurn } from '../game/view';
 import HandRow from './HandRow.vue';
 import ManaColumn from './ManaColumn.vue';
 import Deck from './Deck.vue';
 import EndTurnButton from './EndTurnButton.vue';
 import TurnLog from './TurnLog.vue';
+
+newHotSeatMatch();
+const handoff = ref(true);
+watch(viewer, () => { handoff.value = true; }, { flush: 'sync' });
+const sides = computed(() => battleSides(match.value, actions.value, heroes));
+const canEnd = computed(() => canEndTurn(actions.value));
+const hideHand = computed(() => handoff.value || match.value.pendingChoices.length > 0);
+
 
 const layout = ref<BattleLayout>('desktop');
 const showRotationOverlay = ref(false);
@@ -48,16 +59,18 @@ onBeforeUnmount(() => {
       <button class="battle-menu" type="button" disabled aria-label="Меню">
         <span /><span /><span />
       </button>
-      <TurnLog />
-      <template v-for="side in (['enemy', 'player'] as const)" :key="side">
-        <Hero :side="side" />
-        <HandRow :side="side" />
-        <Deck :side="side" />
-        <ManaColumn :side="side" />
+      <TurnLog :events="recentEvents" />
+      <template v-for="entry in sides" :key="`${viewer}-${entry.side}`">
+        <Hero :side="entry.side" :player="entry.player" :hero="entry.hero" />
+        <HandRow v-if="!hideHand" :side="entry.side" :cards="entry.hand" :count="entry.player.hand.length" />
+        <Deck :side="entry.side" :count="entry.player.deck.length" />
+        <ManaColumn :side="entry.side" :crystals="entry.mana" />
+        <BoardRow :side="entry.side" :minions="entry.board" />
       </template>
-      <BoardShowcase />
-      <EndTurnButton />
+      <EndTurnButton :enabled="canEnd && !handoff" @end="act({ type: 'endTurn', player: viewer })" />
     </div>
+    <MatchOverlays :handoff="handoff" @ready="handoff = false" />
+    <div v-if="lastError" class="game-toast" role="alert">{{ lastError }}</div>
     <div v-if="showRotationOverlay" class="rotation-overlay" role="status">
       <span class="rotation-icon" aria-hidden="true">↻</span>
       <p>Поверните телефон горизонтально</p>

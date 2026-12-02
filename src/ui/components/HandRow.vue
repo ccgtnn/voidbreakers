@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import type { CardDef } from '../../effects/index';
-import { showcaseHand } from '../cards/showcase';
+import type { handCard } from '../game/selectors';
 import CardView from './CardView.vue';
-defineProps<{ side: 'enemy' | 'player' }>();
+defineProps<{ side: 'enemy' | 'player'; cards: ReturnType<typeof handCard>[]; count: number }>();
 const previewCard = ref<CardDef>();
+const previewCost = ref(0);
 const previewStyle = ref<Record<string, string>>({});
 const row = ref<HTMLElement>();
 
-function showPreview(card: CardDef, event: MouseEvent | FocusEvent) {
+function showPreview(card: CardDef, event: MouseEvent | FocusEvent, cost: number) {
   const target = event.currentTarget as HTMLElement;
   const rect = target.getBoundingClientRect();
   const styles = getComputedStyle(target);
@@ -22,6 +23,7 @@ function showPreview(card: CardDef, event: MouseEvent | FocusEvent) {
   const y = Math.max(gap, Math.min(rect.top, window.innerHeight - height - gap));
   previewStyle.value = { '--preview-x': `${x}px`, '--preview-y': `${y}px` };
   previewCard.value = card;
+  previewCost.value = cost;
 }
 function closePreview() { previewCard.value = undefined; }
 function leaveHand() {
@@ -35,19 +37,19 @@ onBeforeUnmount(() => { window.removeEventListener('resize', closePreview); });
   <div ref="row" class="hand-row" :class="`side-${side}`"
     :aria-label="side === 'player' ? 'Ваша рука' : 'Рука соперника'" @mouseleave="leaveHand">
     <template v-if="side === 'player'">
-      <div v-for="card in showcaseHand" :key="card.id" class="hand-card" tabindex="0"
-        :aria-label="card.name" @mouseenter="showPreview(card, $event)"
-        @focus="showPreview(card, $event)" @blur="closePreview" @keydown.esc="closePreview">
-        <CardView :card="card" />
+      <div v-for="entry in cards" :key="entry.instanceId" class="hand-card" :class="{ playable: entry.playable }" tabindex="0"
+        :aria-label="entry.card.name" @mouseenter="showPreview(entry.card, $event, entry.cost)"
+        @focus="showPreview(entry.card, $event, entry.cost)" @blur="closePreview" @keydown.esc="closePreview">
+        <CardView :card="entry.card" :cost="entry.cost" />
       </div>
     </template>
     <template v-else>
-      <div v-for="card in 7" :key="card" class="card-back" aria-hidden="true"><span /></div>
+      <div v-for="card in count" :key="card" class="card-back" aria-hidden="true"><span /></div>
     </template>
   </div>
   <Teleport to="body">
     <div v-if="previewCard" class="hand-preview" :style="previewStyle" aria-hidden="true">
-      <CardView :card="previewCard" />
+      <CardView :card="previewCard" :cost="previewCost" />
     </div>
   </Teleport>
 </template>

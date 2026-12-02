@@ -1,0 +1,23 @@
+:root {
+  --game-overlay-layer: 80;
+  --game-toast-layer: 90;
+  --game-overlay-fill: #100c1b;
+  --game-text: #edf2f5;
+  --game-gap: 20px;
+  --game-padding: 24px;
+  --game-font: 20px / 1.4 system-ui, sans-serif;
+  --game-button-padding: 12px 28px;
+  --game-dim: .4;
+  --game-stat-font: 700 36px / 1 system-ui, sans-serif;
+  --game-small-font: 700 20px / 1.2 system-ui, sans-serif;
+  --game-log-font: 13px / 1.3 system-ui, sans-serif;
+  --game-health-y: 52px;
+  --game-armor-x: 40px;
+  --game-armor-color: #a3a8b1;
+  --game-slot-y: 70%;
+  --game-mulligan-scale: .55;
+  --game-mark-size: 100px;
+  --game-replace-color: #ff6565;
+  --game-mulligan-max: 90vw;
+  --game-mulligan-height: 65vh;
+}

@@ -1,6 +1,14 @@
+<script setup lang="ts">
+import type { MatchEvent } from '../../engine/index';
+import { eventLabel } from '../game/log';
+defineProps<{ events: readonly MatchEvent[] }>();
+</script>
+
 <template>
-  <div class="turn-log" aria-hidden="true">
-    <span v-for="entry in 5" :key="entry" class="turn-medallion" />
+  <div class="turn-log" aria-label="Последние события">
+    <span v-for="(entry, index) in events.slice(-5)" :key="index" class="turn-entry">
+      {{ eventLabel(entry) }}
+    </span>
   </div>
 </template>
 
