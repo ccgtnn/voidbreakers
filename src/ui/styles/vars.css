@@ -1,12 +1,183 @@
 :root {
-  --color-opponent: #29c7bd;
-  --color-player: #dfb44f;
-  --color-background: #111820;
-  --color-text: #edf2f5;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
+  --zero: 0px;
+  --side-enemy: #29c7bd;
+  --side-player: #dfb44f;
+  --outer-background: #100c1b;
+  --scene-background: #171021;
+  --steel-edge: #4a505b;
+  --seam-color: #111018;
+  --rift-color: #ff8739;
+  --gold-edge: #ffe2a1;
+  --mana-edge: #9affee;
+  --mana-off-border: #29504e;
+  --mana-off: #142d30;
+  --table-fill: linear-gradient(155deg, #30343e, #20232d 47%, #181c26 52%, #2b2d36);
+  --portrait-fill: radial-gradient(ellipse at 40% 28%, #40414c, #181921 70%);
+  --slot-fill: linear-gradient(135deg, #34333d, #171922);
+  --card-fill: linear-gradient(145deg, #323541, #141722);
+  --panel-fill: linear-gradient(90deg, #171621, #24232d);
+  --medallion-fill: radial-gradient(circle at 35% 30%, #4b4a54, #20212c);
+  --mana-fill: linear-gradient(135deg, #c3fff2, #29c7bd 45%, #086e7c);
+  --gold-fill: radial-gradient(ellipse at 50% 35%, #ffe1a0, #bd8536 60%, #634020);
+  --timer-fill: linear-gradient(90deg, #efb94f 72%, #352b25 72%);
+  --frame-shadow: inset 0 0 12px #0009, 0 3px 8px #0008;
+  --table-shadow: inset 0 0 80px #080a12b3, 0 12px 40px #0009;
+  --deck-shadow: 4px 4px 0 #14131c, 7px 7px 0 #4a4652, 10px 10px 12px #0008;
+  --rift-drop-shadow: 0 0 5px #ff8739;
+  --table-edge-shadow: inset 0 0 0 var(--line-width) var(--steel-edge);
+  --gold-glow: 0 0 18px #dfb44f66, 0 0 36px #df963326;
+  --mana-glow: 0 0 9px #29c7bd99, inset 0 0 5px #d4fff299;
+  --line-width: 1px;
+  --frame-width: 2px;
+  --slot-radius: 14px;
+  --card-radius: 8px;
+  --panel-radius: 18px;
+  --table-radius: 28px;
+  --oval-radius: 50%;
+  --mana-radius: 3px;
+  --diamond-angle: 45deg;
+  --center-both: translate(-50%, -50%);
+  --center-x: translateX(-50%);
+  --full-size: 100%;
+  --half-size: 50%;
+  --full-opacity: 1;
+  --scene-scale: 0;
+  --card-emblem: 28%;
+  --deck-emblem: 35%;
+  --rift-width: 140px;
+  --rift-height: 4px;
+  --rift-shape: polygon(0 50%, 28% 25%, 38% 60%, 55% 0, 68% 48%, 100% 50%, 66% 75%, 53% 40%, 40% 100%, 26% 65%);
+  --mana-size: 18px;
+  --timer-height: 6px;
+  --menu-line-width: 38px;
+  --menu-line-height: 3px;
+  --menu-gap: 10px;
 }
+
+/* PC: 1920 × 1080. Positions are in logical scene pixels. */
+[data-layout='desktop'] {
+  --scene-width: 1920px;
+  --scene-height: 1080px;
+  --table-x: 150px;
+  --table-y: 120px;
+  --table-width: 1500px;
+  --table-height: 840px;
+  --seam-y: 420px;
+  --rift-x: 750px;
+  --hero-x: 900px;
+  --hero-width: 140px;
+  --hero-height: 160px;
+  --enemy-hero-y: 215px;
+  --player-hero-y: 865px;
+  --slot-size: 80px;
+  --slot-offset: 150px;
+  --hand-x: 900px;
+  --enemy-hand-y: 8px;
+  --player-hand-y: 968px;
+  --enemy-card-width: 92px;
+  --enemy-card-height: 104px;
+  --player-card-width: 92px;
+  --player-card-height: 104px;
+  --enemy-hand-gap: 14px;
+  --player-hand-gap: 14px;
+  --log-x: 40px;
+  --log-y: 300px;
+  --log-width: 75px;
+  --log-height: 480px;
+  --medallion-size: 52px;
+  --deck-x: 1690px;
+  --deck-width: 100px;
+  --deck-height: 140px;
+  --enemy-deck-y: 150px;
+  --player-deck-y: 790px;
+  --end-turn-x: 1680px;
+  --end-turn-y: 500px;
+  --end-turn-width: 120px;
+  --end-turn-height: 80px;
+  --timer-y: 470px;
+  --mana-x: 1860px;
+  --mana-step: 32px;
+  --enemy-mana-y: 150px;
+  --player-mana-y: 930px;
+  --menu-display: none;
+  --menu-x: 50px;
+  --menu-y: 110px;
+  --menu-width: 90px;
+  --menu-height: 80px;
+}
+
+/* Phone: 2520 × 1080; the player's hand extends below the scene. */
+[data-layout='phone'] {
+  --scene-width: 2520px;
+  --scene-height: 1080px;
+  --table-x: 200px;
+  --table-y: 90px;
+  --table-width: 2000px;
+  --table-height: 840px;
+  --seam-y: 420px;
+  --rift-x: 1000px;
+  --hero-x: 1200px;
+  --hero-width: 160px;
+  --hero-height: 180px;
+  --enemy-hero-y: 190px;
+  --player-hero-y: 830px;
+  --slot-size: 90px;
+  --slot-offset: 170px;
+  --hand-x: 1200px;
+  --enemy-hand-y: 8px;
+  --player-hand-y: 945px;
+  --enemy-card-width: 60px;
+  --enemy-card-height: 74px;
+  --player-card-width: 150px;
+  --player-card-height: 200px;
+  --enemy-hand-gap: 8px;
+  --player-hand-gap: 16px;
+  --log-x: 50px;
+  --log-y: 250px;
+  --log-width: 90px;
+  --log-height: 520px;
+  --medallion-size: 62px;
+  --deck-x: 2250px;
+  --deck-width: 120px;
+  --deck-height: 170px;
+  --enemy-deck-y: 120px;
+  --player-deck-y: 730px;
+  --end-turn-x: 2235px;
+  --end-turn-y: 455px;
+  --end-turn-width: 150px;
+  --end-turn-height: 110px;
+  --timer-y: 425px;
+  --mana-x: 2460px;
+  --mana-step: 34px;
+  --enemy-mana-y: 120px;
+  --player-mana-y: 940px;
+  --menu-display: flex;
+  --menu-x: 50px;
+  --menu-y: 110px;
+  --menu-width: 90px;
+  --menu-height: 80px;
+}
+
+.side-enemy {
+  --side-color: var(--side-enemy);
+  --hero-y: var(--enemy-hero-y);
+  --hand-y: var(--enemy-hand-y);
+  --card-width: var(--enemy-card-width);
+  --card-height: var(--enemy-card-height);
+  --hand-gap: var(--enemy-hand-gap);
+  --deck-y: var(--enemy-deck-y);
+  --mana-y: var(--enemy-mana-y);
+}
+
+.side-player {
+  --side-color: var(--side-player);
+  --hero-y: var(--player-hero-y);
+  --hand-y: var(--player-hand-y);
+  --card-width: var(--player-card-width);
+  --card-height: var(--player-card-height);
+  --hand-gap: var(--player-hand-gap);
+  --deck-y: var(--player-deck-y);
+  --mana-y: var(--player-mana-y);
+}
+
+.mana-column { --mana-cell-offset: calc((var(--mana-size) - var(--mana-step)) / 2); }

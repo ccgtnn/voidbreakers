@@ -1,1 +1,9 @@
 export { default as App } from './App.vue';
+export { default as BattleScreen } from './components/BattleScreen.vue';
+export { default as Hero } from './components/Hero.vue';
+export { default as Slot } from './components/Slot.vue';
+export { default as HandRow } from './components/HandRow.vue';
+export { default as ManaColumn } from './components/ManaColumn.vue';
+export { default as Deck } from './components/Deck.vue';
+export { default as EndTurnButton } from './components/EndTurnButton.vue';
+export { default as TurnLog } from './components/TurnLog.vue';
