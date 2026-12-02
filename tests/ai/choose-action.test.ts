@@ -141,3 +141,19 @@ test('lethal attack is evaluated before more than 500 playCard candidates', () =
   expect(chooseAction(state, catalog, 0)).toMatchObject({ type: 'attack',
     attacker: { instanceId: attacker.instanceId }, defender: { kind: 'hero', player: 1 } });
 });
+
+test.each([0, -1, 1.5, NaN, Infinity])('rejects invalid planner limit %s', (value) => {
+  for (const key of ['budget', 'depth', 'width'] as const) {
+    expect(() => chooseAction(ready(), catalog, 0, { [key]: value })).toThrow(RangeError);
+  }
+});
+
+test('depth one evaluates exactly the root actions', () => {
+  const state = ready(); unit(state, 0, 3, 4);
+  const actions = engine.legalActions(state, catalog, 0);
+  const spy = vi.spyOn(engine, 'dispatch');
+  try {
+    expect(actions).toContainEqual(chooseAction(state, catalog, 0, { depth: 1, width: 1 }));
+    expect(spy).toHaveBeenCalledTimes(actions.length);
+  } finally { spy.mockRestore(); }
+});
