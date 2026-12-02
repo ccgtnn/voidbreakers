@@ -3,15 +3,45 @@
   --drag-opacity: .35;
   --drag-time: .15s;
   --drag-copy-scale: .9;
-  --drag-arrow-width: 8px;
-  --drag-arrow-color: #ffcf65;
+  --drag-arrow-width: 20px;
+  --drag-arrow-color: var(--side-enemy);
+  --drag-arrow-invalid: #777f87;
+  --drag-arrow-invalid-opacity: .45;
+  --drag-arrow-tip-size: 40;
+  --drag-arrow-blur: 4;
+  --drag-arrow-bend: 80;
+  --drag-arrow-bend-ratio: .25;
+  --drag-arrow-segment: 18px;
+  --drag-arrow-gap: 10px;
+  --drag-arrow-cycle: 1s;
+  --drag-arrow-source-opacity: .18;
+  --drag-reticle-radius: 30;
+  --drag-reticle-arm: 42;
+  --drag-reticle-gap: 12;
+  --drag-reticle-width: 3px;
   --drag-preview-layer: 100;
   --held-preview-scale: min(.9, calc(80vh / 450px), calc(80vw / 300px));
 }
 .pointer-layer { position: absolute; inset: var(--zero); pointer-events: none; z-index: var(--drag-layer); }
-.aim-arrow { width: var(--full-size); height: var(--full-size); overflow: visible; }
-.aim-arrow > path { fill: none; stroke: var(--drag-arrow-color); stroke-width: var(--drag-arrow-width); }
-.aim-arrow marker path { fill: var(--drag-arrow-color); }
+.aim-arrow { width: var(--full-size); height: var(--full-size); overflow: visible; color: var(--drag-arrow-color); }
+.aim-friendly { --drag-arrow-color: var(--control-friendly); }
+.aim-enemy { --drag-arrow-color: var(--control-enemy); }
+.aim-invalid { --drag-arrow-color: var(--drag-arrow-invalid); opacity: var(--drag-arrow-invalid-opacity); }
+.aim-fade { stop-color: currentColor; stop-opacity: var(--drag-arrow-source-opacity); }
+.aim-bright { stop-color: currentColor; stop-opacity: var(--full-opacity); }
+.aim-body {
+  fill: none;
+  stroke-width: var(--drag-arrow-width);
+  stroke-dasharray: var(--drag-arrow-segment) var(--drag-arrow-gap);
+  animation: aim-flow var(--drag-arrow-cycle) linear infinite;
+}
+.aim-tip { fill: currentColor; }
+.aim-reticle { fill: none; stroke: currentColor; stroke-width: var(--drag-reticle-width); }
+@keyframes aim-flow {
+  from { stroke-dashoffset: var(--zero); }
+  to { stroke-dashoffset: calc((var(--drag-arrow-segment) + var(--drag-arrow-gap)) * -1); }
+}
+[data-gesturing] .position-gap { display: none; }
 .drag-ghost {
   --card-scale: calc(var(--player-card-scale) * var(--drag-copy-scale));
   position: absolute;
@@ -37,4 +67,5 @@
 .board-character.drag-after { transform: translateX(calc((var(--token-width) + var(--token-gap)) / 2)); }
 @media (prefers-reduced-motion: reduce) {
   .board-character { transition: none; }
+  .aim-body { animation: none; }
 }
