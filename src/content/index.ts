@@ -6,6 +6,8 @@ import { warriorCards } from './cards/warrior';
 export { mageCards } from './cards/mage';
 export { neutralCards } from './cards/neutral';
 export { warriorCards } from './cards/warrior';
+export { getDeck, starterDecks } from './decks';
+export type { DeckDef } from './decks';
 
 export const cards: CardDef[] = [...warriorCards, ...mageCards, ...neutralCards];
 
