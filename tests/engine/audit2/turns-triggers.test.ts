@@ -79,7 +79,7 @@ test('3: turn-start discover defers draws and multiple queued choices resume onl
 });
 
 
-test('3: coin-triggered discover after mulligan defers first turn and never repeats coin', () => {
+test('3: coin-triggered off-turn discover resolves automatically before the first turn', () => {
   const f = fixture();
   f.state.turn = 0;
   const deck = Array<string>(10).fill('unit');
@@ -89,12 +89,12 @@ test('3: coin-triggered discover after mulligan defers first turn and never repe
   api.addTrigger({ kind: 'player', player: second }, { trigger: { on: 'cardDrawn', who: 'friendly' },
     effects: [{ type: 'discover', pool: { cardType: 'minion' } }] }, true, { kind: 'hero', player: second });
   f.run({ type: 'mulligan', player: first, replace: [] });
-  f.run({ type: 'mulligan', player: second, replace: [] });
-  expect(f.state.turn).toBe(0);
-  expect(f.state.pendingChoices[0]?.kind).toBe('discover');
-  const result = f.run({ type: 'choose', player: second, index: 0 });
+  const result = f.run({ type: 'mulligan', player: second, replace: [] });
+  expect(f.state.pendingChoices).toEqual([]);
+  expect(result.events).toContainEqual(expect.objectContaining({ type: 'discoverChosen', player: second, auto: true }));
   expect(f.state.turn).toBe(1);
   expect(result.events.filter((e) => e.type === 'turnStarted')).toHaveLength(1);
-  expect(result.events.filter((e) => e.type === 'cardDrawn')).toHaveLength(1);
+  expect(result.events.filter((e) => e.type === 'cardDrawn' && e.player === second)).toHaveLength(1);
+  expect(result.events.filter((e) => e.type === 'cardDrawn' && e.player === first)).toHaveLength(1);
   expect(f.state.players[second].hand.filter((c) => c.cardId === 'coin')).toHaveLength(1);
 });
