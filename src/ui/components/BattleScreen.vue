@@ -2,11 +2,13 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { calculateSceneScale, isPortrait, selectBattleLayout, type BattleLayout } from '../layout';
 import { createFullscreenTouch } from '../fullscreen';
+import AnimationLayer from './AnimationLayer.vue';
+import TurnBanner from './TurnBanner.vue';
 import Hero from './Hero.vue';
 import PointerLayer from './PointerLayer.vue';
 import BoardRow from './BoardRow.vue';
 import MatchOverlays from './MatchOverlays.vue';
-import { match, viewer, actions, lastError, heroes, act, newMatch, mode, botBusy, goToMenu } from '../game/store';
+import { shown as match, shownViewer as viewer, animationBusy, inputBusy, skipAnimations, actions, lastError, heroes, act, newMatch, mode, botBusy, goToMenu } from '../game/store';
 import { provideControls } from '../game/controls';
 import { battleSides, canEndTurn } from '../game/view';
 import HandRow from './HandRow.vue';
@@ -54,6 +56,11 @@ async function resizeScene() {
   scene.value.style.setProperty('--scene-scale', String(scale));
 }
 
+function skipOnEmpty(event: MouseEvent) {
+  const target = event.target;
+  if (animationBusy.value && target instanceof Element && target.closest('.battle-table, .board-row')
+    && !target.closest('button')) { skipAnimations(); event.stopPropagation(); }
+}
 function cancelKey(event: KeyboardEvent) { if (event.key === 'Escape') input({ kind: 'cancel' }); }
 onMounted(() => {
   window.addEventListener('keydown', cancelKey);
@@ -70,7 +77,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main @pointerup.capture="firstBattleTouch" class="battle-viewport" aria-label="Поле боя">
-    <div ref="scene" class="battle-scene" :data-layout="layout">
+    <div ref="scene" class="battle-scene" @click.capture="skipOnEmpty" :data-layout="layout">
       <div :inert="handoff">
         <div class="battle-table" aria-hidden="true" @click="input({ kind: 'cancel' })"><span class="battle-rift" /></div>
         <button class="battle-menu" type="button" aria-label="В меню" @click="goToMenu">
@@ -84,8 +91,10 @@ onBeforeUnmount(() => {
           <ManaColumn :side="entry.side" :crystals="entry.mana" />
           <BoardRow :side="entry.side" :player="entry.id" :minions="entry.board" />
         </template>
-        <EndTurnButton :enabled="canEnd && !handoff && !botBusy" :bot-busy="botBusy" @end="endTurn" />
+        <EndTurnButton :enabled="canEnd && !handoff && !inputBusy" :bot-busy="botBusy" :only-end="actions.length === 1 && canEnd" @end="endTurn" />
       </div>
+      <AnimationLayer />
+      <TurnBanner :handoff="handoff" />
       <PointerLayer />
       <MatchOverlays :handoff="handoff" @ready="handoff = false" @restart="restart" @menu="goToMenu" />
     </div>

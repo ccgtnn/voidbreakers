@@ -1,12 +1,12 @@
 import { computed, inject, provide, shallowRef, watch, type InjectionKey, type Ref } from 'vue';
 import type { EntityRef } from '../../effects/index';
-import { actions, act, match, botBusy } from './store';
+import { actions, act, match, botBusy, inputBusy } from './store';
 import { click, highlights, idle, sameRef, type Click, type Selection, type InteractionResult } from './interaction';
 
-export function createControls(blocked: Readonly<Ref<boolean>> = botBusy) {
+export function createControls(blocked: Readonly<Ref<boolean>> = inputBusy) {
   const gesturing = shallowRef(false);
   const dropPosition = shallowRef<number>();
-  const isBlocked = computed(() => blocked.value || botBusy.value);
+  const isBlocked = computed(() => blocked.value || botBusy.value || inputBusy.value);
   const selection = shallowRef<Selection>(idle);
   const available = computed(() => highlights(selection.value, actions.value));
   watch(match, () => { selection.value = idle; }, { flush: 'sync' });
