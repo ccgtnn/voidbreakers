@@ -97,7 +97,7 @@ export const warriorCards: CardDef[] = [
   },
   {
     id: 'warrior-13', name: 'Осадный тяжеловес', type: 'minion', cost: 6, attack: 4, health: 7,
-    class: 'warrior', faction: 'protectorate', rarity: 'epic', keywords: ['taunt'], abilities: [],
+    class: 'warrior', faction: 'protectorate', rarity: 'epic', keywords: ['taunt'], auras: [],
     abilities: [{ trigger: { on: 'turnEnd', whose: 'friendly' }, effects: [
       { type: 'modifyStat', target: { type: 'all', filter: {
         side: 'friendly', kind: 'card', zone: 'hand', cardType: 'minion', keyword: 'taunt',
