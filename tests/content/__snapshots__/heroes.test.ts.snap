@@ -1,0 +1,8 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`heroes and hero powers > hero power descriptions match the reviewed snapshot 1`] = `
+{
+  "power-soladris": "Нанесите 1 урон персонажу.",
+  "power-virgil": "Получите 2 брони.",
+}
+`;

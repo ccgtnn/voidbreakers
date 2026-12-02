@@ -1,0 +1,25 @@
+import type { CardClass } from '../effects/index';
+
+export type HeroDef = {
+  id: string;
+  name: string;
+  class: CardClass;
+  faction: string;
+  powerCardId: string;
+  art: string;
+};
+
+export const heroes: HeroDef[] = [
+  {
+    id: 'virgil', name: 'Вергилий Арден', class: 'warrior', faction: 'protectorate',
+    powerCardId: 'power-virgil', art: 'virgil',
+  },
+  {
+    id: 'soladris', name: 'Соладрис', class: 'mage', faction: 'choir',
+    powerCardId: 'power-soladris', art: 'soladris',
+  },
+];
+
+export function getHero(id: string): HeroDef | undefined {
+  return heroes.find((hero) => hero.id === id);
+}
