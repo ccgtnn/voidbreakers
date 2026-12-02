@@ -57,7 +57,7 @@ test('accepts final discover in every nested list and in registered abilities', 
 
 test('temporary mana uses the canonical text and forwards an ordinary player modifier', () => {
   const effect: Effect = { type: 'modifyStat', target: 'friendlyPlayer', stat: 'tempMana', op: 'add', value: 1, duration: 'thisTurn' };
-  expect(describeCard(definition([effect]))).toBe('Получите 1 временной маны до конца хода.');
+  expect(describeCard(definition([effect]))).toBe('Получите 1 кристалл маны до конца хода.');
   const api = new FakeApi();
   const ctx = context(api, { player: 1 });
   runEffects([effect], ctx);

@@ -1,4 +1,5 @@
 import type { Filter, TargetSpec } from '../types/entities';
+import { plural as quantityForm } from './quantity';
 import { keywordNames, lowerFirst, statusNames } from './words';
 
 export type Case = 'accusative' | 'dative' | 'nominative' | 'genitive';
@@ -9,7 +10,7 @@ const nouns = {
   character: ['персонажа', 'персонажу', 'персонаж', 'персонажа', 'персонажей', 'персонажам', 'персонажи', 'персонажей'],
   card: ['карту', 'карте', 'карта', 'карты', 'карты', 'картам', 'карты', 'карт'],
   player: ['игрока', 'игроку', 'игрок', 'игрока', 'игроков', 'игрокам', 'игроки', 'игроков'],
-  weapon: ['оружие', 'оружию', 'оружие', 'оружия', 'оружие', 'оружию', 'оружие', 'оружия'],
+  weapon: ['оружие', 'оружию', 'оружие', 'оружия', 'оружия', 'оружиям', 'оружия', 'оружий'],
   spell: ['заклинание', 'заклинанию', 'заклинание', 'заклинания', 'заклинания', 'заклинаниям', 'заклинания', 'заклинаний'],
   heroPower: ['силу героя', 'силе героя', 'сила героя', 'силы героя', 'силы героя', 'силам героя', 'силы героя', 'сил героя'],
 } as const;
@@ -22,6 +23,7 @@ const adjectives = {
 } as const;
 
 function adjective(name: keyof typeof adjectives, index: number, kind: keyof typeof nouns): string {
+  if (index === 4 && !isAnimate(kind)) index = 6;
   const word = adjectives[name][index]!;
   if (index >= 4 || kind === 'minion' || kind === 'spell' || kind === 'weapon') return word;
   const feminine = {
@@ -39,15 +41,32 @@ function adjective(name: keyof typeof adjectives, index: number, kind: keyof typ
   return (kind === 'card' || kind === 'heroPower' ? feminine : masculine)[name][index]!;
 }
 
+export const filterKind = (filter: Filter) => filter.kind === 'card' && filter.cardType
+  ? filter.cardType : filter.kind ?? 'character';
+const isAnimate = (kind: string): boolean => ['minion', 'hero', 'character', 'player'].includes(kind);
+
+export function eachText(filter: Filter): string {
+  const kind = filterKind(filter);
+  return kind === 'card' || kind === 'heroPower' ? 'каждую'
+    : kind === 'minion' || !isAnimate(kind) ? 'каждое' : 'каждого';
+}
+
 export function filterText(filter: Filter, grammaticalCase: Case = 'dative', plural = false): string {
-  const kind = filter.kind === 'card' && filter.cardType ? filter.cardType === 'spell' ? 'spell' : filter.cardType
-    : filter.kind ?? 'character';
+  const kind = filterKind(filter);
   const index = cases[grammaticalCase] + (plural ? 4 : 0);
   const words: string[] = [];
   const simpleNotFrozen = filter.not?.status === 'frozen' && Object.keys(filter.not).length === 1;
   if (filter.damaged !== undefined) words.push(`${filter.damaged ? '' : 'не'}${adjective('damaged', index, kind)}`);
   if (filter.status === 'frozen' || simpleNotFrozen) words.push(`${simpleNotFrozen ? 'не' : ''}${adjective('frozen', index, kind)}`);
-  if (filter.excludeSource) words.push(['остальное', 'остальному', 'остальное', 'остального', 'остальных', 'остальным', 'остальные', 'остальных'][index]!);
+  if (filter.excludeSource) {
+    const forms = kind === 'card' || kind === 'heroPower'
+      ? ['остальную', 'остальной', 'остальная', 'остальной']
+      : kind === 'minion' || !isAnimate(kind)
+        ? ['остальное', 'остальному', 'остальное', 'остального']
+        : ['остального', 'остальному', 'остальной', 'остального'];
+    words.push(plural ? ['остальных', 'остальным', 'остальные', 'остальных'][
+      grammaticalCase === 'accusative' && !isAnimate(kind) ? 2 : cases[grammaticalCase]]! : forms[index]!);
+  }
   const inHand = filter.kind === 'card' && filter.zone === 'hand';
   if (!inHand && filter.side && filter.side !== 'any') words.push(adjective(filter.side, index, kind));
   words.push(nouns[kind][index]!);
@@ -78,13 +97,31 @@ export function targetText(target: TargetSpec, grammaticalCase: Case = 'dative')
     return labels[target][cases[grammaticalCase]]!;
   }
   if (target.type === 'all') {
-    const all = { accusative: 'всех', dative: 'всем', nominative: '', genitive: 'всех' }[grammaticalCase];
+    const all = { accusative: isAnimate(filterKind(target.filter)) ? 'всех' : 'все', dative: 'всем', nominative: '', genitive: 'всех' }[grammaticalCase];
     return `${all} ${filterText(target.filter, grammaticalCase, true)}`.trim();
   }
-  if (target.type === 'random') return `${target.count} случайным целям: ${filterText(target.filter, 'dative', true)}`;
+  if (target.type === 'random') {
+    const plural = target.count !== 1;
+    const kind = filterKind(target.filter);
+    if (plural && (grammaticalCase === 'nominative' || grammaticalCase === 'accusative')) {
+      const form = quantityForm(target.count, ['one', 'few', 'many']);
+      if (form === 'one') return `${target.count} ${targetText({ ...target, count: 1 }, grammaticalCase)}`;
+      const genitive = filterText(target.filter, 'genitive', true);
+      const noun = grammaticalCase === 'accusative' && isAnimate(kind) || form === 'many'
+        ? nouns[kind][7] : nouns[kind][3];
+      return `${target.count} случайных ${genitive.replace(nouns[kind][7], noun)}`;
+    }
+    const forms = plural ? ['случайных', 'случайным', 'случайные', 'случайных']
+      : kind === 'card' || kind === 'heroPower' ? ['случайную', 'случайной', 'случайная', 'случайной']
+        : kind === 'minion' || !isAnimate(kind) ? ['случайное', 'случайному', 'случайное', 'случайного']
+          : ['случайного', 'случайному', 'случайный', 'случайного'];
+    const index = plural && grammaticalCase === 'accusative' && !isAnimate(kind) ? 2 : cases[grammaticalCase];
+    return `${plural ? `${target.count} ` : ''}${forms[index]} ${filterText(target.filter, grammaticalCase, plural)}`;
+  }
   const base = filterText(target.filter, grammaticalCase);
   return target.type === 'chosenAndAdjacent'
-    ? `${base} и ${grammaticalCase === 'accusative' || grammaticalCase === 'nominative' ? 'соседние' : 'соседним'} с ним` : base;
+    ? `${base} и ${{ accusative: 'соседних с ним существ', dative: 'соседним с ним существам',
+      nominative: 'соседние с ним существа', genitive: 'соседних с ним существ' }[grammaticalCase]}` : base;
 }
 
 export function splitTargetText(target: TargetSpec): string {
@@ -92,4 +129,9 @@ export function splitTargetText(target: TargetSpec): string {
       && target.filter.side === 'enemy' && Object.keys(target.filter).length === 2) return 'врагами';
   // «Между» takes the instrumental; plural dative shares the stem.
   return targetText(target).replace(/^всем /, '').replace(/(ам|ям|ым|им)(?=\s|$|[),])/g, '$1и');
+}
+
+export function singleSplitTarget(target: TargetSpec): string {
+  if (typeof target === 'string') return targetText(target);
+  return targetText({ type: 'random', count: 1, filter: target.filter });
 }

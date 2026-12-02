@@ -24,8 +24,8 @@ test.each([
   expect(describeCard(card([
     { type: 'damage', target: chosen, amount: n }, { type: 'draw', count: n },
     { type: 'summon', cardId: 'unknown', count: n }, { type: 'gainArmor', amount: n },
-  ]))).toBe(`Нанесите ${n} ${damage} существу. Возьмите ${n === 1 ? '' : `${n} `}${cards}. `
-    + `Призовите ${n === 1 ? '' : `${n} `}${minions} «unknown». Получите ${n} брони.`);
+  ]))).toBe(`Нанесите ${n} ед. урона существу. Возьмите ${n === 1 ? '' : `${n} `}${cards}. `
+    + `Призовите ${n === 1 ? 'существо' : n === 2 ? 'двух существ' : `${n} ${minions}`} «unknown». Получите ${n} ед. брони.`);
 });
 
 test('catalog descriptions ignore card ids and names without mutating data', () => {
@@ -43,7 +43,7 @@ test('merges equal attack/health buffs independently of object field order', () 
   const other: TargetSpec = { filter: { side: 'enemy', kind: 'minion' }, type: 'chosen' };
   const target: TargetSpec = { type: 'chosen', filter: { kind: 'minion', side: 'enemy' } };
   expect(describeCard(card([modify('attack', 2, target), modify('health', 2, other)])))
-    .toBe('Вражеское существо получает +2/+2.');
+    .toBe('Дайте вражескому существу +2/+2.');
 });
 
 test.each([

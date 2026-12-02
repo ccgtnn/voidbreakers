@@ -1,3 +1,4 @@
+import { plural } from './quantity';
 import type { Duration, KeywordName, StatName, StatusName } from '../types/entities';
 
 export const keywordNames: Record<KeywordName, string> = {
@@ -17,7 +18,7 @@ export const statNames: Record<StatName, string> = {
 };
 
 export function durationText(duration: Duration): string {
-  if (typeof duration === 'object') return `на ${duration.turns} ход(а)`;
+  if (typeof duration === 'object') return `на ${duration.turns} ${plural(duration.turns, ['ход', 'хода', 'ходов'])}`;
   const names: Record<Exclude<Duration, object>, string> = {
     permanent: '', thisTurn: 'до конца хода', nextTurn: 'на следующий ход',
     whileSourceAlive: 'пока источник жив',
