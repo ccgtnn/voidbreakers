@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { calculateSceneScale, isPortrait, selectBattleLayout, type BattleLayout } from '../layout';
+import { enterPhoneFullscreen } from '../fullscreen';
 import Hero from './Hero.vue';
 import BoardRow from './BoardRow.vue';
 import MatchOverlays from './MatchOverlays.vue';
@@ -27,6 +28,12 @@ const hideHand = computed(() => handoff.value || match.value.pendingChoices.leng
 
 
 const layout = ref<BattleLayout>('desktop');
+let fullscreenAttempted = false;
+function firstBattleTouch(event: PointerEvent) {
+  if (event.pointerType !== 'touch' || layout.value !== 'phone' || fullscreenAttempted) return;
+  fullscreenAttempted = true;
+  void enterPhoneFullscreen();
+}
 const showRotationOverlay = ref(false);
 const scene = ref<HTMLElement>();
 
@@ -62,7 +69,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="battle-viewport" aria-label="Поле боя" @contextmenu.prevent="input({ kind: 'cancel' })">
+  <main @pointerdown.capture="firstBattleTouch" class="battle-viewport" aria-label="Поле боя" @contextmenu.prevent="input({ kind: 'cancel' })">
     <div ref="scene" class="battle-scene" :data-layout="layout">
       <div class="battle-table" aria-hidden="true" @click="input({ kind: 'cancel' })"><span class="battle-rift" /></div>
       <button class="battle-menu" type="button" aria-label="В меню" @click="goToMenu">
