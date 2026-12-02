@@ -87,7 +87,7 @@ export const warriorCards: CardDef[] = [
     tags: ['weapon', 'armor'],
   },
   {
-    id: 'warrior-12', name: 'Великая чистка', type: 'spell', cost: 6,
+    id: 'warrior-12', name: 'Великая чистка', type: 'spell', cost: 8,
     class: 'warrior', faction: 'protectorate', rarity: 'epic', keywords: [], auras: [],
     abilities: [{ trigger: { on: 'spell' }, effects: [
       { type: 'gainArmor', amount: { type: 'count', filter: { side: 'enemy', kind: 'minion' }, multiplier: 2 } },
@@ -97,7 +97,7 @@ export const warriorCards: CardDef[] = [
   },
   {
     id: 'warrior-13', name: 'Осадный тяжеловес', type: 'minion', cost: 6, attack: 4, health: 7,
-    class: 'warrior', faction: 'protectorate', rarity: 'epic', keywords: ['taunt'], auras: [],
+    class: 'warrior', faction: 'protectorate', rarity: 'epic', keywords: ['taunt'], abilities: [],
     abilities: [{ trigger: { on: 'turnEnd', whose: 'friendly' }, effects: [
       { type: 'modifyStat', target: { type: 'all', filter: {
         side: 'friendly', kind: 'card', zone: 'hand', cardType: 'minion', keyword: 'taunt',
