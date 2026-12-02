@@ -4,7 +4,7 @@ import { calculateSceneScale, isPortrait, selectBattleLayout, type BattleLayout 
 import Hero from './Hero.vue';
 import BoardRow from './BoardRow.vue';
 import MatchOverlays from './MatchOverlays.vue';
-import { match, viewer, actions, recentEvents, lastError, heroes, act, newHotSeatMatch } from '../game/store';
+import { match, viewer, actions, recentEvents, lastError, heroes, act, newMatch, mode, botBusy, goToMenu } from '../game/store';
 import { provideControls } from '../game/controls';
 import { battleSides, canEndTurn } from '../game/view';
 import HandRow from './HandRow.vue';
@@ -14,11 +14,10 @@ import EndTurnButton from './EndTurnButton.vue';
 import TurnLog from './TurnLog.vue';
 
 const { input } = provideControls();
-newHotSeatMatch();
-const handoff = ref(true);
-function restart() { handoff.value = true; newHotSeatMatch(); }
-watch(viewer, () => { handoff.value = match.value.winner === null; }, { flush: 'sync' });
-const sides = computed(() => battleSides(match.value, actions.value, heroes));
+const handoff = ref(mode.value === 'hot-seat');
+function restart() { if (mode.value) { handoff.value = mode.value === 'hot-seat'; newMatch(mode.value); } }
+watch(viewer, () => { handoff.value = mode.value === 'hot-seat' && match.value.winner === null; }, { flush: 'sync' });
+const sides = computed(() => battleSides(match.value, actions.value, heroes, viewer.value));
 const canEnd = computed(() => canEndTurn(actions.value));
 function endTurn() {
   const action = actions.value.find(a => a.type === 'endTurn');
@@ -66,7 +65,7 @@ onBeforeUnmount(() => {
   <main class="battle-viewport" aria-label="Поле боя" @contextmenu.prevent="input({ kind: 'cancel' })">
     <div ref="scene" class="battle-scene" :data-layout="layout">
       <div class="battle-table" aria-hidden="true" @click="input({ kind: 'cancel' })"><span class="battle-rift" /></div>
-      <button class="battle-menu" type="button" disabled aria-label="Меню">
+      <button class="battle-menu" type="button" aria-label="В меню" @click="goToMenu">
         <span /><span /><span />
       </button>
       <TurnLog :events="recentEvents" />
@@ -77,9 +76,9 @@ onBeforeUnmount(() => {
         <ManaColumn :side="entry.side" :crystals="entry.mana" />
         <BoardRow :side="entry.side" :player="entry.id" :minions="entry.board" />
       </template>
-      <EndTurnButton :enabled="canEnd && !handoff" @end="endTurn" />
+      <EndTurnButton :enabled="canEnd && !handoff && !botBusy" :bot-busy="botBusy" @end="endTurn" />
     </div>
-    <MatchOverlays :handoff="handoff" @ready="handoff = false" @restart="restart" />
+    <MatchOverlays :handoff="handoff" @ready="handoff = false" @restart="restart" @menu="goToMenu" />
     <div v-if="lastError" class="game-toast" role="alert">{{ lastError }}</div>
     <div v-if="showRotationOverlay" class="rotation-overlay" role="status">
       <span class="rotation-icon" aria-hidden="true">↻</span>

@@ -1,6 +1,6 @@
 import { computed, inject, provide, shallowRef, watch, type InjectionKey } from 'vue';
 import type { EntityRef } from '../../effects/index';
-import { actions, act, match } from './store';
+import { actions, act, match, botBusy } from './store';
 import { click, highlights, idle, sameRef, type Click, type Selection } from './interaction';
 
 function createControls() {
@@ -8,6 +8,7 @@ function createControls() {
   const available = computed(() => highlights(selection.value, actions.value));
   watch(match, () => { selection.value = idle; }, { flush: 'sync' });
   function input(value: Click) {
+    if (botBusy.value) return;
     const result = click(selection.value, value, actions.value);
     selection.value = result.selection;
     if (result.action) act(result.action);

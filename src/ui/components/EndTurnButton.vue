@@ -1,14 +1,24 @@
 <script setup lang="ts">
-defineProps<{ enabled: boolean }>();
+defineProps<{ enabled: boolean; botBusy?: boolean }>();
 defineEmits<{ end: [] }>();
 </script>
 
 <template>
+  <div v-if="botBusy" class="bot-turn-label" role="status">Ход соперника…</div>
   <div class="turn-timer" aria-hidden="true" />
   <button class="end-turn" type="button" :disabled="!enabled" @click="$emit('end')">Конец хода</button>
 </template>
 
 <style scoped>
+.bot-turn-label {
+  position: absolute;
+  left: var(--end-turn-x);
+  top: calc(var(--end-turn-y) - var(--bot-turn-label-gap));
+  width: var(--end-turn-width);
+  color: var(--game-text);
+  font: var(--game-small-font);
+  text-align: center;
+}
 .turn-timer {
   position: absolute;
   left: var(--end-turn-x);

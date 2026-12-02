@@ -113,7 +113,7 @@
   --mana-step: 32px;
   --enemy-mana-y: 150px;
   --player-mana-y: 930px;
-  --menu-display: none;
+  --menu-display: flex;
   --menu-x: 50px;
   --menu-y: 110px;
   --menu-width: 90px;
