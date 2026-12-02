@@ -1,5 +1,5 @@
 .game-overlay {
-  position: fixed;
+  position: absolute;
   inset: var(--zero);
   z-index: var(--game-overlay-layer);
   display: flex;
@@ -11,7 +11,7 @@
   background: var(--game-overlay-fill);
   color: var(--game-text);
   font: var(--game-font);
-  overflow: auto;
+  overflow: hidden;
 }
 .game-overlay button {
   padding: var(--game-button-padding);
@@ -21,16 +21,18 @@
   font: inherit;
   cursor: pointer;
 }
+.game-overlay h1 { margin: var(--zero); font-size: var(--choice-heading-size); }
 .mulligan-hand {
   display: flex;
-  gap: var(--game-gap);
-  max-width: var(--game-mulligan-max);
-  max-height: var(--game-mulligan-height);
-  overflow: auto;
-  padding: var(--game-gap);
+  align-items: center;
+  justify-content: center;
+  gap: var(--choice-gap);
+  width: var(--full-size);
+  padding: var(--choice-gap);
+  min-height: var(--zero);
 }
 .game-overlay .mulligan-card {
-  --card-scale: var(--game-mulligan-scale);
+  --card-scale: var(--choice-card-scale);
   position: relative;
   flex-shrink: 0;
   padding: var(--zero);

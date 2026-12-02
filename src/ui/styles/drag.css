@@ -1,0 +1,40 @@
+:root {
+  --drag-layer: 50;
+  --drag-opacity: .35;
+  --drag-time: .15s;
+  --drag-copy-scale: .9;
+  --drag-arrow-width: 8px;
+  --drag-arrow-color: #ffcf65;
+  --drag-preview-layer: 100;
+  --held-preview-scale: min(.9, calc(80vh / 450px), calc(80vw / 300px));
+}
+.pointer-layer { position: absolute; inset: var(--zero); pointer-events: none; z-index: var(--drag-layer); }
+.aim-arrow { width: var(--full-size); height: var(--full-size); overflow: visible; }
+.aim-arrow > path { fill: none; stroke: var(--drag-arrow-color); stroke-width: var(--drag-arrow-width); }
+.aim-arrow marker path { fill: var(--drag-arrow-color); }
+.drag-ghost {
+  --card-scale: calc(var(--player-card-scale) * var(--drag-copy-scale));
+  position: absolute;
+  width: calc(var(--card-width-logical) * var(--card-scale));
+  height: calc(var(--card-height-logical) * var(--card-scale));
+  transform: var(--center-both);
+}
+.held-preview {
+  --card-scale: var(--held-preview-scale);
+  position: fixed;
+  left: var(--half-size);
+  top: var(--half-size);
+  width: calc(var(--card-width-logical) * var(--card-scale));
+  height: calc(var(--card-height-logical) * var(--card-scale));
+  transform: var(--center-both);
+  z-index: var(--drag-preview-layer);
+  pointer-events: none;
+}
+[data-gesturing] .hand-card.selected { opacity: var(--drag-opacity); }
+.hand-card, .character-button, .power-button, .history-icon { touch-action: none; user-select: none; -webkit-touch-callout: none; }
+.board-character { transition: transform var(--drag-time), opacity var(--control-death-time); }
+.board-character.drag-before { transform: translateX(calc((var(--token-width) + var(--token-gap)) / -2)); }
+.board-character.drag-after { transform: translateX(calc((var(--token-width) + var(--token-gap)) / 2)); }
+@media (prefers-reduced-motion: reduce) {
+  .board-character { transition: none; }
+}

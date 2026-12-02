@@ -53,11 +53,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <aside ref="panel" class="turn-log" aria-label="История ходов" @pointerleave="selected = undefined">
+  <aside ref="panel" @dragstart.prevent class="turn-log" aria-label="История ходов" @pointerleave="selected = undefined">
     <button v-for="item in visible" :key="item.id" class="history-icon" type="button"
-      :class="{ mine: item.player === viewer }" :aria-label="title(item)" :aria-expanded="selected === item.id"
+      :data-preview-id="item.cardId" :data-input="JSON.stringify({ kind: 'cancel' })" :class="{ mine: item.player === viewer }" :aria-label="title(item)" :aria-expanded="selected === item.id"
       @pointerenter="hover($event, item.id)"
-      @focus="selected = item.id" @blur="selected = undefined" @click="selected = item.id">
+      @focus="($event.currentTarget as HTMLElement).matches(':focus-visible') && (selected = item.id)" @blur="selected = undefined" @click="selected = item.id">
       <CardArt :card-id="item.cardId" />
       <span v-if="symbol(item)" class="history-symbol" aria-hidden="true">{{ symbol(item) }}</span>
     </button>

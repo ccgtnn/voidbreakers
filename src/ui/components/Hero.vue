@@ -17,7 +17,7 @@ const powerAvailable = computed(() => props.side === 'player' && available.value
 </script>
 
 <template>
-  <div class="hero-group" :class="`side-${side}`">
+  <div @dragstart.prevent class="hero-group" :class="`side-${side}`">
     <Slot kind="weapon">
       <template v-if="details.weapon">
         <CardArt :card-id="details.weapon.cardId" />
@@ -25,7 +25,7 @@ const powerAvailable = computed(() => props.side === 'player' && available.value
         <StatBadge kind="durability" :value="details.weapon.durability" :base="details.weapon.baseDurability" />
       </template>
     </Slot>
-    <button class="hero-character character-button" :class="characterClasses(character)" :aria-label="hero.name"
+    <button class="hero-character character-button" :class="characterClasses(character)" :data-input="JSON.stringify({ kind: 'character', ref: character })" :aria-label="hero.name"
       @click.stop="input({ kind: 'character', ref: character })">
       <img class="hero-portrait" v-bind="{ src: artUrl(hero.id) }" :alt="hero.name">
       <strong v-if="details.attack > 0" class="hero-attack" :aria-label="`Атака: ${details.attack}`">{{ details.attack }}</strong>
@@ -36,7 +36,7 @@ const powerAvailable = computed(() => props.side === 'player' && available.value
     <Slot kind="power" :class="{ 'power-dim': !powerAvailable, 'power-ready': powerAvailable,
       'selected-power': side === 'player' && selection.kind === 'heroPower' }">
       <button v-if="details.power" class="power-button" :disabled="!powerAvailable"
-        :aria-label="`${details.power.name}, стоимость ${details.cost}`" @click.stop="input({ kind: 'heroPower' })">
+        :data-input="JSON.stringify({ kind: 'heroPower' })" :aria-label="`${details.power.name}, стоимость ${details.cost}`" @click.stop="input({ kind: 'heroPower' })">
         <CardArt :card-id="details.power.id" :symbol="'✦'" />
         <strong class="power-cost">{{ details.cost }}</strong>
       </button>
