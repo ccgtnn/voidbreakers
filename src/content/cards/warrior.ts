@@ -87,7 +87,7 @@ export const warriorCards: CardDef[] = [
     tags: ['weapon', 'armor'],
   },
   {
-    id: 'warrior-12', name: 'Великая чистка', type: 'spell', cost: 6,
+    id: 'warrior-12', name: 'Великая чистка', type: 'spell', cost: 8,
     class: 'warrior', faction: 'protectorate', rarity: 'epic', keywords: [], auras: [],
     abilities: [{ trigger: { on: 'spell' }, effects: [
       { type: 'gainArmor', amount: { type: 'count', filter: { side: 'enemy', kind: 'minion' }, multiplier: 2 } },
