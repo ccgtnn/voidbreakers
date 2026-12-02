@@ -8,6 +8,7 @@ import { useControls } from '../game/controls';
 import CardArt from './CardArt.vue';
 import Slot from './Slot.vue';
 import CharacterNumbers from './CharacterNumbers.vue';
+import StatBadge from './StatBadge.vue';
 const props = defineProps<{ side: 'enemy' | 'player'; player: PlayerState; playerId: PlayerId; hero: HeroDef }>();
 const details = computed(() => heroDetails(props.player));
 const character = computed(() => ({ kind: 'hero' as const, player: props.playerId }));
@@ -20,7 +21,8 @@ const powerAvailable = computed(() => props.side === 'player' && available.value
     <Slot kind="weapon">
       <template v-if="details.weapon">
         <CardArt :card-id="details.weapon.cardId" />
-        <strong class="slot-stats">⚔ {{ details.weapon.attack }} · {{ details.weapon.durability }} ◆</strong>
+        <StatBadge kind="attack" :value="details.weapon.attack" :base="details.weapon.attack" />
+        <StatBadge kind="durability" :value="details.weapon.durability" :base="details.weapon.durability" />
       </template>
     </Slot>
     <button class="hero-character character-button" :class="characterClasses(character)" :aria-label="hero.name"
@@ -42,3 +44,4 @@ const powerAvailable = computed(() => props.side === 'player' && available.value
 </template>
 
 <style src="../styles/hero.css" />
+<style src="../styles/weapon.css" />

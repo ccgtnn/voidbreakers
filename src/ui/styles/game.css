@@ -74,15 +74,6 @@
 }
 .hero-slot { overflow: hidden; }
 .hero-slot .card-art { inset: var(--zero); border-radius: var(--oval-radius); }
-.slot-stats {
-  position: absolute;
-  top: var(--game-slot-y);
-  left: var(--half-size);
-  transform: var(--center-x);
-  white-space: nowrap;
-  color: var(--game-text);
-  font: var(--game-small-font);
-}
 .power { border-radius: var(--oval-radius); }
 .power-dim, .end-turn:disabled { opacity: var(--game-dim); }
 .hand-card.playable { box-shadow: var(--mana-glow); }
