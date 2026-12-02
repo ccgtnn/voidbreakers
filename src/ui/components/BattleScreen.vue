@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
-import { calculateSceneScale, selectBattleLayout, type BattleLayout } from '../layout';
+import { calculateSceneScale, isPortrait, selectBattleLayout, type BattleLayout } from '../layout';
 import Hero from './Hero.vue';
 import HandRow from './HandRow.vue';
 import ManaColumn from './ManaColumn.vue';
@@ -9,15 +9,20 @@ import EndTurnButton from './EndTurnButton.vue';
 import TurnLog from './TurnLog.vue';
 
 const layout = ref<BattleLayout>('desktop');
+const showRotationOverlay = ref(false);
 const scene = ref<HTMLElement>();
 
 async function resizeScene() {
-  layout.value = selectBattleLayout(window.innerWidth, window.innerHeight);
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const isTouch = window.matchMedia('(pointer: coarse)').matches;
+  layout.value = selectBattleLayout(width, height, isTouch);
+  showRotationOverlay.value = isTouch && isPortrait(width, height);
   await nextTick();
   if (!scene.value) return;
   const styles = getComputedStyle(scene.value);
   const scale = calculateSceneScale(
-    window.innerWidth, window.innerHeight,
+    width, height,
     parseFloat(styles.getPropertyValue('--scene-width')),
     parseFloat(styles.getPropertyValue('--scene-height')),
   );
@@ -27,8 +32,12 @@ async function resizeScene() {
 onMounted(() => {
   void resizeScene();
   window.addEventListener('resize', resizeScene);
+  window.addEventListener('orientationchange', resizeScene);
 });
-onBeforeUnmount(() => window.removeEventListener('resize', resizeScene));
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', resizeScene);
+  window.removeEventListener('orientationchange', resizeScene);
+});
 </script>
 
 <template>
@@ -46,6 +55,10 @@ onBeforeUnmount(() => window.removeEventListener('resize', resizeScene));
         <ManaColumn :side="side" />
       </template>
       <EndTurnButton />
+    </div>
+    <div v-if="showRotationOverlay" class="rotation-overlay" role="status">
+      <span class="rotation-icon" aria-hidden="true">↻</span>
+      <p>Поверните телефон горизонтально</p>
     </div>
   </main>
 </template>

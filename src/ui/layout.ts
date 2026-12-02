@@ -1,7 +1,13 @@
 export type BattleLayout = 'desktop' | 'phone';
 
-export function selectBattleLayout(width: number, height: number): BattleLayout {
-  return width > height * 2 ? 'phone' : 'desktop';
+export function selectBattleLayout(
+  width: number, height: number, isTouch: boolean,
+): BattleLayout {
+  return isTouch || width / height > 2.05 ? 'phone' : 'desktop';
+}
+
+export function isPortrait(width: number, height: number): boolean {
+  return height > width;
 }
 
 export function calculateSceneScale(

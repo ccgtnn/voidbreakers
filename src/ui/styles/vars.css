@@ -1,4 +1,11 @@
 :root {
+  --rotation-background: #100c1be0;
+  --rotation-text: #edf2f5;
+  --rotation-gap: 16px;
+  --rotation-padding: 24px;
+  --rotation-font: 20px / 1.4 system-ui, sans-serif;
+  --rotation-icon-size: 72px;
+  --rotation-layer: 1;
   --zero: 0px;
   --side-enemy: #29c7bd;
   --side-player: #dfb44f;
