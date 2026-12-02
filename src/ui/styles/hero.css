@@ -1,4 +1,5 @@
 .hero-group {
+  z-index: var(--control-hero-layer);
   position: absolute;
   left: var(--hero-x);
   top: var(--hero-y);
@@ -14,4 +15,50 @@
   box-shadow: var(--frame-shadow);
   object-fit: cover;
   object-position: var(--hero-art-position);
+}
+.hero-character {
+  position: absolute;
+  width: var(--hero-width);
+  height: var(--hero-height);
+  transform: var(--center-both);
+}
+.hero-character .hero-portrait { inset: var(--zero); transform: none; }
+.hero-character .hero-health, .hero-character .hero-armor {
+  display: grid;
+  place-items: center;
+  top: auto;
+  left: auto;
+  bottom: var(--hero-badge-bottom);
+  right: var(--hero-badge-right);
+  width: var(--hero-badge-size);
+  height: var(--hero-badge-size);
+  transform: none;
+  border: var(--frame-width) solid var(--steel-edge);
+  border-radius: var(--oval-radius);
+  background: var(--hero-badge-fill);
+  color: var(--game-text);
+  font: var(--game-stat-font);
+}
+.hero-character .hero-armor {
+  right: var(--hero-armor-right);
+  background: var(--hero-armor-fill);
+  clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%);
+}
+.power-button { width: var(--full-size); height: var(--full-size); }
+.power-cost {
+  position: absolute;
+  right: var(--zero);
+  bottom: var(--zero);
+  display: grid;
+  place-items: center;
+  width: var(--power-cost-size);
+  height: var(--power-cost-size);
+  border-radius: var(--oval-radius);
+  background: var(--power-cost-fill);
+  color: var(--game-text);
+  font: var(--game-small-font);
+}
+.hero-character .hero-health {
+  border-radius: var(--zero);
+  clip-path: var(--badge-health-shape);
 }

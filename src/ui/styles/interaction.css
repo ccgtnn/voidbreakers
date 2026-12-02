@@ -1,0 +1,74 @@
+.hand-row .hand-card.playable, .hero-group .hero-slot.power-ready { box-shadow: var(--control-ready-glow); }
+.hand-card { transition: transform var(--control-transition); touch-action: manipulation; }
+.hand-row .hand-card.selected {
+  transform: translateY(var(--control-card-lift)) scale(var(--control-card-scale));
+  z-index: var(--hand-hover-layer);
+  box-shadow: var(--control-selected-glow);
+}
+.character-button, .power-button {
+  position: relative;
+  display: block;
+  padding: var(--zero);
+  border: var(--zero);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.character-button { border-radius: var(--oval-radius); }
+.character-button .minion-token { margin: var(--zero); }
+.attack-ready { box-shadow: var(--control-ready-glow); }
+.selected-attacker, .hero-group .hero-slot.selected-power { box-shadow: var(--control-selected-glow); }
+.legal-target::after {
+  content: '';
+  position: absolute;
+  inset: var(--control-ring-inset);
+  border: var(--control-ring-width) solid var(--control-friendly);
+  border-radius: var(--oval-radius);
+  pointer-events: none;
+  animation: target-pulse var(--control-pulse-time) ease-in-out infinite alternate;
+}
+.board-enemy .legal-target::after, .side-enemy .legal-target::after { border-color: var(--control-enemy); }
+.board-character { position: relative; transition: opacity var(--control-death-time); }
+.position-gap {
+  position: absolute;
+  top: var(--control-gap-top);
+  left: calc(var(--token-gap) / -2 - var(--control-gap-hit) / 2);
+  width: var(--control-gap-hit);
+  height: var(--control-gap-height);
+  border: var(--zero);
+  background: transparent;
+  cursor: pointer;
+}
+.position-gap::after {
+  content: '';
+  position: absolute;
+  inset: var(--zero) calc((var(--control-gap-hit) - var(--control-gap-width)) / 2);
+  background: var(--control-friendly);
+  box-shadow: var(--control-ready-glow);
+  border-radius: var(--card-radius);
+}
+.final-gap { left: calc(var(--full-size) + var(--token-gap) / 2 - var(--control-gap-hit) / 2); }
+.board-row.empty { min-width: var(--control-gap-hit); min-height: var(--token-height); }
+.board-row.empty .final-gap { left: calc(var(--half-size) - var(--control-gap-hit) / 2); }
+.board-character.dying { opacity: var(--control-hidden); pointer-events: none; }
+.character-numbers { position: absolute; inset: var(--zero); pointer-events: none; z-index: var(--control-number-layer); }
+.floating-number {
+  position: absolute;
+  left: var(--half-size);
+  top: calc(var(--control-number-top) + var(--number-order) * var(--control-number-step));
+  color: var(--control-enemy);
+  font: var(--game-stat-font);
+  text-shadow: var(--control-number-shadow);
+  animation: number-rise var(--control-number-time) ease-out forwards;
+}
+.floating-number.healing { color: var(--control-friendly); }
+@keyframes target-pulse { to { opacity: var(--control-pulse-opacity); } }
+@keyframes number-rise {
+  from { transform: var(--center-x); opacity: var(--full-opacity); }
+  to { transform: var(--center-x) translateY(var(--control-number-rise)); opacity: var(--control-hidden); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .legal-target::after { animation: none; }
+  .floating-number { animation: none; }
+}

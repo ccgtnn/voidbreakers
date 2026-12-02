@@ -9,7 +9,7 @@ export function battleSides(state: MatchState, actions: readonly Action[], heroe
   return (['enemy', 'player'] as const).map(side => {
     const id = side === 'player' ? viewer : (1 - viewer) as 0 | 1;
     const player = state.players[id];
-    return { side, player, hero: heroes[id]!,
+    return { side, id, player, hero: heroes[id]!,
       hand: side === 'player' ? player.hand.map(c => handCard(c, actions)) : [],
       board: player.board.map(m => boardMinion(m, actions)), mana: manaCrystals(player) };
   });
