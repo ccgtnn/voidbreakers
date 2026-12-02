@@ -12,9 +12,7 @@ import { getStat } from '../stats';
 /** Rebuild, never incrementally stack. Stable IDs do not consume the ordinary modifier sequence. */
 export function refreshAuras(state: MatchState, catalog: CardCatalog): void {
   expireSources(state);
-  for (const { stats } of statCollections(state)) {
-    for (const stat of stats) stat.modifiers = stat.modifiers.filter((entry) => !entry.aura);
-  }
+  const apply: (() => void)[] = [];
   const sources = state.players.flatMap((owner, player) => [
     ...owner.board.filter((minion) => !minion.destroyed && getMinionHealth(minion) > 0
       && !minion.statuses.some((entry) => entry.status === 'silenced'))
@@ -34,11 +32,17 @@ export function refreshAuras(state: MatchState, catalog: CardCatalog): void {
       for (const target of resolveAuraTargets(aura, context)) {
         const entity = resolveEntity(state, target);
         if (!entity) continue;
-        entityStat(entity, aura.stat, catalog, true).modifiers.push({
+        const stat = entityStat(entity, aura.stat, catalog, true);
+        apply.push(() => stat.modifiers.push({
           id: `aura-${value.instanceId}-${index}-${target.kind}-${target.player}-${target.instanceId ?? ''}`,
           source: { ...source }, op: aura.op, value: amount, duration: 'permanent', aura: true,
-        });
+        }));
       }
     });
   }
+  // Select sources, targets and values with the old auras still intact, then replace atomically.
+  for (const { stats } of statCollections(state)) {
+    for (const stat of stats) stat.modifiers = stat.modifiers.filter((entry) => !entry.aura);
+  }
+  for (const add of apply) add();
 }

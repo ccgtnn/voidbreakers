@@ -20,6 +20,7 @@ MatchState.pendingChoices — общая очередь FIFO: при ожида�
 После обоих ответов второй игрок получает coin, затем начинается первый ход. thisTurn tempMana исчезает в конце хода; manaSpent сбрасывается в начале.
 discover выбирает до 3 разных id каталога по class/cardType без token через RNG; пустой пул ничего не делает. discoverOffered содержит варианты. Выбор { kind: 'discover', player, options, then, source, sourceType } хранится без API; текущие триггеры/смерти/ауры завершаются до следующего действия.
 choose { player, index } берёт голову, создаёт карту руки (переполнение → cardBurned), даёт discoverChosen и исполняет then с eventTarget этой карты. У сгоревшей карты нет цели в руке: адресованные ей эффекты пропускаются, прочие then выполняются; затем обычные drain/deaths/ауры.
+Выбор во время конца/начала хода приостанавливает оставшиеся фазы: очистку, смену игрока и доборы. После последнего choose продолжение возобновляется с сохранённой точки, без повторных событий/доборов; завершение муллигана и выдача coin также ждут выборов.
 ## Сущности и характеристики
 CardInstance: instanceId/cardId, ленивые stats из каталога при первом модификаторе; неизвестный id/отсутствующий stat даёт базу 0. MinionState: owner, stats.attack/health/cost, damage, изменяемые keywords/statuses, summonedOnTurn, attacksThisTurn, triggers. Публичный hasProperty(entity, name) из index.ts проверяет keywords ИЛИ statuses: stealth, poisonous, lifesteal, taunt, divineShield, windfury, charge, rush.
 health — максимум; текущее здоровье = getStat(health) − damage. WeaponState содержит stats.attack/durability. hero.health в API = hero.maxHealth; прочие характеристики — hero.stats. Атака героя = stats.attack + атака оружия.
@@ -28,12 +29,12 @@ health — максимум; текущее здоровье = getStat(health) �
 getStat: последний set → multiply → add → max (нижние границы) → min (верхние), затем floor и минимум 0. Внутри группы сохраняется порядок массива. Обычные Modifier.id из nextModifierId, aura: true имеет стабильный ID.
 
 ## Выбор целей и операции
-query применяет AND относительно context.player; character = hero/minion, card = hand/deck/graveyard. Без zone выбирается board (hero/player/minion/weapon); off-board карты требуют zone. Соседи — индексы ±1 board.
+query применяет AND относительно context.player; character = hero/minion, card = hand/deck/graveyard. Без zone выбирается board (hero/player/minion/weapon); off-board карты требуют zone. Соседи — индексы ±1 board; позиция центра сохраняется даже при летальном уроне/destroyed до физического удаления в deaths.
 keyword берётся из keywords существа, иначе каталога; у персонажей keyword/status учитывают hasProperty; damaged — только hero/minion.
 attackAtLeast учитывает модификаторы; чтение ленивых статов не мутирует state. not обрабатывает effects.
 Удалённые/destroyed/существа с health ≤ 0 не выбираются и не изменяются по EntityRef; погибшие занимают слот до deaths.
 source — атрибуция, может отсутствовать. deferWinner позволяет лечить героя с отложенным летальным уроном до deaths.
-damage игнорирует immune, иначе снимает divineShield (shieldPopped) или даёт minionDamaged/heroDamaged с source. damageHero тратит броню перед здоровьем; весь урон герою, включая усталость, идёт через него. По умолчанию проверяет победу сразу.
+damage игнорирует immune, иначе снимает divineShield (shieldPopped) или даёт minionDamaged/heroDamaged с source. damageHero сам проверяет immune (включая усталость: fatigue растёт, урон/heroDamaged отсутствуют), затем тратит броню перед здоровьем; весь урон герою, включая усталость, идёт через него. По умолчанию проверяет победу сразу.
 При бое, эффектах и обычном доборе проверка отложена до deaths; heal/armorGained/armorLost сообщают фактическое количество.
 destroy помечает существ destroyed; оружие сразу удаляет общим destroyWeapon и переносит в graveyard (также при замене).
 summon добавляет справа только minion из каталога; неизвестный id/занятые boardSlots ничего не делают.
@@ -41,7 +42,7 @@ createCard кладёт в конец; top/bottom/random задают позиц
 spellDamage = stat игрока + keyword spellDamage живых своих существ: строка +1, объект +amount.
 
 ## Ауры и длительности
-refreshAuras удаляет ВСЕ aura-модификаторы из всех зон, затем применяет ауры по instanceId источников и порядку каталога.
+refreshAuras вычисляет новые aura-модификаторы по instanceId источников и порядку каталога до снятия старых, затем атомарно заменяет их во всех зонах: временное обнуление здоровья не исключает живых существ/героев из целей и источников.
 Источники — живые несилённые существа board и действующее оружие; scope Filter/'source' разрешает resolveAuraTargets из effects.
 value считает evaluateValue; stat/op берутся из ауры. Статы карт создаются лениво; несколько источников складываются без накопления.
 whileDamaged требует damage > 0 источника, opponentTurn — ход противника. Проход однократный, без поиска неподвижной точки.
@@ -67,11 +68,12 @@ frozen/dormant запрещают атаку; stealth запрещает выб�
 Существо атакует один раз (windfury — два), герой — один; в ход появления charge разрешает любые цели, rush — только существ.
 После attackDeclared фиксируется урон обеих сторон; ответный урон только у существа. immune/щит дают 0 нанесённого урона.
 При любом положительном уроне от существа poisonous помечает цель-существо destroyed; lifesteal лечит героя на нанесённый урон (броня/избыток включены).
-Герой использует keywords оружия из каталога; прочность расходуется permanent add −1. Затем attacksThisTurn++, attackCompleted, drain/deaths.
+Оба боевых урона наносятся до лечения lifesteal, включая атаку героя.
+Герой использует keywords только действующего оружия (не destroyed, durability > 0) из каталога; сила героя их не получает и не запускает dealtDamage оружия (sourceType heroPower сохраняется в событиях урона); прочность расходуется permanent add −1. Затем attacksThisTurn++, attackCompleted, drain/deaths.
 Оружие на последней прочности успевает выполнить afterAttack. turnEnd: событие → drain/deaths → thaw/истечение → deaths → смена игрока.
 Начало хода: пересчёт аур → сброс счётчиков/атак и начисление маны → turnStart/drain/deaths → каждый обычный добор с drain/deaths.
 Волна deaths удаляет всех погибших/destroyed по instanceId обоих игроков, переносит карты в graveyard, затем удаляет исчерпанное оружие.
-После всей волны исполняются её deathrattle по instanceId, затем drain и новые волны до стабилизации; лишь затем проверяется победа.
+После удаления всей волны существ и сломанного оружия один refreshAuras снимает их ауры/whileSourceAlive до первого хрипа. Затем исполняются её deathrattle по instanceId, затем drain и новые волны до стабилизации; лишь затем проверяется победа.
 
 ## Триггеры
 Источники: способности существ/оружия board (activeIn по умолчанию ['board']), карты hand/deck при явном activeIn, addTrigger сущности/игрока.
@@ -82,7 +84,7 @@ spell/battlecry запускает только розыгрыш, deathrattle �
 addTrigger хранит копии ability/once/исходного source и sourceType его карты при регистрации; у player/hero получает ID из nextInstanceId.
 Сопоставление/порядок/player относятся к владельцу; исполнение регистрации использует исходные source/sourceType, даже после его смерти.
 Для источника без карты тип определяется kind minion/weapon, иначе 'spell'. once удаляется после первого исполнения.
-Обычный EffectContext: player/source владельца, sourceType его карты, eventTarget из таблицы. who по умолчанию source, у оружия — его герой. who friendly/enemy/any проверяет субъект; whose — сторону относительно владельца (без поля любую). Без субъекта who не применяется.
+Обычный EffectContext: player/source владельца, sourceType его карты, eventTarget из таблицы. who по умолчанию source, у оружия — его герой. who friendly/enemy/any проверяет субъект; whose — сторону относительно владельца (без поля любую). Без субъекта who не применяется. cardPlayed/minionSummoned с who friendly/any исключают само существо-источник; who source сохраняет самосрабатывание.
 targetKind требует eventTarget, character = hero/minion; cardPlayed сохраняет identity source по instanceId при переходе на board.
 Усталость не имеет source и не вызывает dealtDamage; heroDamaged содержит source только при атрибутированном уроне.
 

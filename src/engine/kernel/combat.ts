@@ -1,3 +1,4 @@
+import { getStat } from '../stats';
 import { hasProperty } from '../entities/properties';
 import type { EffectApi } from '../../effects/index';
 import { resolveEntity } from '../entities/resolve';
@@ -6,7 +7,7 @@ import { damageHero } from '../damage';
 import type { KernelContext } from './context';
 import { quantity } from './context';
 
-export function combatOperations({ state, catalog, events, deferWinner }: KernelContext): Pick<EffectApi, 'damage' | 'heal' | 'destroy'> {
+export function combatOperations({ state, catalog, events, deferWinner, sourceType, lifesteal }: KernelContext): Pick<EffectApi, 'damage' | 'heal' | 'destroy'> {
   const operations: Pick<EffectApi, 'damage' | 'heal' | 'destroy'> = {
     damage(source, target, amount) {
       const entity = resolveEntity(state, target);
@@ -21,19 +22,22 @@ export function combatOperations({ state, catalog, events, deferWinner }: Kernel
         events.push({ type: 'shieldPopped', source: structuredClone(source), target: structuredClone(target) });
         return;
       }
-      if (entity.kind === 'hero') damageHero(state, target.player, amount, events, !deferWinner, source);
+      if (entity.kind === 'hero') damageHero(state, target.player, amount, events, !deferWinner, source, sourceType);
       else if (entity.kind === 'minion') {
         const minion = entity.value;
         minion.damage += amount;
-        events.push({ type: 'minionDamaged', source: structuredClone(source), target: structuredClone(target), amount });
+        events.push({ type: 'minionDamaged', source: structuredClone(source), target: structuredClone(target), amount, ...(sourceType ? { sourceType } : {}) });
       }
       // Keep attribution for a lethally hit or poisoned defender's simultaneous retaliation.
       const owner = state.players[source.player];
+      const weapon = owner.weapon;
+      const weaponKeywords = weapon && !weapon.destroyed && getStat(weapon.stats.durability) > 0
+        && sourceType !== 'heroPower' ? catalog.get(weapon.cardId)?.keywords ?? [] : [];
       const origin = source.kind === 'minion' && (!source.zone || source.zone === 'board')
         ? owner.board.find((minion) => minion.instanceId === source.instanceId)
-        : source.kind === 'hero' ? { ...owner.hero, keywords: catalog.get(owner.weapon?.cardId ?? '')?.keywords ?? [] } : undefined;
-      if (origin && hasProperty(origin, 'poisonous') && entity.kind === 'minion') entity.value.destroyed = true;
-      if (origin && hasProperty(origin, 'lifesteal')) operations.heal({ kind: 'hero', player: source.player }, amount);
+        : source.kind === 'hero' ? { ...owner.hero, keywords: weaponKeywords } : undefined;
+      if (sourceType !== 'heroPower' && origin && hasProperty(origin, 'poisonous') && entity.kind === 'minion') entity.value.destroyed = true;
+      if (sourceType !== 'heroPower' && origin && hasProperty(origin, 'lifesteal')) (lifesteal ?? operations.heal)({ kind: 'hero', player: source.player }, amount);
     },
     heal(target, amount) {
       // A hero with lethal pending damage is still in combat until the deferred death phase.

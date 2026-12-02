@@ -1,3 +1,4 @@
+import type { TurnContinuation } from './turn';
 import type { PendingChoice } from './choices/types';
 import { BALANCE, createRng } from '../shared/index';
 import type { RngState } from '../shared/index';
@@ -45,6 +46,7 @@ export interface PlayerState {
 }
 export interface MatchState {
   pendingChoices: PendingChoice[];
+  turnContinuation?: TurnContinuation;
   players: [PlayerState, PlayerState];
   activePlayer: PlayerId;
   turn: number;

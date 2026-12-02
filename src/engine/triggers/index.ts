@@ -13,7 +13,6 @@ import { matchTrigger } from './match';
 export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, events: MatchEvent[]) {
   let cursor = 0, count = 0, limited = false;
   const used = new Set<object>();
-  const api = createEffectApi(state, catalog, events, true);
   const execute = (ability: Ability, context: Omit<EffectContext, 'api'>): boolean => {
     if (limited) return false;
     if (count === 200) {
@@ -22,6 +21,8 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
       return false;
     }
     count++;
+    const api = createEffectApi(state, catalog, events, true,
+      context.sourceType === 'heroPower' ? { sourceType: 'heroPower' } : {});
     runEffects(ability.effects, { ...context, api });
     refreshAuras(state, catalog);
     return true;

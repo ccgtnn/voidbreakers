@@ -11,7 +11,7 @@ export interface HeroPowerAction { type: 'heroPower'; player: PlayerId; target?:
 
 export function powerContext(state: MatchState, action: HeroPowerAction, catalog: CardCatalog,
   events: MatchEvent[] = []): EffectContext {
-  return { api: createEffectApi(state, catalog, events, true), player: action.player,
+  return { api: createEffectApi(state, catalog, events, true, { sourceType: 'heroPower' }), player: action.player,
     source: { kind: 'hero', player: action.player }, sourceType: 'heroPower',
     ...(action.target ? { chosenTarget: action.target } : {}) };
 }

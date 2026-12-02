@@ -12,7 +12,7 @@ import { startMatch } from './start';
 import type { StartMatchAction } from './start';
 import { attack } from './combat/index';
 import type { AttackAction } from './combat/validate';
-import { endTurn } from './turn';
+import { endTurn, resumeTurn } from './turn';
 import { playCard } from './play/index';
 import type { PlayCardAction } from './play/index';
 import { createTriggerProcessor } from './triggers/index';
@@ -54,7 +54,10 @@ export function dispatch(state: MatchState, action: Action, catalog: CardCatalog
     if (error) return { state, events: [], error };
   }
   else if (!checkWinner(next, events)) endTurn(next, events, triggers.settle);
-  if (action.type !== 'concede') triggers.settle();
+  if (action.type !== 'concede') {
+    triggers.settle();
+    resumeTurn(next, events, triggers.settle);
+  }
   refreshAuras(next, catalog);
   return { state: next, events };
 }
