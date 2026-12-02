@@ -1,0 +1,42 @@
+import { expect, test } from 'vitest';
+import { DEFAULT_WEIGHTS, chooseAction } from '../../src/ai/index';
+import { evaluate } from '../../src/ai/evaluate';
+import { createEffectApi, createStat } from '../../src/engine/index';
+import { catalog, ready, unit } from './fixture';
+
+test('health, armor, current minion stats, keywords, weapon and hand score symmetrically', () => {
+  const state = ready();
+  const w = DEFAULT_WEIGHTS;
+  const minion = unit(state, 0, 3, 5, true);
+  createEffectApi(state, catalog, []).addModifier(
+    { kind: 'minion', player: 0, instanceId: minion.instanceId },
+    'attack', 'add', 2, 'permanent', { kind: 'hero', player: 0 });
+  minion.damage = 2;
+  state.players[0].hero.armor = 4;
+  state.players[0].hero.damage = 1;
+  const weapon = [...catalog.values()].find((card) => card.type === 'weapon')!;
+  state.players[0].weapon = { instanceId: state.nextInstanceId++, cardId: weapon.id,
+    stats: { attack: createStat(2), durability: createStat(3) }, destroyed: false, triggers: [] };
+  const bonus = (catalog.get(minion.cardId)!.keywords ?? []).reduce((sum, keyword) =>
+    sum + (typeof keyword === 'string' ? w[keyword] : w[keyword.type] * keyword.amount), 0);
+  const expected = 3 * w.heroHealth + 5 * w.minionAttack + 3 * w.minionHealth
+    + bonus + 6 * w.weapon;
+  expect(evaluate(state, catalog, 0)).toBe(expected);
+  expect(evaluate(state, catalog, 1)).toBe(-expected);
+  minion.keywords = [];
+  expect(evaluate(state, catalog, 0)).toBe(expected - bonus);
+});
+
+test('terminal wins and losses override any material advantage', () => {
+  const state = ready();
+  state.winner = 0;
+  expect(evaluate(state, catalog, 0)).toBe(Infinity);
+  expect(evaluate(state, catalog, 1)).toBe(-Infinity);
+});
+
+test('weight overrides affect selection without changing defaults', () => {
+  const state = ready(); unit(state, 0, 3, 3);
+  expect(chooseAction(state, catalog, 0).type).toBe('attack');
+  expect(chooseAction(state, catalog, 0, { weights: { heroHealth: 0 } }).type).toBe('endTurn');
+  expect(DEFAULT_WEIGHTS.heroHealth).toBe(1);
+});
