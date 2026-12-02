@@ -1,0 +1,17 @@
+:root {
+  --weapon-badge-size: 44px;
+  --weapon-badge-font: 28px;
+  --weapon-badge-ring: 3px;
+  --weapon-badge-inner: 6px;
+  --weapon-badge-side: -10px;
+  --weapon-badge-bottom: -12px;
+}
+.hero-slot.weapon {
+  --badge-size: var(--weapon-badge-size);
+  --badge-font: var(--weapon-badge-font);
+  --badge-ring: var(--weapon-badge-ring);
+  --badge-inner: var(--weapon-badge-inner);
+  --badge-stat-side: var(--weapon-badge-side);
+  --badge-stat-bottom: var(--weapon-badge-bottom);
+  overflow: visible;
+}

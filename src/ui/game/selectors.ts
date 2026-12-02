@@ -1,4 +1,4 @@
-import { getStat, getMinionHealth, type Action, type MatchState, type PlayerId,
+import { getStat, getMinionHealth, hasProperty, type Action, type MatchState, type PlayerId,
   type PlayerState, type MinionState, type CardInstance } from '../../engine/index';
 import { catalog } from './catalog';
 
@@ -18,9 +18,9 @@ export function canPlay(actions: readonly Action[], instanceId: number): boolean
 
 export function minionFlags(minion: MinionState, actions: readonly Action[]) {
   return {
-    taunt: minion.keywords.includes('taunt'),
-    divineShield: minion.keywords.includes('divineShield'),
-    stealth: minion.keywords.includes('stealth'),
+    taunt: hasProperty(minion, 'taunt'),
+    divineShield: hasProperty(minion, 'divineShield'),
+    stealth: hasProperty(minion, 'stealth'),
     frozen: minion.statuses.some(s => s.status === 'frozen'),
     canAttack: actions.some(a => a.type === 'attack' && a.attacker.kind === 'minion'
       && a.attacker.instanceId === minion.instanceId && a.player === minion.owner),
