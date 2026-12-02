@@ -1,11 +1,11 @@
 import { getStat, getHeroHealth, type Action, type MatchState,
-  type PlayerState } from '../../engine/index';
+  type PlayerState, type PlayerId } from '../../engine/index';
 import type { HeroDef } from '../../content/index';
 import { catalog } from './catalog';
 import { boardMinion, handCard, manaCrystals, watchingPlayer } from './selectors';
 
-export function battleSides(state: MatchState, actions: readonly Action[], heroes: readonly HeroDef[]) {
-  const viewer = watchingPlayer(state);
+export function battleSides(state: MatchState, actions: readonly Action[], heroes: readonly HeroDef[],
+  viewer: PlayerId = watchingPlayer(state)) {
   return (['enemy', 'player'] as const).map(side => {
     const id = side === 'player' ? viewer : (1 - viewer) as 0 | 1;
     const player = state.players[id];

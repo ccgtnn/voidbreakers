@@ -3,6 +3,7 @@
   --game-toast-layer: 90;
   --game-overlay-fill: #100c1b;
   --game-text: #edf2f5;
+  --bot-turn-label-gap: 52px;
   --game-gap: 20px;
   --game-padding: 24px;
   --game-font: 20px / 1.4 system-ui, sans-serif;

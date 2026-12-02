@@ -1,12 +1,18 @@
 import { computed, shallowReadonly, shallowRef } from 'vue';
 import { getDeck, getHero } from '../../content/index';
 import { createMatchState, dispatch, legalActions, type Action, type MatchEvent,
-  type MatchState } from '../../engine/index';
+  type MatchState, type PlayerId } from '../../engine/index';
 import { catalog } from './catalog';
 import { watchingPlayer } from './selectors';
+import { createBotRunner, needsBot } from './botRunner';
 
 export const decks = [getDeck('starter-virgil')!, getDeck('starter-soladris')!] as const;
 export const heroes = decks.map(deck => getHero(deck.hero)!);
+export type MatchMode = 'bot' | 'hot-seat';
+const selectedMode = shallowRef<MatchMode | null>(null);
+const botSide = shallowRef<PlayerId | null>(null);
+export const mode = shallowReadonly(selectedMode);
+export const botPlayer = shallowReadonly(botSide);
 const current = shallowRef<MatchState>(createMatchState());
 const events = shallowRef<MatchEvent[]>([]);
 const recent = shallowRef<MatchEvent[]>([]);
@@ -16,10 +22,27 @@ export const match = shallowReadonly(current);
 export const lastEvents = shallowReadonly(events);
 export const recentEvents = shallowReadonly(recent);
 export const lastError = shallowReadonly(error);
-export const viewer = computed(() => watchingPlayer(current.value));
-export const actions = computed(() => legalActions(current.value, catalog, viewer.value));
+export const viewer = computed<PlayerId>(() => botSide.value === null
+  ? watchingPlayer(current.value) : (1 - botSide.value) as PlayerId);
+export const botBusy = computed(() => selectedMode.value === 'bot' && needsBot(current.value, botSide.value));
+export const actions = computed(() => selectedMode.value === null || botBusy.value
+  ? [] : legalActions(current.value, catalog, viewer.value));
+const runner = createBotRunner({
+  read: () => ({ state: current.value, bot: botSide.value }), catalog,
+  act: action => act(action, 'bot'), error: () => error.value,
+});
 
-export function act(action: Action): boolean {
+export function act(action: Action, source: 'player' | 'bot' = 'player'): boolean {
+  if (selectedMode.value === null) return false;
+  if (botSide.value !== null) {
+    if (source === 'player' && (botBusy.value || !('player' in action) || action.player !== viewer.value)) return false;
+    if (source === 'bot' && (!needsBot(current.value, botSide.value) || !('player' in action)
+      || action.player !== botSide.value)) return false;
+  }
+  return apply(action);
+}
+
+function apply(action: Action): boolean {
   const result = dispatch(current.value, action, catalog);
   clearTimeout(errorTimer);
   error.value = result.error;
@@ -30,13 +53,33 @@ export function act(action: Action): boolean {
   current.value = result.state;
   events.value = result.events;
   recent.value = [...recent.value, ...result.events].slice(-5);
+  runner.update();
   return true;
 }
 
-export function newHotSeatMatch() {
+function reset() {
+  runner.stop();
+  clearTimeout(errorTimer);
+  error.value = undefined;
   current.value = createMatchState();
   events.value = [];
   recent.value = [];
-  act({ type: 'startMatch', seed: Date.now(), decks: [decks[0].cards, decks[1].cards],
-    heroPowers: [heroes[0]!.powerCardId, heroes[1]!.powerCardId] });
 }
+
+export function newMatch(nextMode: MatchMode) {
+  selectedMode.value = nextMode;
+  botSide.value = null;
+  reset();
+  apply({ type: 'startMatch', seed: Date.now(), decks: [decks[0].cards, decks[1].cards],
+    heroPowers: [heroes[0]!.powerCardId, heroes[1]!.powerCardId] });
+  botSide.value = nextMode === 'bot' ? 0 : null;
+  runner.update();
+}
+
+export function goToMenu() {
+  selectedMode.value = null;
+  botSide.value = null;
+  reset();
+}
+
+export function newHotSeatMatch() { newMatch('hot-seat'); }

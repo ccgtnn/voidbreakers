@@ -6,10 +6,13 @@ import { handCard } from '../game/selectors';
 import { toggleReplacement } from '../game/mulligan';
 import CardView from './CardView.vue';
 defineProps<{ handoff: boolean }>();
-defineEmits<{ ready: []; restart: [] }>();
+defineEmits<{ ready: []; restart: []; menu: [] }>();
 const replace = ref<number[]>([]);
 watch(viewer, () => { replace.value = []; }, { flush: 'sync' });
-const choice = computed(() => match.value.pendingChoices[0]);
+const choice = computed(() => {
+  const pending = match.value.pendingChoices[0];
+  return pending?.player === viewer.value ? pending : undefined;
+});
 const hand = computed(() => match.value.players[viewer.value].hand.map(c => handCard(c, actions.value)));
 const discover = computed(() => {
   const pending = choice.value;
@@ -26,6 +29,7 @@ function finishMulligan() {
   <div v-if="match.winner !== null" class="game-overlay" role="dialog" aria-modal="true" aria-label="Конец матча">
     <h1>{{ match.winner === 'draw' ? 'Ничья' : `Победа: ${heroes[match.winner]!.name}` }}</h1>
     <button type="button" @click="$emit('restart')">Новая партия</button>
+    <button type="button" @click="$emit('menu')">В меню</button>
   </div>
   <div v-else-if="handoff" class="game-overlay" role="dialog" aria-modal="true" aria-label="Передача устройства">
     <h1>Ход: {{ heroes[viewer]!.name }}</h1>
