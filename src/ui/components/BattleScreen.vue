@@ -5,7 +5,7 @@ import { createFullscreenTouch } from '../fullscreen';
 import Hero from './Hero.vue';
 import BoardRow from './BoardRow.vue';
 import MatchOverlays from './MatchOverlays.vue';
-import { match, viewer, actions, recentEvents, lastError, heroes, act, newMatch, mode, botBusy, goToMenu } from '../game/store';
+import { match, viewer, actions, lastError, heroes, act, newMatch, mode, botBusy, goToMenu } from '../game/store';
 import { provideControls } from '../game/controls';
 import { battleSides, canEndTurn } from '../game/view';
 import HandRow from './HandRow.vue';
@@ -74,7 +74,7 @@ onBeforeUnmount(() => {
       <button class="battle-menu" type="button" aria-label="В меню" @click="goToMenu">
         <span /><span /><span />
       </button>
-      <TurnLog :events="recentEvents" />
+      <TurnLog />
       <template v-for="entry in sides" :key="`${viewer}-${entry.side}`">
         <Hero :side="entry.side" :player="entry.player" :player-id="entry.id" :hero="entry.hero" />
         <HandRow v-if="!hideHand" :side="entry.side" :cards="entry.hand" :count="entry.player.hand.length" />

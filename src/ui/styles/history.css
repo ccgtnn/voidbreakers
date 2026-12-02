@@ -1,0 +1,67 @@
+.turn-log {
+  --history-icon-size: calc(var(--log-width) - var(--history-inset));
+  position: absolute;
+  left: var(--log-x);
+  top: var(--log-y);
+  width: var(--log-width);
+  height: var(--log-height);
+  z-index: var(--preview-layer);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--history-gap);
+  padding: var(--history-gap) var(--zero);
+  border: var(--line-width) solid var(--steel-edge);
+  border-radius: var(--panel-radius);
+  background: var(--panel-fill);
+}
+.history-icon {
+  position: relative;
+  flex: none;
+  width: var(--history-icon-size);
+  height: var(--history-icon-size);
+  padding: var(--zero);
+  overflow: hidden;
+  border: var(--history-frame) solid var(--history-enemy);
+  border-radius: var(--history-radius);
+  background: var(--panel-fill);
+  cursor: pointer;
+  animation: history-arrive var(--history-time) ease-out;
+}
+.history-icon.mine { border-color: var(--history-mine); }
+.history-icon:focus-visible { outline: var(--history-frame) solid var(--game-text); }
+.history-symbol {
+  position: absolute;
+  right: var(--zero);
+  bottom: var(--zero);
+  padding: var(--history-symbol-padding);
+  border-radius: var(--history-radius);
+  color: var(--game-text);
+  background: var(--panel-fill);
+  font: var(--game-small-font);
+}
+.history-preview {
+  position: absolute;
+  left: calc(var(--full-size) + var(--history-gap));
+  top: var(--zero);
+  width: var(--history-preview-width);
+  padding: var(--history-preview-padding);
+  border: var(--line-width) solid var(--steel-edge);
+  border-radius: var(--panel-radius);
+  background: var(--game-overlay-fill);
+  color: var(--game-text);
+  font: var(--game-small-font);
+  pointer-events: none;
+}
+.history-preview > strong { display: block; margin-bottom: var(--history-gap); }
+.history-preview .card-view { --card-scale: 1; }
+.history-preview ul { margin: var(--history-gap) var(--zero) var(--zero); padding-left: var(--history-list-indent); }
+.history-target { display: flex; align-items: center; gap: var(--history-gap); margin-top: var(--history-gap); }
+.history-target-art { width: var(--history-target-size); height: var(--history-target-size); flex: none; overflow: hidden; border-radius: var(--history-radius); }
+@keyframes history-arrive {
+  from { opacity: var(--zero); transform: translateY(var(--history-shift)); }
+  to { opacity: var(--full-opacity); transform: translateY(var(--zero)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .history-icon { animation: none; }
+}

@@ -58,3 +58,18 @@
   --power-cost-size: 30px;
   --power-cost-fill: #136bb5;
 }
+:root {
+  --history-inset: 16px;
+  --history-gap: 8px;
+  --history-frame: 3px;
+  --history-radius: 10px;
+  --history-mine: #35d6cb;
+  --history-enemy: #ff424f;
+  --history-time: .2s;
+  --history-shift: -12px;
+  --history-symbol-padding: 2px;
+  --history-preview-width: 326px;
+  --history-preview-padding: 12px;
+  --history-list-indent: 20px;
+  --history-target-size: 44px;
+}
