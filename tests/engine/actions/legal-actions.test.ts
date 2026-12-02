@@ -124,6 +124,7 @@ test('exhaustive choice shapes, empty target pools and unstarted state agree wit
   state.players[0].hand = [createCardInstance(state.nextInstanceId++, 'cry'), createCardInstance(state.nextInstanceId++, 'bolt')];
   state.players[1].hand = [];
   audit(state);
+  state.activePlayer = 1;
   state.pendingChoices = [{ kind: 'discover', player: 1, options: ['unit', 'taunt'], then: [],
     source: { kind: 'hero', player: 1 }, sourceType: 'heroPower' }];
   audit(state);

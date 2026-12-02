@@ -4,7 +4,7 @@ import type { CardType, EntityRef } from '../effects/index';
 export type MatchEvent =
   | { type: 'heroPowerUsed'; player: PlayerId; cardId: string; target?: EntityRef }
   | { type: 'discoverOffered'; player: PlayerId; options: string[] }
-  | { type: 'discoverChosen'; player: PlayerId; index: number; cardId: string }
+  | { type: 'discoverChosen'; player: PlayerId; index: number; cardId: string; auto?: boolean }
   | { type: 'mulliganOffered'; player: PlayerId; options: number[] }
   | { type: 'mulliganDone'; player: PlayerId; replace: number[] }
   | { type: 'triggerLimitReached' }
