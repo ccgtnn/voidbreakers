@@ -11,6 +11,7 @@ const nouns = {
   player: ['игрока', 'игроку', 'игрок', 'игрока', 'игроков', 'игрокам', 'игроки', 'игроков'],
   weapon: ['оружие', 'оружию', 'оружие', 'оружия', 'оружие', 'оружию', 'оружие', 'оружия'],
   spell: ['заклинание', 'заклинанию', 'заклинание', 'заклинания', 'заклинания', 'заклинаниям', 'заклинания', 'заклинаний'],
+  heroPower: ['силу героя', 'силе героя', 'сила героя', 'силы героя', 'силы героя', 'силам героя', 'силы героя', 'сил героя'],
 } as const;
 const cases: Record<Case, number> = { accusative: 0, dative: 1, nominative: 2, genitive: 3 };
 const adjectives = {
@@ -35,7 +36,7 @@ function adjective(name: keyof typeof adjectives, index: number, kind: keyof typ
     damaged: ['раненого', 'раненому', 'раненый', 'раненого'],
     frozen: ['замороженного', 'замороженному', 'замороженный', 'замороженного'],
   };
-  return (kind === 'card' ? feminine : masculine)[name][index]!;
+  return (kind === 'card' || kind === 'heroPower' ? feminine : masculine)[name][index]!;
 }
 
 export function filterText(filter: Filter, grammaticalCase: Case = 'dative', plural = false): string {

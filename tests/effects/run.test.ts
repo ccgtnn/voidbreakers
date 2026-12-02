@@ -24,7 +24,7 @@ test('combat, resources, summons, cards and weapons call the API in data order',
   ]);
 });
 
-test.each(['minion', 'spell', 'weapon'] as const)('%s damage applies spell bonus only to spells', (sourceType) => {
+test.each(['minion', 'spell', 'weapon', 'heroPower'] as const)('%s damage applies spell bonus only to spells', (sourceType) => {
   const api = new FakeApi();
   runEffects([{ type: 'damage', target: 'source', amount: 3 }], context(api, { sourceType }));
   expect(api.writes()).toEqual([['damage', source, source, sourceType === 'spell' ? 5 : 3]]);
