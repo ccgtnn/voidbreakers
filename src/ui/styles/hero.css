@@ -1,0 +1,17 @@
+.hero-group {
+  position: absolute;
+  left: var(--hero-x);
+  top: var(--hero-y);
+}
+.hero-portrait {
+  position: absolute;
+  width: var(--hero-width);
+  height: var(--hero-height);
+  transform: var(--center-both);
+  border: var(--frame-width) solid var(--side-color);
+  border-radius: var(--oval-radius);
+  background: var(--portrait-fill);
+  box-shadow: var(--frame-shadow);
+  object-fit: cover;
+  object-position: var(--hero-art-position);
+}

@@ -1,3 +1,5 @@
+@import './card-vars.css';
+
 :root {
   --rotation-background: #100c1be0;
   --rotation-text: #edf2f5;
@@ -75,16 +77,19 @@
   --hero-width: 140px;
   --hero-height: 160px;
   --enemy-hero-y: 215px;
-  --player-hero-y: 865px;
+  --enemy-board-y: 395px;
+  --player-board-y: 630px;
+  --player-hero-y: 800px;
   --slot-size: 80px;
   --slot-offset: 150px;
   --hand-x: 900px;
   --enemy-hand-y: 8px;
-  --player-hand-y: 968px;
+  --player-hand-y: 880px;
   --enemy-card-width: 92px;
   --enemy-card-height: 104px;
-  --player-card-width: 92px;
-  --player-card-height: 104px;
+  --player-card-scale: calc(130 / 300);
+  --player-card-width: calc(var(--card-width-logical) * var(--player-card-scale));
+  --player-card-height: calc(var(--card-height-logical) * var(--player-card-scale));
   --enemy-hand-gap: 14px;
   --player-hand-gap: 14px;
   --log-x: 40px;
@@ -127,6 +132,10 @@
   --hero-width: 160px;
   --hero-height: 180px;
   --enemy-hero-y: 190px;
+  --enemy-board-y: 390px;
+  --player-board-y: 640px;
+  --token-width: 140px;
+  --token-height: calc(var(--token-width) * 4 / 3);
   --player-hero-y: 830px;
   --slot-size: 90px;
   --slot-offset: 170px;
@@ -135,8 +144,9 @@
   --player-hand-y: 945px;
   --enemy-card-width: 60px;
   --enemy-card-height: 74px;
-  --player-card-width: 150px;
-  --player-card-height: 200px;
+  --player-card-scale: 0.5;
+  --player-card-width: calc(var(--card-width-logical) * var(--player-card-scale));
+  --player-card-height: calc(var(--card-height-logical) * var(--player-card-scale));
   --enemy-hand-gap: 8px;
   --player-hand-gap: 16px;
   --log-x: 50px;

@@ -1,0 +1,75 @@
+.minion-token {
+  --frame-color: var(--faction-color);
+  --badge-size: var(--token-badge-size);
+  --badge-font: var(--token-badge-font);
+  --badge-ring: var(--token-badge-ring);
+  --badge-inner: var(--token-badge-inner);
+  --badge-stat-side: var(--token-badge-side);
+  --badge-stat-bottom: var(--token-badge-bottom);
+  --crown-width: var(--token-crown-width);
+  --crown-height: var(--token-crown-height);
+  --crown-top: var(--token-crown-top);
+  position: relative;
+  width: var(--token-width);
+  height: var(--token-height);
+  margin: var(--zero);
+  isolation: isolate;
+}
+.token-appearance { position: absolute; inset: var(--zero); }
+.token-appearance.is-stealthed { opacity: var(--token-stealth-opacity); }
+.token-frame {
+  position: absolute;
+  z-index: var(--token-frame-layer);
+  inset: var(--zero);
+  padding: var(--armor-line);
+  background: var(--frame-color);
+  clip-path: var(--armor-shape);
+}
+.token-frame .card-art { clip-path: var(--armor-shape); }
+.token-ready {
+  position: absolute;
+  inset: var(--token-ready-inset);
+  filter: drop-shadow(var(--token-ready-glow));
+}
+.token-ready::before {
+  content: '';
+  position: absolute;
+  inset: var(--zero);
+  clip-path: var(--armor-shape);
+  background: var(--token-ready-color);
+}
+.token-smoke {
+  position: absolute;
+  z-index: var(--token-layer);
+  inset: var(--token-smoke-inset);
+  background: var(--token-smoke);
+  filter: blur(var(--token-smoke-blur));
+  border-radius: var(--oval-radius);
+}
+.token-ice {
+  position: absolute;
+  z-index: var(--token-ice-layer);
+  inset: var(--zero);
+  clip-path: var(--armor-shape);
+  border: var(--armor-line) solid var(--token-ice);
+  background: var(--token-ice-fill);
+  box-shadow: var(--token-frost-shadow);
+}
+.token-bastion {
+  position: absolute;
+  z-index: var(--token-bastion-layer);
+  inset: var(--bastion-inset);
+  background: var(--bastion-fill);
+  clip-path: var(--bastion-shape);
+  filter: drop-shadow(var(--bastion-shadow));
+}
+.token-shield {
+  position: absolute;
+  z-index: var(--token-shield-layer);
+  inset: var(--shield-inset);
+  border: var(--armor-line) solid var(--shield-border);
+  border-radius: var(--shield-radius);
+  background: var(--shield-fill);
+  box-shadow: var(--shield-shadow);
+}
+.minion-token.legendary { --frame-color: var(--legendary-gold); }

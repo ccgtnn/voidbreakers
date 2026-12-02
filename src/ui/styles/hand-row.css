@@ -1,0 +1,49 @@
+.hand-row {
+  position: absolute;
+  z-index: var(--hand-layer);
+  left: var(--hand-x);
+  top: var(--hand-y);
+  display: flex;
+  gap: var(--hand-gap);
+  transform: var(--center-x);
+}
+.hand-card {
+  --card-scale: var(--player-card-scale);
+  position: relative;
+  width: var(--player-card-width);
+  height: var(--player-card-height);
+  border-radius: var(--hand-focus-radius);
+  outline: none;
+}
+.hand-card:hover, .hand-card:focus-visible { z-index: var(--hand-hover-layer); }
+.hand-card:focus-visible {
+  outline: var(--hand-focus-line) solid var(--hand-focus-outline);
+  outline-offset: var(--hand-focus-offset);
+}
+.card-back {
+  display: grid;
+  place-items: center;
+  width: var(--card-width);
+  height: var(--card-height);
+  border: var(--frame-width) solid var(--side-color);
+  border-radius: var(--card-radius);
+  background: var(--card-fill);
+  box-shadow: var(--frame-shadow);
+}
+.card-back span {
+  width: var(--card-emblem);
+  height: var(--card-emblem);
+  border: var(--line-width) solid var(--side-color);
+  transform: rotate(var(--diamond-angle));
+}
+.hand-preview {
+  --card-scale: 1;
+  position: fixed;
+  z-index: var(--preview-layer);
+  left: var(--preview-x);
+  top: var(--preview-y);
+  width: var(--card-width-logical);
+  height: var(--card-height-logical);
+  pointer-events: none;
+  filter: drop-shadow(var(--preview-shadow));
+}

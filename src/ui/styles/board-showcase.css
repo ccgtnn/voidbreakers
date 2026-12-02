@@ -1,0 +1,9 @@
+.board-row {
+  position: absolute;
+  left: var(--hero-x);
+  display: flex;
+  gap: var(--token-gap);
+  transform: var(--center-both);
+}
+.board-enemy { top: var(--enemy-board-y); }
+.board-player { top: var(--player-board-y); }
