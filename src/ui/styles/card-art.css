@@ -1,0 +1,23 @@
+@import './legendary-crown.css';
+
+.card-art {
+  width: var(--full-size);
+  height: var(--full-size);
+  overflow: hidden;
+  background: var(--art-fallback-fill);
+}
+.card-art img {
+  display: block;
+  width: var(--full-size);
+  height: var(--full-size);
+  object-fit: cover;
+  object-position: var(--art-position);
+}
+.art-fallback {
+  display: grid;
+  place-items: center;
+  width: var(--full-size);
+  height: var(--full-size);
+  color: var(--art-fallback-ink);
+  font-size: var(--art-fallback-font);
+}

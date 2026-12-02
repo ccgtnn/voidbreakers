@@ -1,0 +1,26 @@
+.legendary-crown {
+  position: absolute;
+  z-index: var(--crown-layer);
+  left: var(--half-size);
+  top: var(--crown-top);
+  width: var(--crown-width);
+  height: var(--crown-height);
+  transform: var(--center-x);
+  border: var(--crown-line) solid var(--legendary-gold);
+  border-bottom: none;
+  border-radius: var(--crown-radius);
+  filter: drop-shadow(var(--crown-glow) var(--legendary-light));
+  pointer-events: none;
+}
+.legendary-crown::after {
+  content: '';
+  position: absolute;
+  left: var(--half-size);
+  top: var(--crown-crack-top);
+  width: var(--crown-crack-width);
+  height: var(--crown-crack-height);
+  transform: var(--center-x);
+  background: var(--faction-color);
+  clip-path: var(--crown-crack-shape);
+  filter: drop-shadow(var(--crown-glow) var(--faction-color));
+}

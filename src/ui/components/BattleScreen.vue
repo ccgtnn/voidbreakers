@@ -2,6 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { calculateSceneScale, isPortrait, selectBattleLayout, type BattleLayout } from '../layout';
 import Hero from './Hero.vue';
+import BoardShowcase from './BoardShowcase.vue';
 import HandRow from './HandRow.vue';
 import ManaColumn from './ManaColumn.vue';
 import Deck from './Deck.vue';
@@ -54,6 +55,7 @@ onBeforeUnmount(() => {
         <Deck :side="side" />
         <ManaColumn :side="side" />
       </template>
+      <BoardShowcase />
       <EndTurnButton />
     </div>
     <div v-if="showRotationOverlay" class="rotation-overlay" role="status">

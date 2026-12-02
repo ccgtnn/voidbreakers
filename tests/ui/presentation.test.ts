@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { artUrl, statColor } from '../../src/ui/cards/presentation';
+
+const base = import.meta.env.BASE_URL;
+describe('art URLs respect the deployment base', () => {
+  it.each(['warrior-01', 'mage-06', 'neutral-18'])('maps card %s', (id) => {
+    const [faction, number] = id.split('-');
+    expect(artUrl(id)).toBe(`${base}art/cards/${faction}/${number}.webp`);
+  });
+  it.each(['virgil', 'soladris'])('maps hero %s', (id) => {
+    expect(artUrl(id)).toBe(`${base}art/heroes/${id}.webp`);
+  });
+  it.each(['coin', '', 'warrior-1', 'other-01', '../mage-06', 'mage-06/extra'])('%s uses a fallback', (id) => {
+    expect(artUrl(id)).toBeUndefined();
+  });
+});
+
+describe('stat colors compare displayed values with the base', () => {
+  it.each([
+    [5, 4, 'increased'], [3, 4, 'decreased'], [4, 4, 'base'],
+    [0, 0, 'base'], [0, 1, 'decreased'], [1, 0, 'increased'],
+  ] as const)('%i compared with %i is %s', (value, baseValue, color) => {
+    expect(statColor(value, baseValue)).toBe(color);
+  });
+});

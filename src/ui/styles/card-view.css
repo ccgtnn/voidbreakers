@@ -1,0 +1,66 @@
+.card-view {
+  --frame-color: var(--faction-color);
+  position: relative;
+  width: var(--card-width-logical);
+  height: var(--card-height-logical);
+  transform: scale(var(--card-scale));
+  transform-origin: top left;
+  color: var(--card-text);
+  font-family: var(--card-font-family);
+  isolation: isolate;
+  filter: drop-shadow(var(--armor-shadow) var(--frame-color));
+}
+.card-view.legendary { --frame-color: var(--legendary-gold); }
+.card-view.type-spell {
+  filter: drop-shadow(var(--spell-glow) var(--frame-color)) drop-shadow(var(--spell-extra-glow) var(--faction-color));
+}
+.card-body, .card-body::before {
+  position: absolute;
+  inset: var(--zero);
+  clip-path: var(--armor-shape);
+  background: var(--frame-color);
+}
+.card-body::before {
+  content: '';
+  inset: var(--armor-inner-inset);
+  background: var(--armor-fill);
+  box-shadow: var(--armor-inner-shadow);
+}
+.card-content {
+  position: absolute;
+  inset: var(--card-padding);
+  display: grid;
+  grid-template-rows: var(--card-art-height) var(--card-name-height) minmax(0, 1fr);
+}
+.card-content > .card-art { clip-path: var(--armor-shape); }
+.card-name {
+  --fit-font-max: var(--card-name-font);
+  --fit-font-min: var(--card-name-min);
+  display: grid;
+  place-items: center;
+  margin: var(--zero);
+  padding: var(--name-padding);
+  overflow: hidden;
+  text-align: center;
+  font-size: var(--fitted-font, var(--card-name-font));
+  line-height: var(--card-name-leading);
+  background: var(--name-glass), color-mix(in srgb, var(--faction-color) var(--name-tint), var(--scene-background));
+  border-block: var(--line-width) solid var(--faction-color);
+  box-shadow: var(--name-glow) var(--faction-color);
+}
+.card-text-panel {
+  padding: var(--card-panel-padding);
+  min-height: var(--zero);
+  background: var(--card-glass);
+  clip-path: var(--armor-shape);
+}
+.card-description {
+  --fit-font-max: var(--card-text-font);
+  --fit-font-min: var(--card-text-min);
+  height: var(--full-size);
+  margin: var(--zero);
+  font-size: var(--fitted-font, var(--card-text-font));
+  line-height: var(--card-text-leading);
+  text-align: center;
+  overflow-wrap: anywhere;
+}

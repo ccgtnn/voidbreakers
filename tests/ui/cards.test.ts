@@ -1,0 +1,48 @@
+import { createSSRApp } from 'vue';
+import { renderToString } from 'vue/server-renderer';
+import { expect, test } from 'vitest';
+import { createCatalog } from '../../src/content/index';
+import { describeCard } from '../../src/effects/index';
+import CardView from '../../src/ui/components/CardView.vue';
+import MinionToken from '../../src/ui/components/MinionToken.vue';
+import { showcaseHand } from '../../src/ui/cards/showcase';
+
+const catalog = createCatalog();
+test('showcase cards render real names, descriptions and type-specific badges', async () => {
+  for (const card of showcaseHand) {
+    const html = await renderToString(createSSRApp(CardView, { card }));
+    expect(html).toContain(card.name);
+    const description = describeCard(card, (id) => catalog.get(id));
+    expect(description).not.toBe('');
+    expect(html).toContain(description);
+    expect(html).toContain('badge-cost');
+    expect(html.includes('badge-attack')).toBe(card.type !== 'spell');
+    expect(html.includes('badge-health')).toBe(card.type === 'minion');
+    expect(html.includes('badge-durability')).toBe(card.type === 'weapon');
+    expect(html.includes('legendary-crown')).toBe(card.rarity === 'legendary');
+  }
+});
+
+test('a service card renders a fallback and externally supplied cost color', async () => {
+  const card = catalog.get('coin')!;
+  const html = await renderToString(createSSRApp(CardView, { card, cost: card.cost + 1 }));
+  expect(html).toContain('art-fallback');
+  expect(html).not.toContain('<img');
+  expect(html).toContain('stat-increased');
+});
+
+test('all minion states coexist, keep badges visible and override damaged health color', async () => {
+  const card = catalog.get('warrior-15')!;
+  const html = await renderToString(createSSRApp(MinionToken, {
+    card, taunt: true, divineShield: true, frozen: true, stealth: true,
+    canAttack: true, legendary: true, damaged: true,
+    attack: (card.attack ?? 0) + 1, health: (card.health ?? 0) + 1,
+  }));
+  for (const layer of ['token-bastion', 'token-shield', 'token-ice', 'token-smoke', 'token-ready', 'legendary-crown']) {
+    expect(html).toContain(layer);
+  }
+  expect(html).toContain('is-stealthed');
+  expect(html).toContain('badge-attack stat-increased');
+  expect(html).toContain('badge-health stat-decreased');
+  expect(html).not.toContain('badge-cost');
+});

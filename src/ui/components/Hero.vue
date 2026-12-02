@@ -1,30 +1,18 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { artUrl } from '../cards/presentation';
 import Slot from './Slot.vue';
-defineProps<{ side: 'enemy' | 'player' }>();
+const props = defineProps<{ side: 'enemy' | 'player' }>();
+const hero = computed(() => props.side === 'player' ? 'virgil' : 'soladris');
 </script>
 
 <template>
-  <div class="hero-group" :class="`side-${side}`" aria-hidden="true">
+  <div class="hero-group" :class="`side-${side}`">
     <Slot kind="weapon" />
-    <div class="hero-portrait" />
+    <img class="hero-portrait" v-bind="{ src: artUrl(hero) }"
+      :alt="side === 'player' ? 'Вергилий — ваш герой' : 'Соладрис — герой соперника'">
     <Slot kind="power" />
   </div>
 </template>
 
-<style scoped>
-.hero-group {
-  position: absolute;
-  left: var(--hero-x);
-  top: var(--hero-y);
-}
-.hero-portrait {
-  position: absolute;
-  width: var(--hero-width);
-  height: var(--hero-height);
-  transform: var(--center-both);
-  border: var(--frame-width) solid var(--side-color);
-  border-radius: var(--oval-radius);
-  background: var(--portrait-fill);
-  box-shadow: var(--frame-shadow);
-}
-</style>
+<style src="../styles/hero.css" />

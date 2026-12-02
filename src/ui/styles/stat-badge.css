@@ -1,0 +1,53 @@
+.stat-badge {
+  position: absolute;
+  z-index: var(--badge-layer);
+  display: grid;
+  place-items: center;
+  width: var(--badge-size);
+  height: var(--badge-size);
+  border-radius: var(--oval-radius);
+  background: var(--badge-ring-fill);
+  color: var(--stat-color);
+  font: bold var(--badge-font) / 1 var(--card-font-family);
+  text-shadow: var(--stat-text-shadow);
+  box-shadow: var(--badge-shadow);
+}
+.stat-badge::before, .stat-badge::after {
+  content: '';
+  position: absolute;
+  inset: var(--badge-ring);
+  border-radius: inherit;
+  background: var(--badge-fill);
+  box-shadow: var(--badge-inset-shadow);
+}
+.stat-badge::after {
+  inset: var(--badge-inner);
+  border: var(--badge-inner-ring) solid var(--steel-edge);
+  background: none;
+}
+.stat-badge > span { z-index: var(--token-frame-layer); }
+.badge-cost {
+  --badge-fill: var(--badge-cost-fill);
+  left: var(--badge-cost-left);
+  top: var(--badge-cost-top);
+  box-shadow: var(--badge-cost-glow);
+}
+.badge-attack {
+  --badge-fill: var(--badge-attack-fill);
+  left: var(--badge-stat-side);
+  bottom: var(--badge-stat-bottom);
+}
+.badge-health, .badge-durability {
+  right: var(--badge-stat-side);
+  bottom: var(--badge-stat-bottom);
+}
+.badge-health {
+  --badge-fill: var(--badge-health-fill);
+  border-radius: var(--zero);
+  clip-path: var(--badge-health-shape);
+}
+.badge-health::before, .badge-health::after { clip-path: var(--badge-health-shape); }
+.badge-durability {
+  --badge-fill: var(--badge-durability-fill);
+  clip-path: var(--badge-gear-shape);
+}
