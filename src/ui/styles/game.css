@@ -1,0 +1,90 @@
+.game-overlay {
+  position: fixed;
+  inset: var(--zero);
+  z-index: var(--game-overlay-layer);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--game-gap);
+  padding: var(--game-padding);
+  background: var(--game-overlay-fill);
+  color: var(--game-text);
+  font: var(--game-font);
+  overflow: auto;
+}
+.game-overlay button {
+  padding: var(--game-button-padding);
+  border: var(--frame-width) solid var(--gold-edge);
+  border-radius: var(--card-radius);
+  background: var(--gold-fill);
+  font: inherit;
+  cursor: pointer;
+}
+.mulligan-hand {
+  display: flex;
+  gap: var(--game-gap);
+  max-width: var(--game-mulligan-max);
+  max-height: var(--game-mulligan-height);
+  overflow: auto;
+  padding: var(--game-gap);
+}
+.game-overlay .mulligan-card {
+  --card-scale: var(--game-mulligan-scale);
+  position: relative;
+  flex-shrink: 0;
+  padding: var(--zero);
+  width: calc(var(--card-width-logical) * var(--card-scale));
+  height: calc(var(--card-height-logical) * var(--card-scale));
+}
+.replacement-mark {
+  position: absolute;
+  inset: var(--zero);
+  display: grid;
+  place-items: center;
+  font-size: var(--game-mark-size);
+  color: var(--game-replace-color);
+  pointer-events: none;
+}
+.game-toast {
+  position: fixed;
+  top: var(--game-gap);
+  left: var(--half-size);
+  transform: var(--center-x);
+  z-index: var(--game-toast-layer);
+  padding: var(--game-padding);
+  border-radius: var(--card-radius);
+  background: var(--game-overlay-fill);
+  color: var(--game-text);
+  font: var(--game-font);
+}
+.hero-health {
+  position: absolute;
+  top: var(--game-health-y);
+  transform: var(--center-x);
+  color: var(--game-text);
+  font: var(--game-stat-font);
+}
+.hero-armor {
+  position: absolute;
+  left: var(--game-armor-x);
+  color: var(--game-armor-color);
+  white-space: nowrap;
+  font: var(--game-small-font);
+}
+.hero-slot { overflow: hidden; }
+.hero-slot .card-art { inset: var(--zero); border-radius: var(--oval-radius); }
+.slot-stats {
+  position: absolute;
+  top: var(--game-slot-y);
+  left: var(--half-size);
+  transform: var(--center-x);
+  white-space: nowrap;
+  color: var(--game-text);
+  font: var(--game-small-font);
+}
+.power { border-radius: var(--oval-radius); }
+.power-dim, .end-turn:disabled { opacity: var(--game-dim); }
+.hand-card.playable { box-shadow: var(--mana-glow); }
+.deck strong { color: var(--game-text); font: var(--game-stat-font); }
+.turn-entry { color: var(--game-text); font: var(--game-log-font); text-align: center; }

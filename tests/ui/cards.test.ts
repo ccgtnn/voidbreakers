@@ -5,10 +5,12 @@ import { createCatalog } from '../../src/content/index';
 import { describeCard } from '../../src/effects/index';
 import CardView from '../../src/ui/components/CardView.vue';
 import MinionToken from '../../src/ui/components/MinionToken.vue';
-import { showcaseHand } from '../../src/ui/cards/showcase';
+
 
 const catalog = createCatalog();
-test('showcase cards render real names, descriptions and type-specific badges', async () => {
+const showcaseHand = ['warrior-01', 'warrior-09', 'warrior-11', 'warrior-15',
+  'mage-06', 'mage-15', 'neutral-18'].map(id => catalog.get(id)!);
+test('cards render real names, descriptions and type-specific badges', async () => {
   for (const card of showcaseHand) {
     const html = await renderToString(createSSRApp(CardView, { card }));
     expect(html).toContain(card.name);

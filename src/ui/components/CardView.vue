@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { createCatalog } from '../../content/index';
+import { catalog } from '../game/catalog';
 import { describeCard, type CardDef } from '../../effects/index';
 import { faction } from '../cards/presentation';
 import { useFitText } from '../cards/useFitText';
@@ -14,7 +14,6 @@ const props = defineProps<{
   health?: number;
   durability?: number;
 }>();
-const catalog = createCatalog();
 const description = computed(() => describeCard(props.card, (id) => catalog.get(id)));
 const textElement = useFitText(description);
 const nameElement = useFitText(() => props.card.name);

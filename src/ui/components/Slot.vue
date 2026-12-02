@@ -3,7 +3,7 @@ defineProps<{ kind: 'weapon' | 'power' }>();
 </script>
 
 <template>
-  <div class="hero-slot" :class="kind" />
+  <div class="hero-slot" :class="kind"><slot /></div>
 </template>
 
 <style scoped>

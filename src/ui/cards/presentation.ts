@@ -14,5 +14,5 @@ export function statColor(value: number, base: number): 'increased' | 'decreased
 }
 
 export function faction(card: CardDef): string {
-  return /^(warrior|mage)-/.exec(card.id)?.[1] ?? 'neutral';
+  return card.class === 'warrior' || card.class === 'mage' ? card.class : 'neutral';
 }

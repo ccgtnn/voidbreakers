@@ -1,9 +1,9 @@
 <script setup lang="ts">
-defineProps<{ side: 'enemy' | 'player' }>();
+defineProps<{ side: 'enemy' | 'player'; count: number }>();
 </script>
 
 <template>
-  <div class="deck" :class="`side-${side}`" aria-hidden="true"><span /></div>
+  <div class="deck" :class="`side-${side}`" :aria-label="`В колоде: ${count}`"><strong>{{ count }}</strong></div>
 </template>
 
 <style scoped>

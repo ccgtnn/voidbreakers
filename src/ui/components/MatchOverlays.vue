@@ -1,0 +1,41 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue';
+import { match, viewer, heroes, actions, act } from '../game/store';
+import { handCard } from '../game/selectors';
+import { toggleReplacement } from '../game/mulligan';
+import CardView from './CardView.vue';
+defineProps<{ handoff: boolean }>();
+defineEmits<{ ready: [] }>();
+const replace = ref<number[]>([]);
+watch(viewer, () => { replace.value = []; }, { flush: 'sync' });
+const choice = computed(() => match.value.pendingChoices[0]);
+const hand = computed(() => match.value.players[viewer.value].hand.map(c => handCard(c, actions.value)));
+function finishMulligan() {
+  if (act({ type: 'mulligan', player: viewer.value, replace: replace.value })) replace.value = [];
+}
+</script>
+
+<template>
+  <div v-if="handoff" class="game-overlay" role="dialog" aria-modal="true" aria-label="Передача устройства">
+    <h1>Ход: {{ heroes[viewer]!.name }}</h1>
+    <button type="button" autofocus @click="$emit('ready')">Я готов</button>
+  </div>
+  <div v-else-if="choice?.kind === 'mulligan'" class="game-overlay" role="dialog"
+    aria-modal="true" aria-label="Муллиган">
+    <h1>Выберите карты на замену</h1>
+    <div class="mulligan-hand">
+      <button v-for="entry in hand" :key="entry.instanceId" type="button" class="mulligan-card"
+        :aria-label="entry.card.name" :aria-pressed="replace.includes(entry.instanceId)"
+        @click="replace = toggleReplacement(replace, entry.instanceId)">
+        <CardView :card="entry.card" :cost="entry.cost" />
+        <span v-if="replace.includes(entry.instanceId)" class="replacement-mark">×</span>
+      </button>
+    </div>
+    <button type="button" @click="finishMulligan">Готово</button>
+  </div>
+  <div v-else-if="match.winner !== null" class="game-overlay" role="status">
+    <h1>{{ match.winner === 'draw' ? 'Ничья' : `Победитель: ${heroes[match.winner]!.name}` }}</h1>
+  </div>
+</template>
+
+<style src="../styles/game.css" />

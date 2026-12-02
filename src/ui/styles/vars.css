@@ -1,4 +1,5 @@
 @import './card-vars.css';
+@import './game-vars.css';
 
 :root {
   --rotation-background: #100c1be0;
