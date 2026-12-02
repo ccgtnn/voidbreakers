@@ -13,6 +13,8 @@ export function chooseAction(state: MatchState, catalog: CardCatalog, player: Pl
   const copy = structuredClone(state);
   copy.rng = createRng(options.seed ?? 1);
   copy.players[player].deck = shuffle(copy.players[player].deck, copy.rng);
+  const opponent = player === 0 ? 1 : 0;
+  copy.players[opponent].deck = shuffle(copy.players[opponent].deck, copy.rng);
   const actions = legalActions(copy, catalog, player);
   if (!actions.length) throw new Error('chooseAction requires at least one legal action');
   const mulligan = actions.find((action) => action.type === 'mulligan');
@@ -25,7 +27,10 @@ export function chooseAction(state: MatchState, catalog: CardCatalog, player: Pl
   let best: Action | undefined = actions.find((action) => action.type === 'endTurn');
   let bestScore = best ? baseline : -Infinity;
   let calls = 0;
-  for (const action of actions) {
+  const rank = (action: Action) => action.type === 'attack' || action.type === 'heroPower'
+    ? 0 : action.type === 'playCard' ? 1 : 2;
+  const ordered = actions.slice().sort((a, b) => rank(a) - rank(b));
+  for (const action of ordered) {
     if (action.type === 'endTurn') continue;
     if (calls >= 500) break;
     calls++;

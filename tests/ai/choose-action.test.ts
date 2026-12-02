@@ -61,6 +61,7 @@ test('each simulation gets the same reseeded, shuffled copy', () => {
   const expected = structuredClone(state);
   expected.rng = createRng(7);
   expected.players[0].deck = shuffle(expected.players[0].deck, expected.rng);
+  expected.players[1].deck = shuffle(expected.players[1].deck, expected.rng);
   const spy = vi.spyOn(engine, 'dispatch');
   try {
     chooseAction(state, catalog, 0, { seed: 7 });
@@ -84,6 +85,15 @@ test('evaluation reads only opponent hand count and never their deck', () => {
     return target.length;
   } });
   expect(evaluate(state, catalog, 0)).toBe(expected);
+});
+
+test('opponent deck order cannot change the chosen action', () => {
+  const first = ready(); unit(first, 0, 3, 3);
+  const second = structuredClone(first);
+  second.players[1].deck.reverse();
+  expect(second.players[1].deck).toEqual(first.players[1].deck.slice().reverse());
+  const action = chooseAction(first, catalog, 0, { seed: 11 });
+  expect(chooseAction(second, catalog, 0, { seed: 11 })).toEqual(action);
 });
 
 test('discover evaluates every option and retains the first equal score', () => {
@@ -111,4 +121,22 @@ test('dispatch budget stops at 500 and returns the best evaluated legal action',
     expect(action).toEqual({ type: 'choose', player: 0, index: 0 });
     expect(spy).toHaveBeenCalledTimes(500);
   } finally { spy.mockRestore(); }
+});
+
+
+test('lethal attack is evaluated before more than 500 playCard candidates', () => {
+  const state = ready();
+  const attacker = unit(state, 0, 3, 3);
+  for (let i = 0; i < 5; i++) unit(state, 0, 0, 1);
+  for (let i = 0; i < 7; i++) unit(state, 1, 1, 1);
+  state.players[1].hero.damage = engine.getStat(state.players[1].hero.maxHealth) - 3;
+  state.players[0].manaCrystals = 10;
+  state.players[0].hand = Array.from({ length: 10 }, () =>
+    engine.createCardInstance(state.nextInstanceId++, 'neutral-01'));
+  const candidates = engine.legalActions(state, catalog, 0)
+    .filter((action) => action.type === 'playCard');
+  expect(candidates.length).toBeGreaterThan(500);
+
+  expect(chooseAction(state, catalog, 0)).toMatchObject({ type: 'attack',
+    attacker: { instanceId: attacker.instanceId }, defender: { kind: 'hero', player: 1 } });
 });

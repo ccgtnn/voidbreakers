@@ -1,4 +1,4 @@
-import { getHeroHealth, getMinionHealth, getStat } from '../engine/index';
+import { getHeroHealth, getMinionHealth, getStat, hasProperty } from '../engine/index';
 import type { CardCatalog, MatchState, PlayerId, PlayerState } from '../engine/index';
 import { DEFAULT_WEIGHTS } from './weights';
 import type { Weights } from './weights';
@@ -17,14 +17,21 @@ export function evaluate(state: MatchState, catalog: CardCatalog, player: Player
     for (const minion of owner.board) {
       value += getStat(minion.stats.attack) * weights.minionAttack
         + getMinionHealth(minion) * weights.minionHealth;
-      // CardDef supplies the keyword; consumed/removed keywords no longer score.
-      for (const keyword of catalog.get(minion.cardId)?.keywords ?? []) {
-        const name = typeof keyword === 'string' ? keyword : keyword.type;
-        if (!minion.keywords.some((current) =>
-          (typeof current === 'string' ? current : current.type) === name)) continue;
-        value += weights[name] * (typeof keyword === 'string' ? 1 : keyword.amount);
+      const cardKeywords = catalog.get(minion.cardId)?.keywords ?? [];
+      const names = new Set([...cardKeywords.map((keyword) =>
+        typeof keyword === 'string' ? keyword : keyword.type),
+        ...minion.statuses.map((entry) => entry.status)]);
+      // CardDef supplies numeric amounts; hasProperty also sees effect statuses.
+      for (const name of names) {
+        if (!(name in weights) || !hasProperty(minion, name)) continue;
+        const matching = cardKeywords.filter((keyword) =>
+          (typeof keyword === 'string' ? keyword : keyword.type) === name);
+        const amount = matching.length ? matching.reduce((sum, keyword) =>
+          sum + (typeof keyword === 'string' ? 1 : keyword.amount), 0) : 1;
+        value += weights[name as keyof Weights] * amount;
       }
     }
+    value += getStat(owner.hero.stats.attack) * weights.weapon;
     if (owner.weapon) value += getStat(owner.weapon.stats.attack)
       * getStat(owner.weapon.stats.durability) * weights.weapon;
     return value;
