@@ -6,6 +6,7 @@ import { createEffectApi } from '../kernel/index';
 import type { MatchState, PlayerId } from '../state';
 import type { CardCatalog } from '../entities/types';
 import type { MatchEvent } from '../events';
+import { chooseError } from './validate';
 
 export function discoverOperation({ state, catalog, events }: KernelContext): NonNullable<EffectApi['discover']> {
   return (player, pool, then, context) => {
@@ -22,9 +23,10 @@ export function discoverOperation({ state, catalog, events }: KernelContext): No
 
 export function choose(state: MatchState, player: PlayerId, index: number, catalog: CardCatalog,
   events: MatchEvent[]): string | undefined {
-  const choice = state.pendingChoices[0];
-  if (choice?.kind !== 'discover' || choice.player !== player) return 'No discover choice for this player';
-  if (!Number.isInteger(index) || index < 0 || index >= choice.options.length) return 'Invalid choice index';
+  const error = chooseError(state, player, index);
+  if (error) return error;
+  const choice = state.pendingChoices[0]!;
+  if (choice.kind !== 'discover') return;
   state.pendingChoices.shift();
   const cardId = choice.options[index]!;
   const instanceId = state.nextInstanceId;

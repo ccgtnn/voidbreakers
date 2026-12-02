@@ -16,6 +16,7 @@ export function beginTurn(state: MatchState, events: MatchEvent[], settle: () =>
   const previous = owner.manaCrystals;
   owner.manaCrystals = Math.min(getStat(owner.stats.maxMana), previous + getStat(owner.stats.manaPerTurn));
   owner.manaSpent = 0;
+  if (owner.heroPower) owner.heroPower.usedThisTurn = false;
   for (const name of Object.keys(owner.counters)) {
     if (name.endsWith('ThisTurn')) owner.counters[name] = 0;
   }

@@ -1,5 +1,23 @@
 import type { Action } from '../dispatch';
 import type { MatchState } from '../state';
+import type { PlayerId } from '../state';
+
+export function chooseError(state: MatchState, player: PlayerId, index: number): string | undefined {
+  const choice = state.pendingChoices[0];
+  if (choice?.kind !== 'discover' || choice.player !== player) return 'No discover choice for this player';
+  if (!Number.isInteger(index) || index < 0 || index >= choice.options.length) return 'Invalid choice index';
+}
+
+export function mulliganError(state: MatchState, player: PlayerId, replace: number[]): string | undefined {
+  if (state.pendingChoices[0]?.kind !== 'mulligan'
+      || !state.pendingChoices.some((choice) => choice.kind === 'mulligan' && choice.player === player)) {
+    return 'No mulligan for this player';
+  }
+  if (new Set(replace).size !== replace.length
+      || replace.some((id) => !state.players[player].hand.some((card) => card.instanceId === id))) {
+    return 'Invalid mulligan replacement';
+  }
+}
 
 /** Mulligans are the only exception to FIFO: both opening players may answer in either order. */
 export function choiceError(state: MatchState, action: Action): string | undefined {

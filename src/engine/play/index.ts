@@ -14,19 +14,28 @@ export const playStages: readonly PlayStage[] = [validate, announce, pay, move, 
 
 export function playCard(state: MatchState, action: PlayCardAction, catalog: CardCatalog,
   events: MatchEvent[], stages = playStages, triggers?: TriggerProcessor): string | undefined {
+  const context = preparePlay(state, action, catalog, events);
+  if (typeof context === 'string') return context;
+  if (triggers) context.triggers = triggers;
+  for (const stage of stages) {
+    const error = stage(context);
+    if (error) return error;
+  }
+}
+
+/** Build local validation context without mutating or cloning the match. */
+export function preparePlay(state: MatchState, action: PlayCardAction, catalog: CardCatalog,
+  events: MatchEvent[] = []): PlayContext | string {
   const card = state.players[action.player].hand.find((entry) => entry.instanceId === action.instanceId);
   if (!card) return 'Card is not in hand';
   const definition = catalog.get(card.cardId);
   if (!definition) return 'Unknown card';
   const context: PlayContext = {
     state, action, catalog, events, card, definition, cost: 0,
-    triggers: triggers ?? createTriggerProcessor(state, catalog, events),
+    triggers: createTriggerProcessor(state, catalog, events),
     effect: { api: createEffectApi(state, catalog, events, true), player: action.player,
       source: { kind: 'card', player: action.player, instanceId: card.instanceId, zone: 'hand' },
       sourceType: definition.type, ...(action.target ? { chosenTarget: action.target } : {}) },
   };
-  for (const stage of stages) {
-    const error = stage(context);
-    if (error) return error;
-  }
+  return context;
 }

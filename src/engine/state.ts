@@ -19,6 +19,7 @@ export interface HeroState {
   destroyed?: boolean;
 }
 export interface PlayerStats extends EntityStats {
+  heroPowerCost: Stat;
   tempMana: Stat;
   maxMana: Stat;
   manaPerTurn: Stat;
@@ -28,6 +29,7 @@ export interface PlayerStats extends EntityStats {
 }
 export interface PlayerState {
   hero: HeroState;
+  heroPower: { cardId: string; usedThisTurn: boolean } | null;
   manaCrystals: number;
   manaSpent: number;
   stats: PlayerStats;
@@ -56,8 +58,10 @@ const stat = (base: number): Stat => ({ base, modifiers: [] });
 function createPlayer(): PlayerState {
   return {
     hero: { maxHealth: stat(BALANCE.heroHealth), stats: { attack: stat(0) }, attacksThisTurn: 0, damage: 0, armor: 0, statuses: [], triggers: [] },
+    heroPower: null,
     manaCrystals: 0, manaSpent: 0,
     stats: {
+      heroPowerCost: stat(0),
       tempMana: stat(0),
       maxMana: stat(BALANCE.mana.maximum),
       manaPerTurn: stat(BALANCE.manaPerTurn),
