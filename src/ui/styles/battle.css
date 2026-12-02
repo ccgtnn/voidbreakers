@@ -81,3 +81,22 @@ body { margin: var(--zero); background: var(--outer-background); }
   height: var(--menu-line-height);
   background: var(--steel-edge);
 }
+
+.rotation-overlay {
+  position: absolute;
+  inset: var(--zero);
+  z-index: var(--rotation-layer);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rotation-gap);
+  padding: var(--rotation-padding);
+  background: var(--rotation-background);
+  color: var(--rotation-text);
+  font: var(--rotation-font);
+  text-align: center;
+}
+
+.rotation-overlay p { margin: var(--zero); }
+.rotation-icon { font-size: var(--rotation-icon-size); }
