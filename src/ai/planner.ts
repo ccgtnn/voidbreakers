@@ -3,27 +3,31 @@ import type { Action, CardCatalog, MatchState, PlayerId } from '../engine/index'
 import { evaluate } from './evaluate';
 import type { Weights } from './weights';
 
-const WIDTH = 6, DEPTH = 8, BUDGET = 2000;
+export interface PlannerOptions { budget?: number; depth?: number; width?: number }
 interface Node { state: MatchState; first?: Action; score: number }
 const rank = (action: Action) => action.type === 'attack' || action.type === 'heroPower'
   ? 0 : action.type === 'playCard' ? 1 : 2;
 
 /** Stable beam ordering also breaks ties between equally valued sequences. */
 export function planTurn(state: MatchState, catalog: CardCatalog, player: PlayerId,
-  weights: Weights, actions: Action[]): Action {
+  weights: Weights, actions: Action[], options: PlannerOptions = {}): Action {
+  const { budget = 2000, depth: maxDepth = 8, width = 6 } = options;
+  for (const value of [budget, maxDepth, width]) {
+    if (!Number.isSafeInteger(value) || value < 1) throw new RangeError("Planner limits must be positive safe integers");
+  }
   const score = (copy: MatchState) => evaluate(copy, catalog, player, weights);
   let beam: Node[] = [{ state, score: score(state) }];
   let best: Node | undefined;
   let calls = 0;
   // Discover keeps v1's one-step comparison of every option, without planning beyond it.
   const choosing = actions.every((action) => action.type === 'choose');
-  for (let depth = 0; depth < (choosing ? 1 : DEPTH); depth++) {
+  for (let depth = 0; depth < (choosing ? 1 : maxDepth); depth++) {
     const next: Node[] = [];
     for (const node of beam) {
       const candidates = (depth === 0 ? actions : legalActions(node.state, catalog, player))
         .slice().sort((a, b) => rank(a) - rank(b));
       for (const action of candidates) {
-        if (calls === BUDGET) return best?.first ?? actions[0]!;
+        if (calls === budget) return best?.first ?? actions[0]!;
         calls++;
         const result = dispatch(structuredClone(node.state), action, catalog);
         if (result.error) throw new Error(`Legal action failed: ${result.error}`);
@@ -35,7 +39,7 @@ export function planTurn(state: MatchState, catalog: CardCatalog, player: Player
       }
     }
     // Stable sort preserves candidate order for equal scores (including infinities).
-    beam = next.sort((a, b) => a.score === b.score ? 0 : a.score > b.score ? -1 : 1).slice(0, WIDTH);
+    beam = next.sort((a, b) => a.score === b.score ? 0 : a.score > b.score ? -1 : 1).slice(0, width);
     if (!beam.length) break;
   }
   return best?.first ?? actions[0]!;

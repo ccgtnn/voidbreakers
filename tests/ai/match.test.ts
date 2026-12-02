@@ -8,7 +8,7 @@ test('one starter-deck bot match, seed 1, finishes within 60 turns', () => {
   let actions = 0;
   while (state.winner === null && state.turn <= 60 && actions < 2000) {
     const player = state.pendingChoices[0]?.player ?? state.activePlayer;
-    state = apply(state, chooseAction(state, catalog, player, { seed: 1 }));
+    state = apply(state, chooseAction(state, catalog, player, { seed: 1, budget: 200 }));
     actions++;
   }
   const elapsed = performance.now() - started;
