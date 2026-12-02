@@ -5,7 +5,7 @@ import type { CardCatalog } from '../entities/types';
 import { readEntityStat, resolveEntity, sameEntity } from '../entities/resolve';
 import type { ResolvedEntity } from '../entities/resolve';
 
-function references(state: MatchState): EntityRef[] {
+export function references(state: MatchState): EntityRef[] {
   return ([0, 1] as const).flatMap((player): EntityRef[] => {
     const owner = state.players[player];
     return [

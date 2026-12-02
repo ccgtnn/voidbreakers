@@ -2,10 +2,15 @@
 
 Чистый детерминированный контракт через index.ts: dispatch(state, action, catalog) → { state, events, error? }.
 Зависимости только от публичных shared/effects; RNG хранится в MatchState. DOM, Vue, таймеры, Math.random запрещены.
-Новый матч: dispatch(createMatchState(), { type: 'startMatch', seed, decks }, catalog); повторный старт запрещён.
+Новый матч: dispatch(createMatchState(), { type: 'startMatch', seed, decks, heroPowers? }, catalog); повторный старт запрещён.
 Все прочие действия несут player: 0 | 1; до старта и после завершения запрещены, выборы/сдача разрешены уже при муллигане.
-Права проверяются до эффектов; отказ возвращает исходный state, [], error. Внутренние функции мутируют рабочую копию.
-endTurn — только активному; concede — любому игроку матча, побеждает соперник. main изменяется только через PR.
+Права проверяются до эффектов; отказ возвращает исходный state, [], error. Внутренние функции мутируют рабочую копию. endTurn — только активному; concede — любому игроку матча, побеждает соперник. main изменяется только через PR.
+heroPowers?: [cardId|null, cardId|null] принимает только heroPower каталога; игрок хранит heroPower: {cardId, usedThisTurn}|null и stats.heroPowerCost с базой cost силы.
+heroPower {player, target?}: общие проверки хода/маны/выбора цели, наличие/неиспользованность силы; обязательная цель без кандидатов запрещает активацию.
+Оплата heroPowerCost (включая tempMana), runEffects для trigger.on spell с source = свой герой и sourceType heroPower, usedThisTurn = true, heroPowerUsed {player, cardId, target?}, затем drain/deaths/ауры; сброс флага в начале своего хода.
+legalActions(state, catalog, player): кандидаты проходят тот же actionError, что dispatch; проверки без клонирования состояния, ауры вычисляются общим refreshAuras в изолированной проекции записей.
+Завершённый/не начатый матч, чужой ход/выбор → []; свой discover → choose по индексам, свой mulligan → один replace: [] (оба начальных игрока отвечают в любом порядке).
+В свой ход: playCard × цели × позиции 0…board.length для существ, attack × защитники, heroPower × цели, endTurn; concede исключён. Позиции и EntityRef канонические; допустимость каждого кандидата ⇔ dispatch без error.
 CardCatalog = ReadonlyMap<string, CardDef> из effects, вне MatchState. createEffectApi мутирует state; вне dispatch его клонирует вызывающий.
 
 ## Ожидание выбора
@@ -16,28 +21,23 @@ MatchState.pendingChoices — общая очередь FIFO: при ожида�
 discover выбирает до 3 разных id каталога по class/cardType без token через RNG; пустой пул ничего не делает. discoverOffered содержит варианты. Выбор { kind: 'discover', player, options, then, source, sourceType } хранится без API; текущие триггеры/смерти/ауры завершаются до следующего действия.
 choose { player, index } берёт голову, создаёт карту руки (переполнение → cardBurned), даёт discoverChosen и исполняет then с eventTarget этой карты. У сгоревшей карты нет цели в руке: адресованные ей эффекты пропускаются, прочие then выполняются; затем обычные drain/deaths/ауры.
 ## Сущности и характеристики
-CardInstance: instanceId/cardId, ленивые stats из каталога при первом модификаторе; неизвестный id/отсутствующий stat даёт базу 0. MinionState: owner, stats.attack/health/cost, damage, изменяемые keywords/statuses, summonedOnTurn, attacksThisTurn, triggers.
-hasProperty(entity, name) проверяет keywords ИЛИ statuses: stealth, poisonous, lifesteal, taunt, divineShield, windfury, charge, rush.
-health — максимум; текущее здоровье = getStat(health) − damage. WeaponState содержит stats.attack/durability.
-hero.health в API = hero.maxHealth; прочие характеристики — hero.stats. Атака героя = stats.attack + атака оружия.
+CardInstance: instanceId/cardId, ленивые stats из каталога при первом модификаторе; неизвестный id/отсутствующий stat даёт базу 0. MinionState: owner, stats.attack/health/cost, damage, изменяемые keywords/statuses, summonedOnTurn, attacksThisTurn, triggers. hasProperty(entity, name) проверяет keywords ИЛИ statuses: stealth, poisonous, lifesteal, taunt, divineShield, windfury, charge, rush.
+health — максимум; текущее здоровье = getStat(health) − damage. WeaponState содержит stats.attack/durability. hero.health в API = hero.maxHealth; прочие характеристики — hero.stats. Атака героя = stats.attack + атака оружия.
 Игрок: weapon|null, triggers, counters; tempMana с базой 0, доступная мана = manaCrystals + getStat(tempMana) − manaSpent. *ThisTurn сбрасываются в начале хода владельца, *ThisMatch сохраняются.
 Розыгрыш увеличивает cardsPlayed*, spellsCast* для заклинаний, manaSpentThisTurn; смерти — minionsDied*.
 getStat: последний set → multiply → add → max (нижние границы) → min (верхние), затем floor и минимум 0. Внутри группы сохраняется порядок массива. Обычные Modifier.id из nextModifierId, aura: true имеет стабильный ID.
 
 ## Выбор целей и операции
-query применяет AND относительно context.player; character = hero/minion, card = hand/deck/graveyard.
-Без zone выбирается board (hero/player/minion/weapon); off-board карты требуют zone. Соседи — индексы ±1 board.
+query применяет AND относительно context.player; character = hero/minion, card = hand/deck/graveyard. Без zone выбирается board (hero/player/minion/weapon); off-board карты требуют zone. Соседи — индексы ±1 board.
 keyword берётся из keywords существа, иначе каталога; у персонажей keyword/status учитывают hasProperty; damaged — только hero/minion.
 attackAtLeast учитывает модификаторы; чтение ленивых статов не мутирует state. not обрабатывает effects.
 Удалённые/destroyed/существа с health ≤ 0 не выбираются и не изменяются по EntityRef; погибшие занимают слот до deaths.
 source — атрибуция, может отсутствовать. deferWinner позволяет лечить героя с отложенным летальным уроном до deaths.
-damage игнорирует immune, иначе снимает divineShield (shieldPopped) или даёт minionDamaged/heroDamaged с source.
-damageHero тратит броню перед здоровьем; весь урон герою, включая усталость, идёт через него. По умолчанию проверяет победу сразу.
+damage игнорирует immune, иначе снимает divineShield (shieldPopped) или даёт minionDamaged/heroDamaged с source. damageHero тратит броню перед здоровьем; весь урон герою, включая усталость, идёт через него. По умолчанию проверяет победу сразу.
 При бое, эффектах и обычном доборе проверка отложена до deaths; heal/armorGained/armorLost сообщают фактическое количество.
 destroy помечает существ destroyed; оружие сразу удаляет общим destroyWeapon и переносит в graveyard (также при замене).
 summon добавляет справа только minion из каталога; неизвестный id/занятые boardSlots ничего не делают.
-createCard кладёт в конец; top/bottom/random задают позицию, random использует RNG. Переполнение руки → graveyard/cardBurned.
-Успешные create/draw дают cardCreated/cardDrawn; карты в событиях — независимые снимки. Добор прекращается после конца матча.
+createCard кладёт в конец; top/bottom/random задают позицию, random использует RNG. Переполнение руки → graveyard/cardBurned. Успешные create/draw дают cardCreated/cardDrawn; карты в событиях — независимые снимки. Добор прекращается после конца матча.
 spellDamage = stat игрока + keyword spellDamage живых своих существ: строка +1, объект +amount.
 
 ## Ауры и длительности

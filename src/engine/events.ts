@@ -2,6 +2,7 @@ import type { CardInstance, PlayerId, Winner } from './state';
 import type { EntityRef } from '../effects/index';
 
 export type MatchEvent =
+  | { type: 'heroPowerUsed'; player: PlayerId; cardId: string; target?: EntityRef }
   | { type: 'discoverOffered'; player: PlayerId; options: string[] }
   | { type: 'discoverChosen'; player: PlayerId; index: number; cardId: string }
   | { type: 'mulliganOffered'; player: PlayerId; options: number[] }

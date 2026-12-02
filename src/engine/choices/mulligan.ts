@@ -5,15 +5,14 @@ import { drawCards } from '../draw';
 import { beginTurn } from '../turn';
 import { createCardInstance } from '../entities/create';
 import { getStat } from '../stats';
+import { mulliganError } from './validate';
 
 export function mulligan(state: MatchState, player: PlayerId, replace: number[], events: MatchEvent[],
   settle: () => void): string | undefined {
+  const error = mulliganError(state, player, replace);
+  if (error) return error;
   const index = state.pendingChoices.findIndex((choice) => choice.kind === 'mulligan' && choice.player === player);
-  if (state.pendingChoices[0]?.kind !== 'mulligan' || index < 0) return 'No mulligan for this player';
   const owner = state.players[player];
-  if (new Set(replace).size !== replace.length || replace.some((id) => !owner.hand.some((card) => card.instanceId === id))) {
-    return 'Invalid mulligan replacement';
-  }
   state.pendingChoices.splice(index, 1);
   if (replace.length) {
     const ids = new Set(replace);
