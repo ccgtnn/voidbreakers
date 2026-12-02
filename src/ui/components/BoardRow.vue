@@ -1,13 +1,29 @@
 <script setup lang="ts">
+import type { PlayerId } from '../../engine/index';
 import type { boardMinion } from '../game/selectors';
+import { useBoardTokens } from '../game/boardTokens';
+import { useControls } from '../game/controls';
 import MinionToken from './MinionToken.vue';
-defineProps<{ side: 'enemy' | 'player'; minions: ReturnType<typeof boardMinion>[] }>();
+import CharacterNumbers from './CharacterNumbers.vue';
+const props = defineProps<{ side: 'enemy' | 'player'; player: PlayerId; minions: ReturnType<typeof boardMinion>[] }>();
+const rows = useBoardTokens(() => props.minions);
+const { available, input, characterClasses } = useControls();
 </script>
 
 <template>
-  <section class="board-row" :class="`board-${side}`"
+  <section class="board-row" :class="[`board-${side}`, { empty: !minions.length }]" @click.self="input({ kind: 'cancel' })"
     :aria-label="side === 'player' ? 'Ваши существа' : 'Существа соперника'">
-    <MinionToken v-for="entry in minions" :key="entry.instanceId" v-bind="entry" />
+      <div v-for="{ entry, position, dying } in rows" :key="entry.instanceId" class="board-character" :class="{ dying }">
+        <button v-if="!dying && side === 'player' && available.positions.includes(position)" class="position-gap"
+          :aria-label="`Позиция ${position + 1}`" @click.stop="input({ kind: 'position', position })" />
+        <button class="character-button" :disabled="dying" :class="characterClasses({ kind: 'minion', player, instanceId: entry.instanceId })"
+          :aria-label="entry.card.name" @click.stop="input({ kind: 'character', ref: { kind: 'minion', player, instanceId: entry.instanceId } })">
+          <MinionToken v-bind="entry" />
+          <CharacterNumbers :character="{ kind: 'minion', player, instanceId: entry.instanceId }" />
+        </button>
+      </div>
+    <button v-if="side === 'player' && available.positions.includes(minions.length)" class="position-gap final-gap"
+      :aria-label="`Позиция ${minions.length + 1}`" @click.stop="input({ kind: 'position', position: minions.length })" />
   </section>
 </template>
 

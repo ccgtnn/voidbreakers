@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { type PlayerState } from '../../engine/index';
+import { type PlayerId, type PlayerState } from '../../engine/index';
 import type { HeroDef } from '../../content/index';
 import { artUrl } from '../cards/presentation';
 import { heroDetails } from '../game/view';
+import { useControls } from '../game/controls';
 import CardArt from './CardArt.vue';
 import Slot from './Slot.vue';
-const props = defineProps<{ side: 'enemy' | 'player'; player: PlayerState; hero: HeroDef }>();
+import CharacterNumbers from './CharacterNumbers.vue';
+const props = defineProps<{ side: 'enemy' | 'player'; player: PlayerState; playerId: PlayerId; hero: HeroDef }>();
 const details = computed(() => heroDetails(props.player));
+const character = computed(() => ({ kind: 'hero' as const, player: props.playerId }));
+const { available, selection, input, characterClasses } = useControls();
+const powerAvailable = computed(() => props.side === 'player' && available.value.heroPower);
 </script>
 
 <template>
@@ -15,20 +20,23 @@ const details = computed(() => heroDetails(props.player));
     <Slot kind="weapon">
       <template v-if="details.weapon">
         <CardArt :card-id="details.weapon.cardId" />
-        <strong class="slot-stats">⚔ {{ details.weapon.attack }} ·
-          {{ details.weapon.durability }} ◆</strong>
+        <strong class="slot-stats">⚔ {{ details.weapon.attack }} · {{ details.weapon.durability }} ◆</strong>
       </template>
     </Slot>
-    <img class="hero-portrait" v-bind="{ src: artUrl(hero.id) }" :alt="hero.name">
-    <strong class="hero-health" :aria-label="`Здоровье: ${details.health}`">
-      {{ details.health }}
-      <span v-if="details.armor > 0" class="hero-armor">🛡 {{ details.armor }}</span>
-    </strong>
-    <Slot kind="power" :class="{ 'power-dim': details.powerDim }">
-      <template v-if="details.power">
+    <button class="hero-character character-button" :class="characterClasses(character)" :aria-label="hero.name"
+      @click.stop="input({ kind: 'character', ref: character })">
+      <img class="hero-portrait" v-bind="{ src: artUrl(hero.id) }" :alt="hero.name">
+      <strong class="hero-health" :aria-label="`Здоровье: ${details.health}`">{{ details.health }}</strong>
+      <strong v-if="details.armor > 0" class="hero-armor" :aria-label="`Броня: ${details.armor}`">{{ details.armor }}</strong>
+      <CharacterNumbers :character="character" />
+    </button>
+    <Slot kind="power" :class="{ 'power-dim': !powerAvailable, 'power-ready': powerAvailable,
+      'selected-power': side === 'player' && selection.kind === 'heroPower' }">
+      <button v-if="details.power" class="power-button" :disabled="!powerAvailable"
+        :aria-label="`${details.power.name}, стоимость ${details.cost}`" @click.stop="input({ kind: 'heroPower' })">
         <CardArt :card-id="details.power.id" :symbol="'✦'" />
-        <strong class="slot-stats" :title="details.power.name">{{ details.cost }} ◈</strong>
-      </template>
+        <strong class="power-cost">{{ details.cost }}</strong>
+      </button>
     </Slot>
   </div>
 </template>

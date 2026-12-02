@@ -21,3 +21,37 @@
   --game-mulligan-max: 90vw;
   --game-mulligan-height: 65vh;
 }
+:root {
+  --control-hidden: 0;
+  --control-hero-layer: 12;
+  --control-friendly: #50ff75;
+  --control-enemy: #ff424f;
+  --control-ready-glow: 0 0 4px 3px #50ff75, 0 0 20px #22ff68;
+  --control-selected-glow: 0 0 6px 5px #b6ffc2, 0 0 32px 8px #22ff68;
+  --control-transition: .15s;
+  --control-card-lift: -36px;
+  --control-card-scale: 1.12;
+  --control-ring-inset: -8px;
+  --control-ring-width: 4px;
+  --control-pulse-time: .6s;
+  --control-pulse-opacity: .35;
+  --control-gap-top: 10%;
+  --control-gap-hit: 28px;
+  --control-gap-width: 6px;
+  --control-gap-height: calc(var(--token-height) * .8);
+  --control-death-time: 1s;
+  --control-number-time: 1s;
+  --control-number-layer: 6;
+  --control-number-top: 10%;
+  --control-number-step: 12px;
+  --control-number-rise: -60px;
+  --control-number-shadow: 0 2px 4px #000;
+  --hero-badge-size: 46px;
+  --hero-badge-bottom: -8px;
+  --hero-badge-right: -12px;
+  --hero-badge-fill: #82232e;
+  --hero-armor-fill: #545c68;
+  --hero-armor-right: -64px;
+  --power-cost-size: 30px;
+  --power-cost-fill: #136bb5;
+}
