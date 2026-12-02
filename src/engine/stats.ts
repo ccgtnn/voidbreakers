@@ -22,12 +22,13 @@ export function getStat(stat: Stat): number {
   for (const modifier of stat.modifiers) {
     if (modifier.op === 'set') value = modifier.value;
   }
+  const baseline = value;
   for (const op of ['multiply', 'add', 'max', 'min'] as const) {
     for (const modifier of stat.modifiers) {
       if (modifier.op !== op) continue;
       if (op === 'multiply') value *= modifier.value;
       if (op === 'add') value += modifier.value;
-      if (op === 'max') value = Math.max(value, modifier.value);
+      if (op === 'max') value = Math.max(value, Math.min(modifier.value, baseline));
       if (op === 'min') value = Math.min(value, modifier.value);
     }
   }
