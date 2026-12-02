@@ -1,25 +1,41 @@
-import type { CardDef } from './types/cards';
+import type { Ability, CardDef } from './types/cards';
 import type { Effect } from './types/effects';
 
-/** Validate list-local suspension points, including deferred ability/choice continuations. */
+type VisitContext = { trigger: string; chosenAllowed: boolean };
+
+const abilityContext = (ability: Ability): VisitContext => ({
+  trigger: ability.trigger.on,
+  chosenAllowed: ability.trigger.on === 'battlecry' || ability.trigger.on === 'spell',
+});
+
+/** Validate list-local suspension points and targets unavailable to the player. */
 export function validateCard(card: CardDef): string[] {
   const errors: string[] = [];
-  const visit = (effects: readonly Effect[], path: string): void => {
+  const visit = (effects: readonly Effect[], path: string, context: VisitContext): void => {
     effects.forEach((effect, index) => {
       const location = `${path}[${index}]`;
+      if (!context.chosenAllowed && 'target' in effect && typeof effect.target !== 'string'
+          && (effect.target.type === 'chosen' || effect.target.type === 'chosenAndAdjacent')) {
+        errors.push(`${card.id}: цель «выбранная» недоступна в ${context.trigger}; используйте случайную цель или фильтр`);
+      }
       if (effect.type === 'discover') {
         if (index !== effects.length - 1) {
           errors.push(`${location}: discover must be the last effect in its list`);
         }
-        if (effect.then) visit(effect.then, `${location}.then`);
+        if (effect.then) {
+          visit(effect.then, `${location}.then`, { trigger: 'discover.then', chosenAllowed: false });
+        }
       } else if (effect.type === 'if') {
-        visit(effect.then, `${location}.then`);
-        if (effect.else) visit(effect.else, `${location}.else`);
+        visit(effect.then, `${location}.then`, context);
+        if (effect.else) visit(effect.else, `${location}.else`, context);
       } else if (effect.type === 'addTrigger') {
-        visit(effect.ability.effects, `${location}.ability.effects`);
+        const nested = context.trigger === 'discover.then' ? context : abilityContext(effect.ability);
+        visit(effect.ability.effects, `${location}.ability.effects`, nested);
       }
     });
   };
-  card.abilities.forEach((ability, index) => visit(ability.effects, `${card.id}.abilities[${index}].effects`));
+  card.abilities.forEach((ability, index) => {
+    visit(ability.effects, `${card.id}.abilities[${index}].effects`, abilityContext(ability));
+  });
   return errors;
 }
