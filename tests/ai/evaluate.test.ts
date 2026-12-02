@@ -20,7 +20,7 @@ test('health, armor, current minion stats, keywords, weapon and hand score symme
   const bonus = (catalog.get(minion.cardId)!.keywords ?? []).reduce((sum, keyword) =>
     sum + (typeof keyword === 'string' ? w[keyword] : w[keyword.type] * keyword.amount), 0);
   const expected = 3 * w.heroHealth + 5 * w.minionAttack + 3 * w.minionHealth
-    + bonus + 6 * w.weapon;
+    + bonus + 6 * w.weapon + w.minionAlive + w.lethalThreat * (5 / 30) ** 2;
   expect(evaluate(state, catalog, 0)).toBe(expected);
   expect(evaluate(state, catalog, 1)).toBe(-expected);
   minion.keywords = [];
@@ -55,6 +55,6 @@ test('terminal wins and losses override any material advantage', () => {
 test('weight overrides affect selection without changing defaults', () => {
   const state = ready(); unit(state, 0, 3, 3);
   expect(chooseAction(state, catalog, 0).type).toBe('attack');
-  expect(chooseAction(state, catalog, 0, { weights: { heroHealth: 0 } }).type).toBe('endTurn');
+  expect(chooseAction(state, catalog, 0, { weights: { heroHealth: 0, lethalThreat: 0 } }).type).toBe('endTurn');
   expect(DEFAULT_WEIGHTS.heroHealth).toBe(1);
 });

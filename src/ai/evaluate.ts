@@ -16,7 +16,8 @@ export function evaluate(state: MatchState, catalog: CardCatalog, player: Player
       + owner.hand.length * weights.handCard;
     for (const minion of owner.board) {
       value += getStat(minion.stats.attack) * weights.minionAttack
-        + getMinionHealth(minion) * weights.minionHealth;
+        + getMinionHealth(minion) * weights.minionHealth + weights.minionAlive
+        - Math.max(0, getStat(minion.stats.attack)) * minion.attacksThisTurn * weights.spentAttack;
       const cardKeywords = catalog.get(minion.cardId)?.keywords ?? [];
       const names = new Set([...cardKeywords.map((keyword) =>
         typeof keyword === 'string' ? keyword : keyword.type),
@@ -36,5 +37,12 @@ export function evaluate(state: MatchState, catalog: CardCatalog, player: Player
       * getStat(owner.weapon.stats.durability) * weights.weapon;
     return value;
   }
-  return side(state.players[player]) - side(state.players[player === 0 ? 1 : 0]);
+  function threat(owner: PlayerState, defender: PlayerState): number {
+    const attack = owner.board.reduce((sum, minion) => sum +
+      (hasProperty(minion, 'frozen') ? 0 : Math.max(0, getStat(minion.stats.attack))), 0);
+    const health = Math.max(1, getHeroHealth(defender.hero) + defender.hero.armor);
+    return weights.lethalThreat * Math.min(1, attack / health) ** 2;
+  }
+  const mine = state.players[player], theirs = state.players[player === 0 ? 1 : 0];
+  return side(mine) - side(theirs) + threat(mine, theirs) - threat(theirs, mine);
 }

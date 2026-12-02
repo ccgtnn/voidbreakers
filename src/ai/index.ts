@@ -1,7 +1,7 @@
-import { dispatch, getStat, legalActions } from '../engine/index';
+import { getStat, legalActions } from '../engine/index';
 import type { Action, CardCatalog, MatchState, PlayerId } from '../engine/index';
 import { createRng, shuffle } from '../shared/index';
-import { evaluate } from './evaluate';
+import { planTurn } from './planner';
 import { DEFAULT_WEIGHTS } from './weights';
 import type { Weights } from './weights';
 
@@ -22,25 +22,5 @@ export function chooseAction(state: MatchState, catalog: CardCatalog, player: Pl
     .filter((card) => (card.stats.cost ? getStat(card.stats.cost) : catalog.get(card.cardId)?.cost ?? 0) > 3)
     .map((card) => card.instanceId) };
 
-  const weights = { ...DEFAULT_WEIGHTS, ...options.weights };
-  const baseline = evaluate(copy, catalog, player, weights);
-  let best: Action | undefined = actions.find((action) => action.type === 'endTurn');
-  let bestScore = best ? baseline : -Infinity;
-  let calls = 0;
-  const rank = (action: Action) => action.type === 'attack' || action.type === 'heroPower'
-    ? 0 : action.type === 'playCard' ? 1 : 2;
-  const ordered = actions.slice().sort((a, b) => rank(a) - rank(b));
-  for (const action of ordered) {
-    if (action.type === 'endTurn') continue;
-    if (calls >= 500) break;
-    calls++;
-    const result = dispatch(structuredClone(copy), action, catalog);
-    if (result.error) throw new Error(`Legal action failed: ${result.error}`);
-    const score = evaluate(result.state, catalog, player, weights);
-    if (!best || score > bestScore) {
-      best = action;
-      bestScore = score;
-    }
-  }
-  return best!;
+  return planTurn(copy, catalog, player, { ...DEFAULT_WEIGHTS, ...options.weights }, actions);
 }
