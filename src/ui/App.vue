@@ -1,15 +1,9 @@
 <script setup lang="ts">
 import './styles/vars.css';
+import './styles/battle.css';
+import BattleScreen from './components/BattleScreen.vue';
 </script>
 
 <template>
-  <main>VoidBreakers</main>
+  <BattleScreen />
 </template>
-
-<style scoped>
-main {
-  color: var(--color-text);
-  background: var(--color-background);
-  padding: var(--space-4);
-}
-</style>

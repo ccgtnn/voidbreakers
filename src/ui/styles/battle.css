@@ -1,0 +1,83 @@
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: var(--zero); background: var(--outer-background); }
+
+.battle-viewport {
+  position: fixed;
+  inset: var(--zero);
+  overflow: hidden;
+  background: var(--outer-background);
+}
+
+.battle-scene {
+  position: absolute;
+  left: var(--half-size);
+  top: var(--half-size);
+  width: var(--scene-width);
+  height: var(--scene-height);
+  overflow: hidden;
+  transform: var(--center-both) scale(var(--scene-scale));
+  background: var(--scene-background);
+}
+
+.battle-table {
+  position: absolute;
+  left: var(--table-x);
+  top: var(--table-y);
+  width: var(--table-width);
+  height: var(--table-height);
+  border-radius: var(--table-radius);
+  background: var(--table-fill);
+  box-shadow: var(--table-edge-shadow), var(--table-shadow);
+}
+
+.battle-table::before {
+  content: '';
+  position: absolute;
+  left: var(--zero);
+  top: var(--seam-y);
+  width: var(--full-size);
+  height: var(--line-width);
+  background: var(--seam-color);
+}
+
+.battle-rift {
+  position: absolute;
+  left: var(--rift-x);
+  top: var(--seam-y);
+  width: var(--rift-width);
+  height: var(--rift-height);
+  transform: var(--center-both);
+  filter: drop-shadow(var(--rift-drop-shadow));
+}
+
+.battle-rift::before {
+  content: '';
+  position: absolute;
+  inset: var(--zero);
+  background: var(--rift-color);
+  clip-path: var(--rift-shape);
+}
+
+.battle-menu {
+  position: absolute;
+  left: var(--menu-x);
+  top: var(--menu-y);
+  width: var(--menu-width);
+  height: var(--menu-height);
+  display: var(--menu-display);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--menu-gap);
+  padding: var(--zero);
+  border: var(--line-width) solid var(--steel-edge);
+  border-radius: var(--slot-radius);
+  background: var(--panel-fill);
+  opacity: var(--full-opacity);
+}
+
+.battle-menu span {
+  width: var(--menu-line-width);
+  height: var(--menu-line-height);
+  background: var(--steel-edge);
+}
