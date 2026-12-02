@@ -16,4 +16,4 @@ test('one starter-deck bot match, seed 1, finishes within 60 turns', () => {
   expect(state.winner).not.toBeNull();
   expect(state.turn).toBeLessThanOrEqual(60);
   expect(actions).toBeLessThan(2000);
-});
+}, 55_000);

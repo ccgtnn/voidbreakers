@@ -1,0 +1,42 @@
+import { dispatch, legalActions } from '../engine/index';
+import type { Action, CardCatalog, MatchState, PlayerId } from '../engine/index';
+import { evaluate } from './evaluate';
+import type { Weights } from './weights';
+
+const WIDTH = 6, DEPTH = 8, BUDGET = 2000;
+interface Node { state: MatchState; first?: Action; score: number }
+const rank = (action: Action) => action.type === 'attack' || action.type === 'heroPower'
+  ? 0 : action.type === 'playCard' ? 1 : 2;
+
+/** Stable beam ordering also breaks ties between equally valued sequences. */
+export function planTurn(state: MatchState, catalog: CardCatalog, player: PlayerId,
+  weights: Weights, actions: Action[]): Action {
+  const score = (copy: MatchState) => evaluate(copy, catalog, player, weights);
+  let beam: Node[] = [{ state, score: score(state) }];
+  let best: Node | undefined;
+  let calls = 0;
+  // Discover keeps v1's one-step comparison of every option, without planning beyond it.
+  const choosing = actions.every((action) => action.type === 'choose');
+  for (let depth = 0; depth < (choosing ? 1 : DEPTH); depth++) {
+    const next: Node[] = [];
+    for (const node of beam) {
+      const candidates = (depth === 0 ? actions : legalActions(node.state, catalog, player))
+        .slice().sort((a, b) => rank(a) - rank(b));
+      for (const action of candidates) {
+        if (calls === BUDGET) return best?.first ?? actions[0]!;
+        calls++;
+        const result = dispatch(structuredClone(node.state), action, catalog);
+        if (result.error) throw new Error(`Legal action failed: ${result.error}`);
+        const child: Node = { state: result.state, first: node.first ?? action, score: score(result.state) };
+        if (!best || child.score > best.score) best = child;
+        if (child.score === Infinity) return child.first!;
+        if (action.type !== 'endTurn' && result.state.winner === null
+          && result.state.activePlayer === player) next.push(child);
+      }
+    }
+    // Stable sort preserves candidate order for equal scores (including infinities).
+    beam = next.sort((a, b) => a.score === b.score ? 0 : a.score > b.score ? -1 : 1).slice(0, WIDTH);
+    if (!beam.length) break;
+  }
+  return best?.first ?? actions[0]!;
+}

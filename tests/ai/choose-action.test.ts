@@ -25,7 +25,7 @@ test('taunt permits a profitable trade and prevents attacking the hero', () => {
   expect(action).toMatchObject({ type: 'attack', defender: { kind: 'minion', instanceId: defender.instanceId } });
 });
 
-test.each([[6, 6]])('4/4 declines the unprofitable attack into %i/%i taunt', (attack, health) => {
+test.each([[6, 6], [1, 6]])('4/4 declines the unprofitable attack into %i/%i taunt', (attack, health) => {
   const state = ready();
   unit(state, 0, 4, 4); unit(state, 1, attack, health, true);
   expect(chooseAction(state, catalog, 0)).toEqual({ type: 'endTurn', player: 0 });
@@ -56,7 +56,7 @@ test('does not mutate state; equal state and seed produce equal actions', () => 
   expect(chooseAction(structuredClone(state), catalog, 0, { seed: 9 })).toEqual(action);
 });
 
-test('each simulation gets the same reseeded, shuffled copy', () => {
+test('root simulations get the same reseeded, shuffled copy', () => {
   const state = ready(); unit(state, 0, 3, 3);
   const expected = structuredClone(state);
   expected.rng = createRng(7);
@@ -66,7 +66,8 @@ test('each simulation gets the same reseeded, shuffled copy', () => {
   try {
     chooseAction(state, catalog, 0, { seed: 7 });
     expect(spy.mock.calls.length).toBeGreaterThan(0);
-    for (const [copy] of spy.mock.calls) {
+    const roots = engine.legalActions(expected, catalog, 0).length;
+    for (const [copy] of spy.mock.calls.slice(0, roots)) {
       expect(copy).toEqual(expected);
       expect(copy).not.toBe(state);
     }
@@ -108,18 +109,18 @@ test('discover evaluates every option and retains the first equal score', () => 
   } finally { spy.mockRestore(); }
 });
 
-test('dispatch budget stops at 500 and returns the best evaluated legal action', () => {
+test('dispatch budget stops at 2000 and returns the best evaluated legal action', () => {
   const state = ready();
   // A genuine large discover choice exercises the cap without mocking legalActions.
   const cardId = [...catalog.keys()][0]!;
-  state.pendingChoices = [{ kind: 'discover', player: 0, options: Array(501).fill(cardId), then: [],
+  state.pendingChoices = [{ kind: 'discover', player: 0, options: Array(2001).fill(cardId), then: [],
     source: { kind: 'hero', player: 0 }, sourceType: 'heroPower' }];
   const spy = vi.spyOn(engine, 'dispatch');
   try {
     const action = chooseAction(state, catalog, 0);
     expect(engine.legalActions(state, catalog, 0)).toContainEqual(action);
     expect(action).toEqual({ type: 'choose', player: 0, index: 0 });
-    expect(spy).toHaveBeenCalledTimes(500);
+    expect(spy).toHaveBeenCalledTimes(2000);
   } finally { spy.mockRestore(); }
 });
 
