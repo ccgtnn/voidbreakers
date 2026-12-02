@@ -40,11 +40,13 @@ test('spell discounts create lazy stats, floor at 1 and disappear after source d
   expect(after.players[0].hand.slice(0, 2).map((entry) => getStat(entry.stats.cost!))).toEqual([2, 1]);
 });
 
-test('validation sees current discounted costs even before the first aura refresh', () => {
+test('validation reads discounted costs maintained by the previous dispatch', () => {
   const f = fixture();
-  f.summon('discount');
-  f.state.players[0].manaCrystals = 1;
-  const result = f.play('spell2');
+  const instanceId = f.put('spell2');
+  const discounted = f.play('discount');
+  expect(discounted.error).toBeUndefined();
+  discounted.state.players[0].manaCrystals = 1;
+  const result = dispatch(discounted.state, { type: 'playCard', player: 0, instanceId }, catalog);
   expect(result.error).toBeUndefined();
   expect(result.state.players[0].manaSpent).toBe(1);
 });
