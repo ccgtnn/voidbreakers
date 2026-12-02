@@ -1,0 +1,18 @@
+import type { CardDef } from '../../effects/index';
+
+export const powerCards: CardDef[] = [
+  {
+    id: 'power-virgil', name: 'Укрепиться', type: 'heroPower', cost: 2,
+    class: 'warrior', faction: 'protectorate', rarity: 'free', token: true,
+    keywords: [], auras: [], tags: ['armor'],
+    abilities: [{ trigger: { on: 'spell' }, effects: [{ type: 'gainArmor', amount: 2 }] }],
+  },
+  {
+    id: 'power-soladris', name: 'Ментальный укол', type: 'heroPower', cost: 2,
+    class: 'mage', faction: 'choir', rarity: 'free', token: true,
+    keywords: [], auras: [], tags: ['ping'],
+    abilities: [{ trigger: { on: 'spell' }, effects: [
+      { type: 'damage', target: { type: 'chosen', filter: { side: 'any', kind: 'character' } }, amount: 1 },
+    ] }],
+  },
+];
