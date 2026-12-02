@@ -62,7 +62,7 @@
 }
 [data-gesturing] .hand-card.selected { opacity: var(--drag-opacity); }
 .hand-card, .character-button, .power-button, .history-icon { touch-action: none; user-select: none; -webkit-touch-callout: none; }
-.board-character { transition: transform var(--drag-time), opacity var(--control-death-time); }
+.board-character { transition: transform var(--drag-time); }
 .board-character.drag-before { transform: translateX(calc((var(--token-width) + var(--token-gap)) / -2)); }
 .board-character.drag-after { transform: translateX(calc((var(--token-width) + var(--token-gap)) / 2)); }
 @media (prefers-reduced-motion: reduce) {

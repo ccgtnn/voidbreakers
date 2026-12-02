@@ -1,3 +1,4 @@
+import { ANIMATION_MS } from './animationQueue';
 import { chooseAction } from '../../ai/index';
 import { legalActions, type Action, type CardCatalog, type MatchState,
   type PlayerId } from '../../engine/index';
@@ -14,6 +15,7 @@ type RunnerOptions = {
   catalog: CardCatalog;
   act: (action: Action) => boolean;
   error: () => string | undefined;
+  animationDelay?: () => number;
   onFailure?: () => void;
 };
 
@@ -70,6 +72,8 @@ export function createBotRunner(options: RunnerOptions) {
     timer = undefined;
     const { state, bot } = options.read();
     if (bot === null || !needsBot(state, bot)) return;
+    const remaining = options.animationDelay?.() ?? 0;
+    if (remaining > 0) { timer = setTimeout(step, remaining); return; }
     const version = generation;
     executing = true;
     try {
@@ -105,7 +109,7 @@ export function createBotRunner(options: RunnerOptions) {
     }
     if (timer !== undefined) return;
     if (state.pendingChoices[0]?.kind === 'mulligan' && count === 0) step();
-    else timer = setTimeout(step, 700);
+    else timer = setTimeout(step, Math.max(ANIMATION_MS.botPause, options.animationDelay?.() ?? 0));
   }
 
   return { update, stop };

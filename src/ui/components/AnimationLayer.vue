@@ -1,0 +1,23 @@
+<script setup lang="ts">
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { animationStep, reducedMotion } from '../game/store';
+import { animateStep } from '../game/animateStep';
+const layer = ref<HTMLElement>();
+let stop = () => {};
+let generation = 0;
+watch(animationStep, async step => {
+  const version = ++generation;
+  stop();
+  if (!step) return;
+  await nextTick();
+  if (version !== generation || !layer.value?.parentElement) return;
+  stop = animateStep(layer.value.parentElement, step, reducedMotion());
+}, { flush: 'post' });
+onMounted(() => { layer.value?.parentElement?.style.setProperty('--animation-step-ms', `${animationStep.value?.duration ?? 0}ms`); });
+watch(animationStep, step => {
+  layer.value?.parentElement?.style.setProperty('--animation-step-ms', `${step?.duration ?? 0}ms`);
+}, { flush: 'post' });
+onBeforeUnmount(() => { generation++; stop(); });
+</script>
+<template><div ref="layer" class="animation-layer" aria-hidden="true" /></template>
+<style src="../styles/animations.css" />

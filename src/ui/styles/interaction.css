@@ -29,7 +29,7 @@
   animation: target-pulse var(--control-pulse-time) ease-in-out infinite alternate;
 }
 .board-enemy .legal-target::after, .side-enemy .legal-target::after { border-color: var(--control-enemy); }
-.board-character { position: relative; transition: opacity var(--control-death-time); }
+.board-character { position: relative; }
 .position-gap {
   position: absolute;
   top: var(--control-gap-top);
@@ -51,24 +51,8 @@
 .final-gap { left: calc(var(--full-size) + var(--token-gap) / 2 - var(--control-gap-hit) / 2); }
 .board-row.empty { min-width: var(--control-gap-hit); min-height: var(--token-height); }
 .board-row.empty .final-gap { left: calc(var(--half-size) - var(--control-gap-hit) / 2); }
-.board-character.dying { opacity: var(--control-hidden); pointer-events: none; }
 .character-numbers { position: absolute; inset: var(--zero); pointer-events: none; z-index: var(--control-number-layer); }
-.floating-number {
-  position: absolute;
-  left: var(--half-size);
-  top: calc(var(--control-number-top) + var(--number-order) * var(--control-number-step));
-  color: var(--control-enemy);
-  font: var(--game-stat-font);
-  text-shadow: var(--control-number-shadow);
-  animation: number-rise var(--control-number-time) ease-out forwards;
-}
-.floating-number.healing { color: var(--control-friendly); }
 @keyframes target-pulse { to { opacity: var(--control-pulse-opacity); } }
-@keyframes number-rise {
-  from { transform: var(--center-x); opacity: var(--full-opacity); }
-  to { transform: var(--center-x) translateY(var(--control-number-rise)); opacity: var(--control-hidden); }
-}
 @media (prefers-reduced-motion: reduce) {
   .legal-target::after { animation: none; }
-  .floating-number { animation: none; }
 }

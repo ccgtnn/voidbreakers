@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { CardDef } from '../../effects/index';
 import { catalog } from '../game/catalog';
-import { heroes, viewer } from '../game/store';
+import { heroes, shownViewer as viewer } from '../game/store';
 import { historyLabel, type HistoryEntry } from '../game/history';
 import { useHistory } from '../game/useHistory';
 import CardArt from './CardArt.vue';

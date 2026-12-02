@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { impactDisplay, impactClasses } from '../game/animationView';
+import { characterKey } from '../game/animationQueue';
 import { computed } from 'vue';
 import { type PlayerId, type PlayerState } from '../../engine/index';
 import type { HeroDef } from '../../content/index';
@@ -25,11 +27,12 @@ const powerAvailable = computed(() => props.side === 'player' && available.value
         <StatBadge kind="durability" :value="details.weapon.durability" :base="details.weapon.baseDurability" />
       </template>
     </Slot>
-    <button class="hero-character character-button" :class="characterClasses(character)" :data-input="JSON.stringify({ kind: 'character', ref: character })" :aria-label="hero.name"
+    <button class="hero-character character-button" :class="[characterClasses(character), impactClasses(character)]" :data-character="characterKey(character)" :data-input="JSON.stringify({ kind: 'character', ref: character })" :aria-label="hero.name"
       @click.stop="input({ kind: 'character', ref: character })">
       <img class="hero-portrait" v-bind="{ src: artUrl(hero.id) }" :alt="hero.name">
       <strong v-if="details.attack > 0" class="hero-attack" :aria-label="`Атака: ${details.attack}`">{{ details.attack }}</strong>
-      <strong class="hero-health" :aria-label="`Здоровье: ${details.health}`">{{ details.health }}</strong>
+      <strong class="hero-health" :aria-label="`Здоровье: ${impactDisplay(character)?.health ?? details.health}`"><span :class="{ 'health-hidden': impactDisplay(character) !== undefined }">{{ details.health }}</span>
+        <span v-if="impactDisplay(character) !== undefined" class="hero-health-overlay">{{ impactDisplay(character)?.health }}</span></strong>
       <strong v-if="details.armor > 0" class="hero-armor" :aria-label="`Броня: ${details.armor}`">{{ details.armor }}</strong>
       <CharacterNumbers :character="character" />
     </button>

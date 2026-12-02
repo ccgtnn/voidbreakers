@@ -19,6 +19,7 @@
 
 ## Темы
 
+- [Анимации](docs/animations.md) — shown, очередь событий, пропуск и ожидание бота.
 - [История ходов](docs/history.md) — значимые действия, последствия, Раскопка и предпросмотр.
 - [Карты и представление](docs/cards-and-presentation.md) — props CardView/MinionToken, масштаб, арт и переменные оформления.
 - [Состояние, раскладка и сцена](docs/layout-and-scene.md) — store, selectors, смотрящий, стол, рука и журнал.

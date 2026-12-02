@@ -1,12 +1,12 @@
 <script setup lang="ts">
-defineProps<{ enabled: boolean; botBusy?: boolean }>();
+defineProps<{ enabled: boolean; botBusy?: boolean; onlyEnd?: boolean }>();
 defineEmits<{ end: [] }>();
 </script>
 
 <template>
   <div v-if="botBusy" class="bot-turn-label" role="status">Ход соперника…</div>
   <div class="turn-timer" aria-hidden="true" />
-  <button class="end-turn" type="button" :disabled="!enabled" @click="$emit('end')">Конец хода</button>
+  <button class="end-turn" :class="{ 'only-end': onlyEnd && enabled }" type="button" :disabled="!enabled" @click="$emit('end')">Конец хода</button>
 </template>
 
 <style scoped>

@@ -8,6 +8,7 @@ const props = defineProps<{
   card: CardDef;
   attack?: number;
   health?: number;
+  overlayHealth?: number;
   taunt?: boolean;
   divineShield?: boolean;
   frozen?: boolean;
@@ -39,7 +40,7 @@ const stateLabel = computed(() => [
     </div>
     <StatBadge kind="attack" :value="attack ?? card.attack ?? 0" :base="card.attack ?? 0" />
     <StatBadge kind="health" :value="health ?? card.health ?? 0" :base="card.health ?? 0"
-      :damaged="damaged ?? false" />
+      :overlay="overlayHealth" :damaged="damaged ?? false" />
   </figure>
 </template>
 

@@ -1,0 +1,95 @@
+:root {
+  --animation-step-ms: 0ms;
+  --animation-layer: 40;
+  --splat-size: 90px;
+  --splat-font: bold 42px / 1 system-ui, sans-serif;
+  --splat-shadow: 0 3px 8px #0009;
+  --splat-shape: polygon(50% 0, 62% 18%, 86% 8%, 85% 34%, 100% 50%, 82% 65%, 90% 92%, 62% 83%, 50% 100%, 34% 83%, 8% 92%, 18% 65%, 0 50%, 18% 34%, 10% 9%, 36% 18%);
+  --death-shade: #0009;
+  --health-pulse-scale: 1.35;
+  --banner-fill: #163239e8;
+  --banner-width: 600px;
+  --banner-padding: 30px;
+  --banner-font: bold 52px / 1.2 system-ui, sans-serif;
+  --banner-shift: 100px;
+  --attack-windup-scale: 1.15;
+  --attack-windup-distance: .12;
+  --death-scale: .85;
+  --death-tilt: 8deg;
+  --summon-lift: 100px;
+  --summon-bounce: 10px;
+  --summon-start-scale: .9;
+  --summon-impact-scale: 1.05;
+  --end-pulse-time: 1.2s;
+  --end-pulse-low: .15;
+  --end-pulse-high: .5;
+}
+.animation-layer { position: absolute; inset: var(--zero); pointer-events: none; }
+.character-numbers { z-index: var(--animation-layer); }
+.damage-splat {
+  position: absolute;
+  left: var(--half-size);
+  top: var(--half-size);
+  display: grid;
+  place-items: center;
+  width: var(--splat-size);
+  height: var(--splat-size);
+  background: var(--control-enemy);
+  color: var(--game-text);
+  clip-path: var(--splat-shape);
+  font: var(--splat-font);
+  filter: drop-shadow(var(--splat-shadow));
+  animation: damage-splat var(--animation-step-ms) ease-out both;
+}
+.damage-splat.healing { background: var(--control-friendly); color: var(--scene-background); }
+@keyframes damage-splat {
+  0% { transform: var(--center-both) scale(0); opacity: var(--control-hidden); }
+  25%, 70% { transform: var(--center-both) scale(var(--splat-scale)); opacity: var(--full-opacity); }
+  100% { transform: var(--center-both) scale(calc(var(--splat-scale) * .9)); opacity: var(--control-hidden); }
+}
+.impact-playing .badge-health > span, .impact-playing .hero-health > span {
+  display: inline-block;
+  color: var(--control-enemy);
+  animation: health-pulse var(--animation-step-ms) ease-in-out;
+}
+.impact-healing .badge-health > span, .impact-healing .hero-health > span { color: var(--control-friendly); }
+@keyframes health-pulse { 50% { transform: scale(var(--health-pulse-scale)); } }
+.has-stat-overlay > .stat-original, .health-hidden { opacity: var(--control-hidden); }
+.stat-badge > .stat-overlay, .hero-health-overlay { position: absolute; }
+.hero-health-overlay { inset: var(--zero); }
+.death-shade { position: absolute; inset: var(--zero); border-radius: var(--oval-radius); background: var(--death-shade); pointer-events: none; }
+.turn-banner {
+  position: absolute;
+  left: var(--half-size);
+  top: var(--half-size);
+  z-index: var(--animation-layer);
+  width: var(--banner-width);
+  padding: var(--banner-padding);
+  background: var(--banner-fill);
+  color: var(--game-text);
+  font: var(--banner-font);
+  text-align: center;
+  pointer-events: none;
+  animation: turn-banner var(--banner-ms) ease-out both;
+}
+@keyframes turn-banner {
+  0% { transform: var(--center-both) translateX(calc(-1 * var(--banner-shift))); opacity: var(--control-hidden); }
+  20%, 80% { transform: var(--center-both); opacity: var(--full-opacity); }
+  100% { transform: var(--center-both) translateX(var(--banner-shift)); opacity: var(--control-hidden); }
+}
+.end-turn.only-end::after {
+  content: '';
+  position: absolute;
+  inset: var(--zero);
+  border-radius: inherit;
+  background: var(--control-friendly);
+  box-shadow: var(--control-ready-glow);
+  pointer-events: none;
+  animation: end-pulse var(--end-pulse-time) ease-in-out infinite;
+}
+@keyframes end-pulse { 0%, 100% { opacity: var(--end-pulse-low); } 50% { opacity: var(--end-pulse-high); } }
+@media (prefers-reduced-motion: reduce) {
+  .turn-banner { animation-name: banner-fade; }
+  .end-turn.only-end::after { animation: none; opacity: var(--end-pulse-low); }
+}
+@keyframes banner-fade { 0%, 100% { opacity: var(--control-hidden); transform: var(--center-both); } 20%, 80% { opacity: var(--full-opacity); transform: var(--center-both); } }
