@@ -73,3 +73,16 @@
   --history-list-indent: 20px;
   --history-target-size: 44px;
 }
+
+[data-layout='desktop'] {
+  --choice-card-scale: min(calc(var(--scene-height) / var(--card-height-logical) * .58), calc((var(--scene-width) - var(--game-padding) * 2 - var(--choice-gap) * 6) / (var(--card-width-logical) * 5)));
+  --choice-heading-size: 36px;
+  --choice-gap: 20px;
+}
+[data-layout='phone'] {
+  --choice-card-scale: min(calc(var(--scene-height) / var(--card-height-logical) * .56), calc((var(--scene-width) - var(--game-padding) * 2 - var(--choice-gap) * 6) / (var(--card-width-logical) * 5)));
+  --choice-heading-size: 56px;
+  --game-font: 40px / 1.2 system-ui, sans-serif;
+  --game-button-padding: 18px 44px;
+  --choice-gap: 24px;
+}

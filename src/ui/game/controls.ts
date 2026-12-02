@@ -1,15 +1,21 @@
 import { computed, inject, provide, shallowRef, watch, type InjectionKey, type Ref } from 'vue';
 import type { EntityRef } from '../../effects/index';
 import { actions, act, match, botBusy } from './store';
-import { click, highlights, idle, sameRef, type Click, type Selection } from './interaction';
+import { click, highlights, idle, sameRef, type Click, type Selection, type InteractionResult } from './interaction';
 
 export function createControls(blocked: Readonly<Ref<boolean>> = botBusy) {
+  const gesturing = shallowRef(false);
+  const dropPosition = shallowRef<number>();
+  const isBlocked = computed(() => blocked.value || botBusy.value);
   const selection = shallowRef<Selection>(idle);
   const available = computed(() => highlights(selection.value, actions.value));
   watch(match, () => { selection.value = idle; }, { flush: 'sync' });
   function input(value: Click) {
-    if (blocked.value || botBusy.value) return;
-    const result = click(selection.value, value, actions.value);
+    if (isBlocked.value) return;
+    apply(click(selection.value, value, actions.value));
+  }
+  function apply(result: InteractionResult) {
+    if (isBlocked.value) return;
     selection.value = result.selection;
     if (result.action) act(result.action);
   }
@@ -20,7 +26,7 @@ export function createControls(blocked: Readonly<Ref<boolean>> = botBusy) {
       'legal-target': available.value.targets.some(r => sameRef(r, ref)),
     };
   }
-  return { selection, available, input, characterClasses };
+  return { selection, available, input, apply, isBlocked, dropPosition, gesturing, characterClasses };
 }
 const key: InjectionKey<ReturnType<typeof createControls>> = Symbol('controls');
 export function provideControls(blocked: Readonly<Ref<boolean>>) {

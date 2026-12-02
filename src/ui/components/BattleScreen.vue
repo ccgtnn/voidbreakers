@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { calculateSceneScale, isPortrait, selectBattleLayout, type BattleLayout } from '../layout';
 import { createFullscreenTouch } from '../fullscreen';
 import Hero from './Hero.vue';
+import PointerLayer from './PointerLayer.vue';
 import BoardRow from './BoardRow.vue';
 import MatchOverlays from './MatchOverlays.vue';
 import { match, viewer, actions, lastError, heroes, act, newMatch, mode, botBusy, goToMenu } from '../game/store';
@@ -68,23 +69,26 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main @pointerup.capture="firstBattleTouch" class="battle-viewport" aria-label="Поле боя" @contextmenu.prevent="input({ kind: 'cancel' })">
-    <div ref="scene" :inert="handoff" class="battle-scene" :data-layout="layout">
-      <div class="battle-table" aria-hidden="true" @click="input({ kind: 'cancel' })"><span class="battle-rift" /></div>
-      <button class="battle-menu" type="button" aria-label="В меню" @click="goToMenu">
-        <span /><span /><span />
-      </button>
-      <TurnLog />
-      <template v-for="entry in sides" :key="`${viewer}-${entry.side}`">
-        <Hero :side="entry.side" :player="entry.player" :player-id="entry.id" :hero="entry.hero" />
-        <HandRow v-if="!hideHand" :side="entry.side" :cards="entry.hand" :count="entry.player.hand.length" />
-        <Deck :side="entry.side" :count="entry.player.deck.length" />
-        <ManaColumn :side="entry.side" :crystals="entry.mana" />
-        <BoardRow :side="entry.side" :player="entry.id" :minions="entry.board" />
-      </template>
-      <EndTurnButton :enabled="canEnd && !handoff && !botBusy" :bot-busy="botBusy" @end="endTurn" />
+  <main @pointerup.capture="firstBattleTouch" class="battle-viewport" aria-label="Поле боя">
+    <div ref="scene" class="battle-scene" :data-layout="layout">
+      <div :inert="handoff">
+        <div class="battle-table" aria-hidden="true" @click="input({ kind: 'cancel' })"><span class="battle-rift" /></div>
+        <button class="battle-menu" type="button" aria-label="В меню" @click="goToMenu">
+          <span /><span /><span />
+        </button>
+        <TurnLog />
+        <template v-for="entry in sides" :key="`${viewer}-${entry.side}`">
+          <Hero :side="entry.side" :player="entry.player" :player-id="entry.id" :hero="entry.hero" />
+          <HandRow v-if="!hideHand" :side="entry.side" :cards="entry.hand" :count="entry.player.hand.length" />
+          <Deck :side="entry.side" :count="entry.player.deck.length" />
+          <ManaColumn :side="entry.side" :crystals="entry.mana" />
+          <BoardRow :side="entry.side" :player="entry.id" :minions="entry.board" />
+        </template>
+        <EndTurnButton :enabled="canEnd && !handoff && !botBusy" :bot-busy="botBusy" @end="endTurn" />
+      </div>
+      <PointerLayer />
+      <MatchOverlays :handoff="handoff" @ready="handoff = false" @restart="restart" @menu="goToMenu" />
     </div>
-    <MatchOverlays :handoff="handoff" @ready="handoff = false" @restart="restart" @menu="goToMenu" />
     <div v-if="lastError" class="game-toast" role="alert">{{ lastError }}</div>
     <div v-if="showRotationOverlay" class="rotation-overlay" role="status">
       <span class="rotation-icon" aria-hidden="true">↻</span>
