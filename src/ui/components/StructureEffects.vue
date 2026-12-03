@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { animationStep, heroes } from '../game/store';
 import { catalog } from '../game/catalog';
-import { artUrl } from '../cards/presentation';
+import CardArt from './CardArt.vue';
 import CardView from './CardView.vue';
 const data = computed(() => animationStep.value?.structure);
 const flight = computed(() => ['coinToss', 'coinFly', 'discoverAuto', 'discoverFly'].includes(animationStep.value?.kind ?? ''));
@@ -22,7 +22,7 @@ const fractures = computed(() => ['heroCrack', 'heroShatter'].includes(animation
         <i v-for="ray in 8" :key="ray" class="hero-crack-ray" />
       </template>
       <template v-else>
-        <span v-for="fragment in 8" :key="fragment" class="hero-fragment"><img v-bind="{ src: artUrl(heroes[player]!.id) }" alt=""></span>
+        <div v-for="fragment in 8" :key="fragment" class="hero-fragment"><CardArt :card-id="heroes[player]!.id" /></div>
       </template>
     </div>
   </template>

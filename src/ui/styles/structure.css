@@ -47,11 +47,8 @@
   clip-path: polygon(40% 0, 100% 20%, 50% 48%, 90% 70%, 50% 100%, 0 65%, 30% 40%);
 }
 .hero-fragment { position: absolute; inset: var(--zero); }
-.hero-fragment img {
-  width: var(--full-size);
-  height: var(--full-size);
-  object-fit: cover;
-  object-position: var(--hero-art-position);
+.hero-fragment .card-art {
+  --art-position: var(--hero-art-position);
   border-radius: var(--oval-radius);
 }
 .hero-fragment:nth-child(1) { clip-path: polygon(50% 50%, 0 0, 50% 0); }

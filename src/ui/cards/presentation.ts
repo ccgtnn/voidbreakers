@@ -1,9 +1,10 @@
+import { getHero, type HeroDef } from '../../content/index';
 import type { CardDef } from '../../effects/index';
 
 /** Unknown/service cards deliberately have no URL so the view renders a fallback. */
 export function artUrl(id: string): string | undefined {
-  const hero = id === 'virgil' || id === 'soladris';
-  if (hero) return `${import.meta.env.BASE_URL}art/heroes/${id}.webp`;
+  const hero = getHero(id);
+  if (hero) return `${import.meta.env.BASE_URL}art/heroes/${hero.art}.webp`;
   if (/^power-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
     return `${import.meta.env.BASE_URL}art/powers/${id}.webp`;
   }
@@ -16,6 +17,8 @@ export function statColor(value: number, base: number): 'increased' | 'decreased
   return value > base ? 'increased' : value < base ? 'decreased' : 'base';
 }
 
-export function faction(card: CardDef): string {
-  return card.class === 'warrior' || card.class === 'mage' ? card.class : 'neutral';
+export function faction(entry: CardDef | HeroDef): string {
+  return entry.class === 'warrior' || entry.class === 'mage'
+    ? entry.class
+    : entry.faction ?? 'neutral';
 }
