@@ -1,6 +1,6 @@
 # Кирпичики, значения и EffectApi
 
-Кирпичики: damage/heal, gainArmor/loseArmor, draw, destroy, modifyStat, addKeyword, addStatus/removeStatus, summon, equipWeapon, createCard, destroyWeapon, if, addTrigger, discover.
+Кирпичики: damage/heal, gainArmor/loseArmor, draw, destroy, modifyStat, addKeyword, addStatus/removeStatus, transform, summon, equipWeapon, createCard, destroyWeapon, if, addTrigger, discover.
 
 Value: число, armor (multiplier → округление вниз → max), count (число уникальных целей × multiplier, затем max; multiplier по умолчанию 1, без округления), counter (имя определяет счётчик матча/хода). Значения вычисляются перед каждым кирпичиком; if проверяет chosenTarget → eventTarget → source; counterAtLeast — свой счётчик.
 
@@ -15,3 +15,6 @@ validateCard с lookup(id) → CardDef | undefined проверяет, что к
 
 addKeyword {target, keyword, duration} → api.addKeyword: выдаёт существу KeywordName, включая простой spellDamage (+1). Числовой spellDamage остаётся врождённым Keyword или stat. Герои/карты не получают слово; сроки, расход и немота — engine.
 Condition countAtLeast {filter, value} считает уникальные сущности относительно context.player и сравнивает число с value (≥). В if/else исполняется ровно одна ветвь с общей chosenTarget; условный урон 5/3 — один damage, поэтому щит поглощает весь удар.
+
+CardDef.overload — целое неотрицательное число кристаллов на следующий ход владельца. Накопление и блокировка — engine.
+transform {target, cardId} вызывает api.transform для разрешённых целей. summon {pool, count?, distinct?} вызывает api.summonFromPool для каждого призыва; count по умолчанию 1, случайность и проверка стола — engine. С lookup validateCard требует существующий minion для transform.cardId и каждого id summon.pool, в том числе во вложенных списках.

@@ -18,6 +18,9 @@ export type MatchEvent =
   | { type: 'matchStarted'; firstPlayer: PlayerId }
   | { type: 'turnStarted'; player: PlayerId; turn: number }
   | { type: 'manaGained'; player: PlayerId; amount: number; manaCrystals: number }
+  | { type: 'overloaded'; player: PlayerId; amount: number }
+  | { type: 'manaLocked'; player: PlayerId; amount: number }
+  | { type: 'minionTransformed'; target: EntityRef; fromInstanceId: number; fromCardId: string; toCardId: string }
   | { type: 'cardDrawn'; player: PlayerId; card: CardInstance }
   | { type: 'cardBurned'; player: PlayerId; card: CardInstance }
   | { type: 'cardCreated'; player: PlayerId; zone: 'hand' | 'deck'; card: CardInstance }

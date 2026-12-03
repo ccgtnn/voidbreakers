@@ -25,5 +25,6 @@ export function describeCard(card: CardDef, lookup?: (cardId: string) => CardDef
     const text = describeAbility(ability, { lookup, sourceType: card.type });
     if (text) parts.push(text);
   }
+  if (card.overload) parts.push(`Перегрузка: (${card.overload}).`);
   return parts.join(' ');
 }

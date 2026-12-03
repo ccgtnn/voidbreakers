@@ -25,6 +25,7 @@ export interface CardDef {
   name: string;
   type: CardType;
   cost: number;
+  overload?: number;
   class: CardClass;
   tribes?: Tribe[];
   faction?: string;

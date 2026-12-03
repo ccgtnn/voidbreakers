@@ -9,3 +9,5 @@ beforeAttack соответствует attackDeclared: who — атакующи
 
 Trigger.tribe?: Tribe ограничивает субъект события по определению карты (не eventTarget). Совмещается с who/whose/targetKind; minionDied использует cardId события после удаления существа. «Падальщик»: on: minionDied, who: friendly, whose: friendly, tribe: beast; погибший источник уже отсутствует среди активных источников.
 Aura — union: {stat, op, value, scope, condition?} | {keyword, scope, condition?}; keyword-вариант не содержит stat/op/value. resolveAuraTargets одинаков для обоих вариантов, исполнение — engine.
+
+Aura.scope {adjacentToSource: true} выбирает соседей существа-источника через общий фильтр. Состав соседей определяется позицией при каждом пересчёте в engine.

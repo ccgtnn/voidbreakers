@@ -4,6 +4,8 @@ const labels: Record<MatchEvent['type'], string> = {
   statusGained: 'Получено:', statusLost: 'Снято:',
   matchStarted: '⚑ Матч', turnStarted: '▶ Ход', turnEnded: '■ Конец хода',
   mulliganOffered: '↻ Выбор руки', mulliganDone: '✓ Рука готова',
+  overloaded: '◈ Перегрузка', manaLocked: '◈ Мана заблокирована',
+  minionTransformed: '✧ Превращение',
   manaGained: '◈ Мана', cardDrawn: '▣ Добор', cardBurned: '♨ Карта сгорела',
   cardCreated: '✧ Новая карта', fatigueDamage: '☠ Усталость', heroDamaged: '♥ Урон герою',
   shieldPopped: '◇ Щит снят', minionDamaged: '⚔ Урон', healed: '✚ Лечение',

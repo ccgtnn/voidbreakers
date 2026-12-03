@@ -22,7 +22,9 @@ export type Effect =
   | { type: 'addStatus'; target: TargetSpec; status: StatusName; duration: Duration }
   | { type: 'removeStatus'; target: TargetSpec; status: StatusName }
   | { type: 'equipWeapon'; cardId: string }
-  | { type: 'summon'; cardId: string; count: Value }
+  | { type: 'transform'; target: TargetSpec; cardId: string }
+  | { type: 'summon'; cardId: string; count: Value; pool?: never; distinct?: never }
+  | { type: 'summon'; pool: readonly string[]; count?: Value; distinct?: boolean; cardId?: never }
   | ({ type: 'createCard'; zone: 'hand' | 'deck'; position?: CardPosition } & CardCreation)
   | { type: 'destroyWeapon'; side: Side }
   | { type: 'addTrigger'; ability: Ability; owner: 'source' | 'player'; once: boolean }

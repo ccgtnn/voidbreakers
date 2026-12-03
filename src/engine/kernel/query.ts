@@ -40,6 +40,7 @@ function matches(entity: ResolvedEntity, filter: Filter, player: PlayerId,
   if ((ref.zone ?? 'board') !== (filter.zone ?? 'board')) return false;
   if (filter.excludeSource && sameEntity(ref, source)) return false;
   if (filter.adjacentTo && !adjacent(state, ref, filter.adjacentTo)) return false;
+  if (filter.adjacentToSource && !adjacent(state, ref, source)) return false;
   const card = 'cardId' in value ? catalog.get(value.cardId) : undefined;
   if (filter.tribe && (card?.type !== 'minion' || !card.tribes?.includes(filter.tribe))) return false;
   if (filter.cardType && card?.type !== filter.cardType) return false;

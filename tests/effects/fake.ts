@@ -79,7 +79,9 @@ export class FakeApi implements EffectApi {
     return this.entities.find(({ ref }) => same(ref, target))?.statuses?.includes(status) ?? false;
   }
   equipWeapon(...args: Parameters<EffectApi['equipWeapon']>): void { this.calls.push(['equipWeapon', ...args]); }
+  transform(...args: Parameters<EffectApi['transform']>): void { this.calls.push(['transform', ...args]); }
   summon(...args: Parameters<EffectApi['summon']>): void { this.calls.push(['summon', ...args]); }
+  summonFromPool(...args: Parameters<EffectApi['summonFromPool']>): void { this.calls.push(['summonFromPool', ...args]); }
   createCard(...args: Parameters<EffectApi['createCard']>): void { this.calls.push(['createCard', ...args]); }
   destroyWeapon(...args: Parameters<EffectApi['destroyWeapon']>): void { this.calls.push(['destroyWeapon', ...args]); }
   spellDamage(player: PlayerId): number {

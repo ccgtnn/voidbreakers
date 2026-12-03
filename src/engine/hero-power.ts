@@ -1,6 +1,6 @@
 import { runEffects } from '../effects/index';
 import type { EffectContext, EntityRef } from '../effects/index';
-import type { MatchState, PlayerId } from './state';
+import { availableMana, type MatchState, type PlayerId } from './state';
 import type { CardCatalog } from './entities/types';
 import type { MatchEvent } from './events';
 import { createEffectApi } from './kernel/index';
@@ -23,7 +23,7 @@ export function heroPowerError(state: MatchState, action: HeroPowerAction, catal
   if (owner.heroPower.usedThisTurn) return 'Hero power already used';
   const definition = catalog.get(owner.heroPower.cardId);
   if (definition?.type !== 'heroPower') return 'Invalid hero power';
-  if (getStat(owner.stats.heroPowerCost) > owner.manaCrystals + getStat(owner.stats.tempMana) - owner.manaSpent) {
+  if (getStat(owner.stats.heroPowerCost) > availableMana(owner)) {
     return 'Not enough mana';
   }
   return targetError(state, definition, powerContext(state, action, catalog), action.target, false);

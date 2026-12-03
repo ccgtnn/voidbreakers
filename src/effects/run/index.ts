@@ -5,6 +5,7 @@ import { damage, destroy, heal } from './combat';
 import { addKeyword, addStatus, modifyStat, removeStatus } from './modifiers';
 import { createCard, equipWeapon, destroyWeapon, draw, gainArmor, loseArmor, summon } from './resources';
 import { matchesCondition } from './values';
+import { resolveTargets } from './targets';
 import { addTrigger } from './triggers';
 
 export class UnsupportedEffectError extends Error {
@@ -18,6 +19,11 @@ export class UnsupportedEffectError extends Error {
 export const effectHandlers: EffectHandlers = Object.freeze({
   damage, heal, gainArmor, loseArmor, draw, destroy, modifyStat, addKeyword, addStatus, removeStatus,
   summon, equipWeapon, createCard, destroyWeapon, addTrigger,
+  transform: (effect, context) => {
+    for (const target of resolveTargets(effect.target, context)) {
+      context.api.transform(target, effect.cardId);
+    }
+  },
   if: (effect, context, run) => {
     run(matchesCondition(effect.condition, context) ? effect.then : effect.else ?? [], context);
   },
