@@ -27,7 +27,7 @@ function openDiscoverBeforeExpiry() {
     skipAnimations();
   }
   const cancelSelection = vi.fn();
-  const reading = scope.run(() => useBattleTimer(cancelSelection))!;
+  const reading = scope.run(() => useBattleTimer(cancelSelection, () => false))!;
   vi.advanceTimersByTime(59_000);
   const player = match.value.activePlayer, turn = match.value.turn;
   const api = createEffectApi(match.value, catalog, []);
@@ -83,7 +83,7 @@ test('timeout finishes the discover flight before ending the turn, exactly once'
 test('mulligan dealing and the next player opening never start a turn timer', () => {
   newMatch('hot-seat');
   const cancelSelection = vi.fn();
-  const reading = scope.run(() => useBattleTimer(cancelSelection))!;
+  const reading = scope.run(() => useBattleTimer(cancelSelection, () => false))!;
   for (let opening = 0; opening < 2; opening++) {
     presentChoice();
     expect(animationStep.value?.kind).toBe('mulliganDeal');

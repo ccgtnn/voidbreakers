@@ -4,7 +4,7 @@ import { artUrl, faction, statColor } from '../../src/ui/cards/presentation';
 
 const base = import.meta.env.BASE_URL;
 describe('art URLs respect the deployment base', () => {
-  it.each(['warrior-01', 'mage-06', 'neutral-18'])('maps card %s', (id) => {
+  it.each(['warrior-01', 'mage-06', 'neutral-18', 'paladin-02', 'rogue-t01'])('maps card %s', (id) => {
     const [faction, number] = id.split('-');
     expect(artUrl(id)).toBe(`${base}art/cards/${faction}/${number}.webp`);
   });
@@ -14,7 +14,7 @@ describe('art URLs respect the deployment base', () => {
   it.each(['power-virgil', 'power-soladris', 'power-unknown', 'power-future-hero'])('maps hero power %s', (id) => {
     expect(artUrl(id)).toBe(`${base}art/powers/${id}.webp`);
   });
-  it.each(['unknown', 'power-', 'power-../virgil', 'power-virgil/extra', 'coin', '', 'warrior-1', 'other-01', '../mage-06', 'mage-06/extra'])('%s uses a fallback', (id) => {
+  it.each(['unknown', 'power-', 'power-../virgil', 'power-virgil/extra', 'coin', '', 'warrior-1', '../mage-06', 'mage-06/extra'])('%s uses a fallback', (id) => {
     expect(artUrl(id)).toBeUndefined();
   });
 });

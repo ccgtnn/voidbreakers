@@ -24,7 +24,7 @@ test.each([0, 0.5, 0.99])('discover uses legal actions and injected random %s, t
   });
   const cancelSelection = vi.fn();
   const timeout = createTurnTimeout({ read: () => state, catalog, act, random: () => random,
-    isAnimating: () => busy, isCurrent: () => state.turn === 3, cancelSelection });
+    isAnimating: () => busy, isCurrent: () => state.turn === 3, cancelSelection, onFailure: vi.fn() });
   timeout.start(); timeout.start();
   expect(cancelSelection).toHaveBeenCalledOnce();
   vi.advanceTimersByTime(10_000); expect(act).not.toHaveBeenCalled();
@@ -44,9 +44,19 @@ test.each(['stop', 'stale'] as const)('pending timeout is cancelled by %s', reas
   const act = vi.fn(), state = ready();
   let current = true;
   const timeout = createTurnTimeout({ read: () => state, catalog, act, random: () => 0,
-    cancelSelection: vi.fn(), isAnimating: () => true, isCurrent: () => current });
+    cancelSelection: vi.fn(), isAnimating: () => true, isCurrent: () => current, onFailure: vi.fn() });
   timeout.start();
   if (reason === 'stop') timeout.stop(); else current = false;
   vi.advanceTimersByTime(5000);
   expect(act).not.toHaveBeenCalled(); expect(vi.getTimerCount()).toBe(0);
+});
+
+test('reports when no legal timeout action exists', () => {
+  const state = ready(), act = vi.fn(), onFailure = vi.fn();
+  state.pendingChoices.push({ kind: 'mulligan', player: 0 });
+  const timeout = createTurnTimeout({ read: () => state, catalog, act, random: () => 0,
+    cancelSelection: vi.fn(), isAnimating: () => false, isCurrent: () => true, onFailure });
+  timeout.start();
+  expect(act).not.toHaveBeenCalled();
+  expect(onFailure).toHaveBeenCalledExactlyOnceWith('no action');
 });

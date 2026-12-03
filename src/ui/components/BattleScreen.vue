@@ -24,12 +24,12 @@ import { handCard } from '../game/selectors';
 
 const handoff = ref(mode.value === 'hot-seat');
 const { input, cancelSelection } = provideControls(handoff);
-const turnTimer = useBattleTimer(cancelSelection);
 function restart() {
   handoff.value = mode.value === 'hot-seat';
   restartMatch();
 }
 watch(viewer, () => { handoff.value = mode.value === 'hot-seat' && match.value.winner === null; }, { flush: 'sync' });
+const turnTimer = useBattleTimer(cancelSelection, () => handoff.value);
 const sides = computed(() => battleSides(match.value, actions.value, heroes, viewer.value).map(entry => {
   const hand = structureHand(match.value, logical.value, entry.id, animationCompletedSteps.value);
   return { ...entry, hand: entry.side === 'player' ? hand.map(c => handCard(c, actions.value)) : [], count: hand.length,
