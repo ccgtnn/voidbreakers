@@ -1,5 +1,5 @@
 export { getStat } from './stats';
-export { hasProperty } from './entities/properties';
+export { hasProperty, activeKeywords } from './entities/properties';
 export type { Stat, Modifier } from './stats';
 export { createMatchState, getHeroHealth } from './state';
 export type { MatchState, PlayerState, PlayerStats, HeroState, CardInstance, PlayerId, Winner } from './state';

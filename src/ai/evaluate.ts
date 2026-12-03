@@ -1,4 +1,4 @@
-import { getHeroHealth, getMinionHealth, getStat, hasProperty } from '../engine/index';
+import { getHeroHealth, getMinionHealth, getStat, hasProperty, activeKeywords } from '../engine/index';
 import type { CardCatalog, MatchState, PlayerId, PlayerState } from '../engine/index';
 import { DEFAULT_WEIGHTS } from './weights';
 import type { Weights } from './weights';
@@ -18,18 +18,8 @@ export function evaluate(state: MatchState, catalog: CardCatalog, player: Player
       value += getStat(minion.stats.attack) * weights.minionAttack
         + getMinionHealth(minion) * weights.minionHealth + weights.minionAlive
         - Math.max(0, getStat(minion.stats.attack)) * minion.attacksThisTurn * weights.spentAttack;
-      const cardKeywords = catalog.get(minion.cardId)?.keywords ?? [];
-      const names = new Set([...cardKeywords.map((keyword) =>
-        typeof keyword === 'string' ? keyword : keyword.type),
-        ...minion.statuses.map((entry) => entry.status)]);
-      // CardDef supplies numeric amounts; hasProperty also sees effect statuses.
-      for (const name of names) {
-        if (!(name in weights) || !hasProperty(minion, name)) continue;
-        const matching = cardKeywords.filter((keyword) =>
-          (typeof keyword === 'string' ? keyword : keyword.type) === name);
-        const amount = matching.length ? matching.reduce((sum, keyword) =>
-          sum + (typeof keyword === 'string' ? 1 : keyword.amount), 0) : 1;
-        value += weights[name as keyof Weights] * amount;
+      for (const [name, amount] of activeKeywords(minion)) {
+        if (name in weights) value += weights[name as keyof Weights] * amount;
       }
     }
     value += getStat(owner.hero.stats.attack) * weights.weapon;

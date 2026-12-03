@@ -72,7 +72,7 @@ export function conditionText(condition: Condition): string {
   return condition.type === 'counterAtLeast'
     ? `ваш счётчик «${condition.name}» не меньше ${condition.value}`
     : condition.filter.status === 'frozen' && Object.keys(condition.filter).length === 1
-      ? 'персонаж заморожен' : `цель подходит: ${filterText(condition.filter)}`;
+      ? 'персонаж заморожен' : `цель — ${filterText(condition.filter, 'nominative')}`;
 }
 
 export function resourceText(value: Value, noun: 'здоровья' | 'брони'): string {

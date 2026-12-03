@@ -6,7 +6,7 @@
 
 - Действия: `dispatch`, `createMatchState`, `legalActions`, `createEffectApi`; типы `Action`, `DispatchResult`, `StartMatchAction`, `PlayCardAction`, `AttackAction`, `HeroPowerAction`, `ChoiceAction`, `PendingChoice`, `MatchEvent`.
 - Состояние и сущности: `createCardInstance`, `createMinion`, `getHeroHealth`, `getMinionHealth`; типы `MatchState`, `PlayerState`, `PlayerStats`, `HeroState`, `CardInstance`, `PlayerId`, `Winner`, `CardCatalog`, `EntityStats`, `MinionState`, `WeaponState`, `StoredStatus`, `RegisteredTrigger`.
-- Характеристики: `getStat`, `createStat`, `hasProperty`; типы `Stat`, `Modifier`.
+- Характеристики: `getStat`, `createStat`, `hasProperty`, `activeKeywords`; типы `Stat`, `Modifier`.
 
 ## Главные инварианты и правила
 

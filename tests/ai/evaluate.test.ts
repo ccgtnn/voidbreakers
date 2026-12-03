@@ -58,3 +58,20 @@ test('weight overrides affect selection without changing defaults', () => {
   expect(chooseAction(state, catalog, 0, { weights: { heroHealth: 0, lethalThreat: 0 } }).type).toBe('endTurn');
   expect(DEFAULT_WEIGHTS.heroHealth).toBe(1);
 });
+
+test('granted and aura keywords score like intrinsic ones, with additive spellDamage', () => {
+  const state = ready();
+  const minion = unit(state, 0, 2, 3);
+  minion.keywords = ['taunt', 'divineShield', { type: 'spellDamage', amount: 3 }];
+  const intrinsic = evaluate(state, catalog, 0);
+  minion.keywords = [{ type: 'spellDamage', amount: 1 }];
+  minion.grantedKeywords = [
+    { keyword: 'taunt', duration: 'permanent', source: { kind: 'hero', player: 0 } },
+    { keyword: 'spellDamage', duration: 'permanent', source: { kind: 'hero', player: 0 } },
+  ];
+  minion.auraKeywords = [{ id: 'shield', keyword: 'divineShield' }, { id: 'spell', keyword: 'spellDamage' }];
+  expect(evaluate(state, catalog, 0)).toBe(intrinsic);
+  expect(createEffectApi(state, catalog, []).spellDamage(0)).toBe(3);
+  minion.auraKeywords[0]!.consumed = true;
+  expect(evaluate(state, catalog, 0)).toBe(intrinsic - DEFAULT_WEIGHTS.divineShield);
+});
