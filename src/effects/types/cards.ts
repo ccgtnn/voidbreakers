@@ -15,8 +15,9 @@ export interface Trigger {
   activeIn?: Zone[];
 }
 export interface Ability { trigger: Trigger; effects: Effect[] }
-export type Aura = ({ stat: StatName; op: StatOp; value: Value; keyword?: never }
-  | { keyword: KeywordName; stat?: never; op?: never; value?: never }) & {
+export type Aura = ({ stat: StatName; op: StatOp; value: Value; keyword?: never; status?: never }
+  | { keyword: KeywordName; stat?: never; op?: never; value?: never; status?: never }
+  | { status: 'immune'; stat?: never; op?: never; value?: never; keyword?: never }) & {
   scope: Filter | 'source';
   condition?: 'whileDamaged' | 'opponentTurn';
 }

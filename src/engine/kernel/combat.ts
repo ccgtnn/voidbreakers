@@ -5,6 +5,7 @@ import type { EffectApi } from '../../effects/index';
 import { resolveEntity } from '../entities/resolve';
 import { destroyWeapon } from '../deaths';
 import { damageHero } from '../damage';
+import { invalidateSourceStatusAuras } from '../auras/statuses';
 import type { KernelContext } from './context';
 import { quantity } from './context';
 
@@ -15,7 +16,7 @@ export function combatOperations({ state, catalog, events, deferWinner, sourceTy
       amount = quantity(amount);
       if (!entity || !amount) return;
       if ((entity.kind === 'hero' || entity.kind === 'minion')
-          && entity.value.statuses.some((entry) => entry.status === 'immune')) return;
+          && hasProperty(entity.value, 'immune')) return;
       if (entity.kind !== 'hero' && entity.kind !== 'minion') return;
       if (hasProperty(entity.value, 'divineShield')) {
         removeProperty(entity.value, target, 'divineShield', 'consumed', events);
@@ -37,6 +38,7 @@ export function combatOperations({ state, catalog, events, deferWinner, sourceTy
         ? owner.board.find((minion) => minion.instanceId === source.instanceId)
         : source.kind === 'hero' ? { ...owner.hero, keywords: weaponKeywords } : undefined;
       if (sourceType !== 'heroPower' && origin && hasProperty(origin, 'poisonous') && entity.kind === 'minion') entity.value.destroyed = true;
+      if (entity.kind === 'minion') invalidateSourceStatusAuras(state, entity.value);
       if (sourceType !== 'heroPower' && origin && hasProperty(origin, 'lifesteal')) (lifesteal ?? operations.heal)({ kind: 'hero', player: source.player }, amount);
     },
     heal(target, amount) {
@@ -56,6 +58,7 @@ export function combatOperations({ state, catalog, events, deferWinner, sourceTy
       if (entity.kind === 'weapon') {
         destroyWeapon(state, target.player, events);
       } else entity.value.destroyed = true;
+      if (entity.kind === 'minion' || entity.kind === 'weapon') invalidateSourceStatusAuras(state, entity.value);
     },
   };
   return operations;

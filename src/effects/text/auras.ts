@@ -12,7 +12,13 @@ export function describeAuras(auras: readonly Aura[]): string[] {
     const next = auras[i + 1];
     const condition = aura.condition === 'whileDamaged' ? 'Пока это существо ранено, '
       : aura.condition === 'opponentTurn' ? 'Во время хода противника ' : '';
-    const subject = aura.scope === 'source' ? 'это существо' : filterText(aura.scope, 'nominative', true);
+    const singular = aura.scope === 'source' || (aura.status !== undefined && aura.scope.kind === 'hero'
+      && (aura.scope.side === 'friendly' || aura.scope.side === 'enemy'));
+    const subject = aura.scope === 'source' ? 'это существо' : filterText(aura.scope, 'nominative', !singular);
+    if (aura.status !== undefined) {
+      parts.push(sentence(`${condition}${subject} ${singular ? 'обладает' : 'обладают'} Неуязвимостью`));
+      continue;
+    }
     const verb = aura.scope === 'source' ? 'получает' : 'получают';
     if (aura.keyword !== undefined) {
       parts.push(sentence(`${condition}${subject} ${aura.scope === 'source' ? 'обладает' : 'обладают'} ${keywordText(aura.keyword, true)}`));
