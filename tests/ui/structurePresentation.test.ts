@@ -63,7 +63,7 @@ it('scales choice stagger and manual selection by .2 and skip never replays canc
   const chosen: MatchEvent[] = [{ type: 'discoverChosen', player: 0, index: 0, cardId: 'warrior-01' }];
   const steps = buildAnimationQueue(chosen, true, { before: state, after: state, viewer: 0 });
   expect(steps.map(s => [s.kind, s.duration])).toEqual([['discoverPick', 60]]);
-  const playback = createAnimationPlayback(state);
+  const playback = createAnimationPlayback(state, () => 1);
   playback.startSteps(state, state, steps);
   playback.skip();
   expect(vi.getTimerCount()).toBe(0);

@@ -17,7 +17,7 @@ function combat() {
   return { before, result: run(before, { type: 'attack', player: 0, attacker, defender }) };
 }
 it('holds the same before snapshot through all phases and commits once', () => {
-  const { before, result } = combat(), playback = createAnimationPlayback(before);
+  const { before, result } = combat(), playback = createAnimationPlayback(before, () => 1);
   playback.start(before, result.state, result.events);
   expect(playback.step.value?.kind).toBe('attack');
   vi.advanceTimersByTime(350);
@@ -33,7 +33,7 @@ it('holds the same before snapshot through all phases and commits once', () => {
   expect(vi.getTimerCount()).toBe(0);
 });
 it.each([500, 1600])('bot waits for queue %i ms to finish and then pauses 700 ms', duration => {
-  const { before, result } = combat(), playback = createAnimationPlayback(before);
+  const { before, result } = combat(), playback = createAnimationPlayback(before, () => 1);
   const events = duration === 500 ? result.events.filter(e => e.type === 'minionDamaged') : result.events;
   playback.start(before, result.state, events);
   vi.spyOn(ai, 'chooseAction').mockReturnValue({ type: 'endTurn', player: 0 });

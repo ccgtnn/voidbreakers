@@ -3,7 +3,7 @@ import StructureEffects from './StructureEffects.vue';
 import CastEffects from './CastEffects.vue';
 import MechanicEffects from './MechanicEffects.vue';
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { animationStep, reducedMotion } from '../game/store';
+import { animationStep, reducedMotion, skipAnimations } from '../game/store';
 import { animateStep } from '../game/animateStep';
 const layer = ref<HTMLElement>();
 let stop = () => {};
@@ -20,7 +20,7 @@ onMounted(() => { layer.value?.parentElement?.style.setProperty('--animation-ste
 watch(animationStep, step => {
   layer.value?.parentElement?.style.setProperty('--animation-step-ms', `${step?.duration ?? 0}ms`);
 }, { flush: 'post' });
-onBeforeUnmount(() => { generation++; stop(); });
+onBeforeUnmount(() => { generation++; stop(); skipAnimations(); });
 </script>
 <template><div ref="layer" class="animation-layer" aria-hidden="true"><MechanicEffects /><CastEffects /><StructureEffects /></div></template>
 <style src="../styles/animations.css" />

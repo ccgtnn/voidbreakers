@@ -8,7 +8,7 @@ import { animateMatchEnd } from './animateMatchEnd';
 export function animateStructure(scene: HTMLElement, step: AnimationStep, reduced: boolean) {
   const data = step.structure;
   if (!data) return () => {};
-  const g = structureGeometry(scene), factor = motionFactor(reduced);
+  const g = structureGeometry(scene), factor = motionFactor(reduced, step.speed);
   const { number, find, box, place, play } = g;
   const handTarget = (player: PlayerId, cardId: string, instanceId?: number) => {
     const own = player === shownViewer.value, hand = match.value.players[player].hand;

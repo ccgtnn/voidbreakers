@@ -13,7 +13,7 @@ function fixture() {
   before.players[1].board[0]!.damage = getStat(before.players[1].board[0]!.stats.health) - 1;
   const result = play(before, 'mage-06', { target });
   const state = shallowRef(before), events = shallowRef<MatchEvent[]>([]);
-  const playback = createAnimationPlayback(before), scope = effectScope();
+  const playback = createAnimationPlayback(before, () => 1), scope = effectScope();
   const history = scope.run(() => useHistory(state, events, playback.busy))!;
   playback.start(before, result.state, result.events);
   state.value = result.state; events.value = result.events;

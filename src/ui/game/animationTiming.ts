@@ -11,4 +11,5 @@ export const ANIMATION_MS = {
   coinToss: 900, coinFly: 300, discoverEnter: 250, discoverPick: 300, discoverDismiss: 150,
   discoverAuto: 250, discoverFly: 300, heroCrack: 400, heroShatter: 800, resultBanner: 800, resultButtons: 250,
   move: 150, banner: 800, botPause: 700 } as const;
-export const motionFactor = (reduced: boolean) => reduced ? .2 : 1;
+export const speedDuration = (base: number, speed = 1) => base / speed;
+export const motionFactor = (reduced: boolean, speed = 1) => speedDuration(reduced ? .2 : 1, speed);

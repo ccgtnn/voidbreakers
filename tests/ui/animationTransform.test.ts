@@ -38,7 +38,7 @@ it.each([0, 1] as const)('maps the old slot to the new character on side %i, wit
 });
 it('plays repeated transforms, then impact, retaining intermediate identities absent from after', () => {
   const { before, after, events, first, target } = fixture(1, true);
-  const playback = createAnimationPlayback(before);
+  const playback = createAnimationPlayback(before, () => 1);
   playback.start(before, after, events);
   const rows = () => projectBoardTokens(playback.shown.value.players[1].board.map(m => boardMinion(m, [])),
     1, after, playback.completed.value, playback.step.value?.items ?? []);
@@ -58,7 +58,7 @@ it('plays repeated transforms, then impact, retaining intermediate identities ab
 });
 it.each([0, ANIMATION_MS.transform])('skip at %i ms commits after and clears every timer', elapsed => {
   const { before, after, events } = fixture();
-  const playback = createAnimationPlayback(before);
+  const playback = createAnimationPlayback(before, () => 1);
   playback.start(before, after, events);
   vi.advanceTimersByTime(elapsed);
   playback.skip();
@@ -71,7 +71,7 @@ it.each([0, ANIMATION_MS.transform])('skip at %i ms commits after and clears eve
 });
 it('finishes with reduced motion and without a mounted animation renderer', () => {
   const { before, after, events } = fixture();
-  const playback = createAnimationPlayback(before);
+  const playback = createAnimationPlayback(before, () => 1);
   playback.start(before, after, events, true);
   expect(playback.step.value?.duration).toBe(60);
   vi.advanceTimersByTime((ANIMATION_MS.transform + ANIMATION_MS.impact) * .2);
