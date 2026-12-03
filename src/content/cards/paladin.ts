@@ -28,7 +28,7 @@ export const paladinCards: CardDef[] = [
   },
   {
     id: 'paladin-05', name: 'Усмирение разлома', type: 'spell', cost: 2,
-    class: 'paladin', faction: 'protectorate', rarity: 'common', keywords: [], auras: [],
+    class: 'paladin', faction: 'protectorate', rarity: 'rare', keywords: [], auras: [],
     abilities: [{ trigger: { on: 'spell' }, effects: [
       { type: 'modifyStat', target: { type: 'all', filter: { side: 'any', kind: 'minion' } },
         stat: 'health', op: 'set', value: 1, duration: 'permanent' },
@@ -42,7 +42,7 @@ export const paladinCards: CardDef[] = [
   },
   {
     id: 'paladin-07', name: 'Призыв клятвы', type: 'spell', cost: 3,
-    class: 'paladin', faction: 'protectorate', rarity: 'common', keywords: [], auras: [],
+    class: 'paladin', faction: 'protectorate', rarity: 'rare', keywords: [], auras: [],
     abilities: [{ trigger: { on: 'spell' }, effects: [
       { type: 'summon', cardId: 'paladin-15', count: 3 },
       { type: 'equipWeapon', cardId: 'paladin-03' },
@@ -51,7 +51,7 @@ export const paladinCards: CardDef[] = [
   },
   {
     id: 'paladin-08', name: 'Инквизитор-миротворец', type: 'minion', cost: 3, attack: 3, health: 3,
-    class: 'paladin', faction: 'protectorate', rarity: 'common', keywords: [], auras: [],
+    class: 'paladin', faction: 'protectorate', rarity: 'rare', keywords: [], auras: [],
     abilities: [{ trigger: { on: 'battlecry' }, effects: [
       { type: 'modifyStat', target: { type: 'chosen', filter: { side: 'enemy', kind: 'minion' } },
         stat: 'attack', op: 'set', value: 1, duration: 'permanent' },
