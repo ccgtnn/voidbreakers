@@ -18,6 +18,8 @@ const nouns = {
 } as const;
 const cases: Record<Case, number> = { accusative: 0, dative: 1, nominative: 2, genitive: 3 };
 const adjectives = {
+  adjacent: ['соседнее', 'соседнему', 'соседнее', 'соседнего', 'соседних', 'соседним', 'соседние', 'соседних'],
+  chosen: ['выбранное', 'выбранному', 'выбранное', 'выбранного', 'выбранных', 'выбранным', 'выбранные', 'выбранных'],
   enemy: ['вражеское', 'вражескому', 'вражеское', 'вражеского', 'вражеских', 'вражеским', 'вражеские', 'вражеских'],
   friendly: ['ваше', 'вашему', 'ваше', 'вашего', 'ваших', 'вашим', 'ваши', 'ваших'],
   damaged: ['раненое', 'раненому', 'раненое', 'раненого', 'раненых', 'раненым', 'раненые', 'раненых'],
@@ -29,12 +31,16 @@ function adjective(name: keyof typeof adjectives, index: number, kind: keyof typ
   const word = adjectives[name][index]!;
   if (index >= 4 || kind === 'minion' || kind === 'spell' || kind === 'weapon') return word;
   const feminine = {
+    adjacent: ['соседнюю', 'соседней', 'соседняя', 'соседней'],
+    chosen: ['выбранную', 'выбранной', 'выбранная', 'выбранной'],
     enemy: ['вражескую', 'вражеской', 'вражеская', 'вражеской'],
     friendly: ['вашу', 'вашей', 'ваша', 'вашей'],
     damaged: ['раненую', 'раненой', 'раненая', 'раненой'],
     frozen: ['замороженную', 'замороженной', 'замороженная', 'замороженной'],
   };
   const masculine = {
+    adjacent: ['соседнего', 'соседнему', 'соседний', 'соседнего'],
+    chosen: ['выбранного', 'выбранному', 'выбранный', 'выбранного'],
     enemy: ['вражеского', 'вражескому', 'вражеский', 'вражеского'],
     friendly: ['вашего', 'вашему', 'ваш', 'вашего'],
     damaged: ['раненого', 'раненому', 'раненый', 'раненого'],
@@ -45,7 +51,7 @@ function adjective(name: keyof typeof adjectives, index: number, kind: keyof typ
 }
 
 export const filterKind = (filter: Filter) => filter.tribe ?? (filter.kind === 'card' && filter.cardType
-  ? filter.cardType : filter.kind ?? 'character');
+  ? filter.cardType : filter.kind ?? (filter.adjacentToSource ? 'minion' : 'character'));
 const isAnimate = (kind: string): boolean => ['minion', 'hero', 'character', 'player', 'beast'].includes(kind);
 
 export function eachText(filter: Filter): string {
@@ -59,6 +65,7 @@ export function filterText(filter: Filter, grammaticalCase: Case = 'dative', plu
   const kind = filterKind(filter);
   const index = cases[grammaticalCase] + (plural ? 4 : 0);
   const words: string[] = [];
+  if (filter.adjacentToSource) words.push(adjective('adjacent', index, kind));
   const simpleNotFrozen = filter.not?.status === 'frozen' && Object.keys(filter.not).length === 1;
   if (filter.damaged !== undefined) words.push(`${filter.damaged ? '' : 'не'}${adjective('damaged', index, kind)}`);
   if (filter.status === 'frozen' || simpleNotFrozen) words.push(`${simpleNotFrozen ? 'не' : ''}${adjective('frozen', index, kind)}`);
@@ -92,7 +99,7 @@ export function filterText(filter: Filter, grammaticalCase: Case = 'dative', plu
   return words.join(' ');
 }
 
-export function targetText(target: TargetSpec, grammaticalCase: Case = 'dative'): string {
+export function targetText(target: TargetSpec, grammaticalCase: Case = 'dative', showChosen = false): string {
   if (typeof target === 'string') {
     const labels: Record<typeof target, readonly string[]> = {
       source: ['это существо', 'этому существу', 'это существо', 'этого существа'],
@@ -126,7 +133,8 @@ export function targetText(target: TargetSpec, grammaticalCase: Case = 'dative')
     return `${plural ? `${target.count} ` : ''}${forms[index]} ${filterText(target.filter, grammaticalCase, plural)}`;
   }
   const kind = filterKind(target.filter);
-  const chosen = target.type !== 'chosen' || grammaticalCase !== 'genitive' ? ''
+  const chosen = showChosen ? `${adjective('chosen', cases[grammaticalCase], kind)} `
+    : target.type !== 'chosen' || grammaticalCase !== 'genitive' ? ''
     : kind === 'card' || kind === 'heroPower' ? 'выбранной ' : 'выбранного ';
   const base = `${chosen}${filterText(target.filter, grammaticalCase)}`;
   return target.type === 'chosenAndAdjacent'

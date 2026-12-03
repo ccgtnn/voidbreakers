@@ -49,7 +49,10 @@
 | Насыщение | minionDied + activeIn: ['hand']; новый Value sourceCounter и Effect transformCard |
 | Порча | cardPlayed + activeIn: ['hand']; новые Condition higherCost и Effect transformCard |
 | Навскидку | Новый Condition enteredHandThisTurn; история перемещений — engine |
-| Перегрузка | Новый StatName lockedMana + modifyStat nextTurn; блокировка — engine |
+| Перегрузка | CardDef.overload; сумма и блокировка маны на следующий ход — engine |
+| Превращение | transform {target, cardId}; замена существа на той же позиции — engine |
+| Случайный призыв из набора | summon {pool, count?, distinct?}; RNG и проверка стола — engine |
+| Аура соседям источника | Aura.scope {adjacentToSource: true}; позиции на столе — engine |
 | Задания | Новая Zone quest; триггеры/счётчики + новый Effect completeQuest |
 | Карты героя | Новый CardType hero + Effect replaceHero; операция engine |
 | Локации | Новый CardType location; активация, прочность и перезарядка — engine |

@@ -42,6 +42,7 @@ export interface Filter {
   excludeSource?: boolean;
   /** Board neighbours in engine order, excluding this entity itself. */
   adjacentTo?: EntityRef;
+  adjacentToSource?: true;
 }
 
 export type TargetSpec = 'source' | 'friendlyHero' | 'enemyHero'

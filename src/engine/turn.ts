@@ -47,6 +47,7 @@ export function resumeTurn(state: MatchState, events: MatchEvent[], settle: () =
       case 'firstTurn': beginTurn(state, events, settle); return;
       case 'endCleanup':
         state.turnContinuation = { phase: 'switchPlayer' };
+        if (owner.manaLocked !== undefined) delete owner.manaLocked;
         thawCharacters(state, events);
         expireTurn(state, events);
         break;
@@ -67,6 +68,11 @@ export function resumeTurn(state: MatchState, events: MatchEvent[], settle: () =
         owner.hero.attacksThisTurn = 0;
         for (const minion of owner.board) minion.attacksThisTurn = 0;
         events.push({ type: 'manaGained', player, amount: owner.manaCrystals - previous, manaCrystals: owner.manaCrystals });
+        if (owner.overloadPending) {
+          owner.manaLocked = owner.overloadPending;
+          delete owner.overloadPending;
+          events.push({ type: 'manaLocked', player, amount: owner.manaLocked });
+        }
         break;
       }
       case 'beginDraw':

@@ -12,6 +12,9 @@ const abilityContext = (ability: Ability): VisitContext => ({
 /** Validate list-local suspension points and targets unavailable to the player. */
 export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef | undefined): string[] {
   const errors: string[] = [];
+  if (card.overload !== undefined && (!Number.isSafeInteger(card.overload) || card.overload < 0)) {
+    errors.push(`${card.id}: overload must be a non-negative integer`);
+  }
   if (card.tribes !== undefined && card.type !== 'minion') errors.push(`${card.id}: tribes require a minion`);
   const visit = (effects: readonly Effect[], path: string, context: VisitContext): void => {
     effects.forEach((effect, index) => {
@@ -22,6 +25,13 @@ export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef
       }
       if (effect.type === 'equipWeapon' && lookup && lookup(effect.cardId)?.type !== 'weapon') {
         errors.push(`${location}: equipWeapon requires an existing weapon: ${effect.cardId}`);
+      }
+      const minionIds = effect.type === 'transform' ? [effect.cardId]
+        : effect.type === 'summon' ? effect.pool ?? [] : [];
+      if (lookup) for (const id of minionIds) {
+        if (lookup(id)?.type !== 'minion') {
+          errors.push(`${location}: ${effect.type} requires an existing minion: ${id}`);
+        }
       }
       if (effect.type === 'discover') {
         if (context.attackTrigger) {

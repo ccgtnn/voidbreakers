@@ -33,6 +33,8 @@ export interface PlayerState {
   heroPower: { cardId: string; usedThisTurn: boolean } | null;
   manaCrystals: number;
   manaSpent: number;
+  overloadPending?: number;
+  manaLocked?: number;
   stats: PlayerStats;
   deck: CardInstance[];
   hand: CardInstance[];
@@ -44,6 +46,11 @@ export interface PlayerState {
   counters: Record<string, number>;
   destroyed?: boolean;
 }
+export function availableMana(player: PlayerState): number {
+  return Math.max(0, player.manaCrystals + getStat(player.stats.tempMana)
+    - player.manaSpent - (player.manaLocked ?? 0));
+}
+
 export interface MatchState {
   pendingChoices: PendingChoice[];
   turnContinuation?: TurnContinuation;

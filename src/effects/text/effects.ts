@@ -5,7 +5,7 @@ import type { TargetSpec } from '../types/entities';
 import { filterText, singleSplitTarget, splitTargetText, targetText } from './targets';
 import { armorText, conditionText, countedText, modificationText, resourceText, setStatText, valueText } from './values';
 import { durationText, lowerFirst, sentence, signed, statusNames } from './words';
-import { summonText } from './summon';
+import { poolSummonText, summonText, transformText } from './summon';
 import { isSourceAttack, prefixEffects } from './triggers';
 
 export interface TextContext {
@@ -78,7 +78,9 @@ const handlers: TextHandlers = {
       ? ` ${card.attack}/${card.durability}` : '';
     return `Экипируйте ${card?.name ?? e.cardId}${stats}`;
   },
-  summon: (e, ctx) => summonText(e.count, e.cardId, ctx.lookup),
+  transform: (e, ctx) => transformText(targetText(e.target, 'accusative', true), e.cardId, ctx.lookup),
+  summon: (e, ctx) => e.pool ? poolSummonText(e.pool, e.count ?? 1, e.distinct ?? false, ctx.lookup)
+    : summonText(e.count, e.cardId, ctx.lookup),
   createCard: (e, ctx) => {
     const card = e.cardId === undefined ? `случайную карту из [${e.pool.join(', ')}]` : `карту «${ctx.lookup?.(e.cardId)?.name ?? e.cardId}»`;
     const position = e.position ? ` (${({ top: 'наверх', bottom: 'вниз', random: 'случайная позиция' })[e.position]})` : '';

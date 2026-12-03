@@ -13,10 +13,15 @@ export const announce: PlayStage = ({ state, action, card, definition, events })
     counters[name] = (counters[name] ?? 0) + 1;
   }
 };
-export const pay: PlayStage = ({ state, action, cost }) => {
+export const pay: PlayStage = ({ state, action, cost, definition, events }) => {
   const owner = state.players[action.player];
   owner.manaSpent += cost;
   owner.counters.manaSpentThisTurn = (owner.counters.manaSpentThisTurn ?? 0) + cost;
+  const amount = definition.overload ?? 0;
+  if (Number.isSafeInteger(amount) && amount > 0) {
+    owner.overloadPending = (owner.overloadPending ?? 0) + amount;
+    events.push({ type: 'overloaded', player: action.player, amount });
+  }
 };
 export const move: PlayStage = ({ state, action, card, definition, events, effect }) => {
   const owner = state.players[action.player];
