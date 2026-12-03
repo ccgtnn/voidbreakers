@@ -1,4 +1,6 @@
 import type { EntityRef, Trigger } from '../../effects/index';
+import type { MatchState } from '../state';
+import type { CardCatalog } from '../entities/types';
 import type { MatchEvent } from '../events';
 import { sameEntity } from '../entities/resolve';
 import type { TriggerSource } from './sources';
@@ -29,13 +31,21 @@ function signal(event: MatchEvent, on: Trigger['on']): Signal | undefined {
   }
 }
 
-export function matchTrigger(entry: TriggerSource, event: MatchEvent): { target?: EntityRef } | undefined {
+export function matchTrigger(entry: TriggerSource, event: MatchEvent, state: MatchState, catalog: CardCatalog): { target?: EntityRef } | undefined {
   const trigger = entry.ability.trigger;
   if (trigger.on === 'dealtDamage' && entry.source.kind === 'weapon'
       && (event.type === 'minionDamaged' || event.type === 'heroDamaged')
       && event.sourceType === 'heroPower') return;
   const value = signal(event, trigger.on);
   if (!value || value.on !== trigger.on || entry.silenced()) return;
+  if (trigger.tribe) {
+    const owner = value.subject && state.players[value.subject.player];
+    const subject = owner && [...owner.board, ...owner.hand, ...owner.deck, ...owner.graveyard]
+      .find(entity => entity.instanceId === value.subject?.instanceId);
+    const cardId = event.type === 'minionDied' ? event.cardId : subject?.cardId;
+    const card = cardId ? catalog.get(cardId) : undefined;
+    if (card?.type !== 'minion' || !card.tribes?.includes(trigger.tribe)) return;
+  }
   const owner = entry.source;
   if (trigger.whose && trigger.whose !== 'any'
     && (value.player === owner.player) !== (trigger.whose === 'friendly')) return;

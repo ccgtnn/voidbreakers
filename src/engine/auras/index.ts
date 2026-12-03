@@ -31,10 +31,19 @@ export function refreshAuras(state: MatchState, catalog: CardCatalog, events: Ma
     definition.auras.forEach((aura, index) => {
       if (aura.condition === 'whileDamaged' && (!('damage' in value) || value.damage <= 0)) return;
       if (aura.condition === 'opponentTurn' && state.activePlayer === source.player) return;
-      const amount = evaluateValue(aura.value, context);
+      const amount = aura.keyword === undefined ? evaluateValue(aura.value, context) : 0;
       for (const target of resolveAuraTargets(aura, context)) {
         const entity = resolveEntity(state, target);
         if (!entity) continue;
+        if (aura.keyword !== undefined) {
+          if (entity.kind === 'minion') {
+            const id = `aura-${value.instanceId}-${index}`;
+            const previous = entity.value.auraKeywords?.find(entry => entry.id === id);
+            const entry = previous ?? { id, keyword: aura.keyword };
+            apply.push(() => (entity.value.auraKeywords ??= []).push(entry));
+          }
+          continue;
+        }
         const stat = entityStat(entity, aura.stat, catalog, true);
         apply.push(() => stat.modifiers.push({
           id: `aura-${value.instanceId}-${index}-${target.kind}-${target.player}-${target.instanceId ?? ''}`,
@@ -46,6 +55,9 @@ export function refreshAuras(state: MatchState, catalog: CardCatalog, events: Ma
   // Select sources, targets and values with the old auras still intact, then replace atomically.
   for (const { stats } of collections) {
     for (const stat of stats) if (stat.modifiers.length) stat.modifiers = stat.modifiers.filter((entry) => !entry.aura);
+  }
+  for (const owner of state.players) for (const minion of owner.board) {
+    if (minion.auraKeywords) minion.auraKeywords = [];
   }
   for (const add of apply) add();
 }

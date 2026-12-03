@@ -6,3 +6,6 @@ addTrigger {ability, owner: 'source' | 'player', once}: только регис�
 Aura.scope: Filter | 'source'; source — только источник, например attack/add/+3/whileDamaged или +2/opponentTurn. resolveAuraTargets выбирает цели без применения ауры; условия, пересчёт и модификаторы остаются в engine.
 
 beforeAttack соответствует attackDeclared: who — атакующий, eventTarget — защитник, whose — атакующий. У оружия who по умолчанию его герой, как у afterAttack. Engine полностью разрешает способности и смерти до вычисления боевого урона; при потере участника атака тратится без урона/afterAttack/расхода прочности. Общий лимит 200 способностей на действие включает beforeAttack.
+
+Trigger.tribe?: Tribe ограничивает субъект события по определению карты (не eventTarget). Совмещается с who/whose/targetKind; minionDied использует cardId события после удаления существа. «Падальщик»: on: minionDied, who: friendly, whose: friendly, tribe: beast; погибший источник уже отсутствует среди активных источников.
+Aura — union: {stat, op, value, scope, condition?} | {keyword, scope, condition?}; keyword-вариант не содержит stat/op/value. resolveAuraTargets одинаков для обоих вариантов, исполнение — engine.
