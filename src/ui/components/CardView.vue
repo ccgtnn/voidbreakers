@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { catalog } from '../game/catalog';
 import { describeCard, type CardDef } from '../../effects/index';
-import { faction } from '../cards/presentation';
+import { classColor } from '../cards/presentation';
 import { useFitText } from '../cards/useFitText';
 import CardArt from './CardArt.vue';
 import StatBadge from './StatBadge.vue';
@@ -21,7 +21,7 @@ const legendary = computed(() => props.card.rarity === 'legendary');
 </script>
 
 <template>
-  <article class="card-view" :class="[`faction-${faction(card)}`, `type-${card.type}`, { legendary }]"
+  <article class="card-view" :class="[`class-${classColor(card)}`, `type-${card.type}`]"
     :aria-label="card.name">
     <div class="card-body" aria-hidden="true" />
     <div class="card-content">

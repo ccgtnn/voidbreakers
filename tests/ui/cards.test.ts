@@ -25,12 +25,21 @@ test('cards render real names, descriptions and type-specific badges', async () 
   }
 });
 
-test('a service card renders a fallback and externally supplied cost color', async () => {
+test('a service card renders neutral styling, fallback art and externally supplied cost color', async () => {
   const card = catalog.get('coin')!;
   const html = await renderToString(createSSRApp(CardView, { card, cost: card.cost + 1 }));
   expect(html).toContain('art-fallback');
+  expect(html).toContain('class-neutral');
   expect(html).not.toContain('<img');
   expect(html).toContain('stat-increased');
+});
+
+test.each(['paladin', 'hunter'])('cards and tokens render the %s class color', async (cardClass) => {
+  const card = { ...showcaseHand[0]!, class: cardClass };
+  for (const component of [CardView, MinionToken]) {
+    const html = await renderToString(createSSRApp(component, { card }));
+    expect(html).toContain(`class-${cardClass}`);
+  }
 });
 
 test('all minion states coexist, keep badges visible and override damaged health color', async () => {

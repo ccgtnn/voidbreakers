@@ -23,11 +23,12 @@
   content: '';
   position: absolute;
   inset: var(--control-ring-inset);
-  border: var(--control-ring-width) solid var(--control-friendly);
+  border: var(--control-ring-width) solid var(--control-ready-color);
   border-radius: var(--oval-radius);
   pointer-events: none;
   animation: target-pulse var(--control-pulse-time) ease-in-out infinite alternate;
 }
+.board-player .legal-target::after, .side-player .legal-target::after { box-shadow: var(--control-target-glow); }
 .board-enemy .legal-target::after, .side-enemy .legal-target::after { border-color: var(--control-enemy); }
 .board-character { position: relative; }
 .position-gap {

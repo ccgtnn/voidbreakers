@@ -9,7 +9,7 @@
   width: var(--hero-width);
   height: var(--hero-height);
   transform: var(--center-both);
-  border: var(--frame-width) solid var(--faction-color, var(--faction-neutral));
+  border: var(--frame-width) solid var(--class-color);
   border-radius: var(--oval-radius);
   background: var(--portrait-fill);
   box-shadow: var(--frame-shadow);

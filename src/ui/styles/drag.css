@@ -24,7 +24,7 @@
 }
 .pointer-layer { position: absolute; inset: var(--zero); pointer-events: none; z-index: var(--drag-layer); }
 .aim-arrow { width: var(--full-size); height: var(--full-size); overflow: visible; color: var(--drag-arrow-color); }
-.aim-friendly { --drag-arrow-color: var(--control-friendly); }
+.aim-friendly { --drag-arrow-color: var(--control-ready-color); }
 .aim-enemy { --drag-arrow-color: var(--control-enemy); }
 .aim-invalid { --drag-arrow-color: var(--drag-arrow-invalid); opacity: var(--drag-arrow-invalid-opacity); }
 .aim-fade { stop-color: currentColor; stop-opacity: var(--drag-arrow-source-opacity); }

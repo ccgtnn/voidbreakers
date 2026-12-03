@@ -7,7 +7,7 @@ import { characterKey } from '../game/animationQueue';
 import { computed } from 'vue';
 import { type PlayerId, type PlayerState } from '../../engine/index';
 import type { HeroDef } from '../../content/index';
-import { faction } from '../cards/presentation';
+import { classColor } from '../cards/presentation';
 import { useControls } from '../game/controls';
 import CardArt from './CardArt.vue';
 import Slot from './Slot.vue';
@@ -37,7 +37,7 @@ const powerAvailable = computed(() => props.side === 'player' && available.value
     </Slot>
     <button class="hero-character character-button" :class="[characterClasses(character), impactClasses(character)]" :data-character="characterKey(character)" :data-input="JSON.stringify({ kind: 'character', ref: character })" :aria-label="hero.name"
       @click.left.stop="input({ kind: 'character', ref: character })">
-      <CardArt class="hero-portrait" :class="`faction-${faction(hero)}`" :card-id="hero.id" />
+      <CardArt class="hero-portrait" :class="`class-${classColor(hero)}`" :card-id="hero.id" />
       <span v-if="statuses.frozen" class="token-ice" aria-hidden="true" />
       <span v-if="statuses.divineShield" class="token-shield" aria-hidden="true" />
       <span v-if="statuses.stealth" class="token-smoke" aria-hidden="true" />

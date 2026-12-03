@@ -20,7 +20,7 @@
   width: var(--crown-crack-width);
   height: var(--crown-crack-height);
   transform: var(--center-x);
-  background: var(--faction-color);
+  background: var(--class-color);
   clip-path: var(--crown-crack-shape);
-  filter: drop-shadow(var(--crown-glow) var(--faction-color));
+  filter: drop-shadow(var(--crown-glow) var(--class-color));
 }

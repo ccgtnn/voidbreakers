@@ -2,7 +2,7 @@
 import { ANIMATION_MS } from '../game/animationQueue';
 import { computed } from 'vue';
 import type { CardDef } from '../../effects/index';
-import { faction } from '../cards/presentation';
+import { classColor } from '../cards/presentation';
 import CardArt from './CardArt.vue';
 import StatBadge from './StatBadge.vue';
 const props = defineProps<{
@@ -29,7 +29,7 @@ const stateLabel = computed(() => [
 </script>
 
 <template>
-  <figure class="minion-token" :class="[`faction-${faction(card)}`, { legendary: isLegendary }]"
+  <figure class="minion-token" :class="`class-${classColor(card)}`"
     :aria-label="`${card.name}${stateLabel ? `: ${stateLabel}` : ''}`">
     <div class="token-appearance" :class="{ 'is-stealthed': stealth }">
       <div v-if="canAttack" class="token-ready" aria-hidden="true" />

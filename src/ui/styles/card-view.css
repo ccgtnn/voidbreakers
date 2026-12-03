@@ -1,5 +1,4 @@
 .card-view {
-  --frame-color: var(--faction-color);
   position: relative;
   width: var(--card-width-logical);
   height: var(--card-height-logical);
@@ -8,17 +7,16 @@
   color: var(--card-text);
   font-family: var(--card-font-family);
   isolation: isolate;
-  filter: drop-shadow(var(--armor-shadow) var(--frame-color));
+  filter: drop-shadow(var(--armor-shadow) var(--class-color));
 }
-.card-view.legendary { --frame-color: var(--legendary-gold); }
 .card-view.type-spell {
-  filter: drop-shadow(var(--spell-glow) var(--frame-color)) drop-shadow(var(--spell-extra-glow) var(--faction-color));
+  filter: drop-shadow(var(--spell-glow) var(--class-color)) drop-shadow(var(--spell-extra-glow) var(--class-color));
 }
 .card-body, .card-body::before {
   position: absolute;
   inset: var(--zero);
   clip-path: var(--armor-shape);
-  background: var(--frame-color);
+  background: var(--class-color);
 }
 .card-body::before {
   content: '';
@@ -44,9 +42,13 @@
   text-align: center;
   font-size: var(--fitted-font, var(--card-name-font));
   line-height: var(--card-name-leading);
-  background: var(--name-glass), color-mix(in srgb, var(--faction-color) var(--name-tint), var(--scene-background));
-  border-block: var(--line-width) solid var(--faction-color);
-  box-shadow: var(--name-glow) var(--faction-color);
+  background: var(--name-glass), color-mix(in srgb, var(--class-color) var(--name-tint), var(--scene-background));
+  border-block: var(--line-width) solid var(--class-color);
+  box-shadow: var(--name-glow) var(--class-color);
+}
+.card-view:is(.class-priest, .class-engineer) .card-name {
+  background: var(--class-color);
+  color: var(--name-dark-ink);
 }
 .card-text-panel {
   padding: var(--card-panel-padding);

@@ -33,13 +33,13 @@
 :root {
   --control-hidden: 0;
   --control-hero-layer: 12;
-  --control-ready-color: #b6ff3b;
-  --control-friendly: var(--control-ready-color);
+  --control-ready-color: #ffc76b;
+  --control-ready-halo: color-mix(in srgb, var(--control-ready-color) 42%, transparent);
   --control-enemy: #ff424f;
-  --control-ready-glow: 0 0 0 3px var(--control-ready-color), 0 0 22px 6px color-mix(in srgb, var(--control-ready-color) 55%, transparent);
-  --control-selected-glow: 0 0 0 5px var(--control-ready-color), 0 0 32px 8px color-mix(in srgb, var(--control-ready-color) 55%, transparent);
-  --token-ready-color: var(--control-ready-color);
-  --token-ready-glow: 0 0 12px var(--control-ready-color);
+  --control-ready-glow: 0 0 0 3px var(--control-ready-color), 0 0 18px 4px var(--control-ready-halo);
+  --control-selected-glow: 0 0 0 5px var(--control-ready-color), 0 0 26px 6px var(--control-ready-halo);
+  --control-target-glow: 0 0 12px var(--control-ready-halo);
+  --token-ready-glow: 0 0 12px var(--control-ready-halo);
   --control-transition: .15s;
   --control-card-lift: -36px;
   --control-card-scale: 1.12;
@@ -50,8 +50,8 @@
   --control-gap-top: 10%;
   --control-gap-hit: 84px;
   --control-gap-width: 18px;
-  --control-gap-fill: #b6ff3b55;
-  --control-gap-glow: 0 0 18px 8px #b6ff3b33;
+  --control-gap-fill: color-mix(in srgb, var(--control-ready-color) 33%, transparent);
+  --control-gap-glow: 0 0 18px 8px color-mix(in srgb, var(--control-ready-color) 20%, transparent);
   --control-gap-blur: 4px;
   --control-gap-opacity: .45;
   --control-gap-time: 1.4s;

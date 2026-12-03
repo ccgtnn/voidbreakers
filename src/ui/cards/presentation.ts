@@ -1,5 +1,4 @@
-import { getHero, type HeroDef } from '../../content/index';
-import type { CardDef } from '../../effects/index';
+import { getHero } from '../../content/index';
 
 /** CardArt handles IDs without a URL and missing image files. */
 export function artUrl(id: string): string | undefined {
@@ -17,8 +16,21 @@ export function statColor(value: number, base: number): 'increased' | 'decreased
   return value > base ? 'increased' : value < base ? 'decreased' : 'base';
 }
 
-export function faction(entry: CardDef | HeroDef): string {
-  return entry.class === 'warrior' || entry.class === 'mage'
-    ? entry.class
-    : entry.faction ?? 'neutral';
+const classColors = new Set([
+  'warrior', 'paladin', 'mage', 'priest', 'hunter', 'engineer',
+  'rogue', 'demonhunter', 'shaman', 'druid', 'warlock', 'deathknight', 'neutral',
+]);
+
+const factionColors = new Map([
+  ['protectorate', 'warrior'],
+  ['choir', 'mage'],
+  ['flawless', 'hunter'],
+  ['free-captains', 'rogue'],
+  ['overgrowth', 'shaman'],
+  ['void', 'warlock'],
+]);
+
+export function classColor(entry: { class: string; faction?: string }): string {
+  if (classColors.has(entry.class)) return entry.class;
+  return factionColors.get(entry.faction ?? '') ?? 'neutral';
 }

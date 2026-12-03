@@ -6,6 +6,7 @@
   --splat-shadow: 0 3px 8px #0009;
   --splat-shape: polygon(50% 0, 62% 18%, 86% 8%, 85% 34%, 100% 50%, 82% 65%, 90% 92%, 62% 83%, 50% 100%, 34% 83%, 8% 92%, 18% 65%, 0 50%, 18% 34%, 10% 9%, 36% 18%);
   --death-shade: #0009;
+  --healing-color: #b6ff3b;
   --health-pulse-scale: 1.35;
   --banner-fill: #163239e8;
   --banner-width: 600px;
@@ -20,6 +21,8 @@
   --summon-bounce: 10px;
   --summon-start-scale: .9;
   --summon-impact-scale: 1.05;
+  --end-pulse-color: #b6ff3b;
+  --end-pulse-glow: 0 0 0 3px var(--end-pulse-color), 0 0 22px 6px color-mix(in srgb, var(--end-pulse-color) 55%, transparent);
   --end-pulse-time: 1.2s;
   --end-pulse-low: .15;
   --end-pulse-high: .5;
@@ -41,7 +44,7 @@
   filter: drop-shadow(var(--splat-shadow));
   animation: damage-splat var(--animation-step-ms) ease-out both;
 }
-.damage-splat.healing { background: var(--control-friendly); color: var(--scene-background); }
+.damage-splat.healing { background: var(--healing-color); color: var(--scene-background); }
 @keyframes damage-splat {
   0% { transform: var(--center-both) scale(0); opacity: var(--control-hidden); }
   25%, 70% { transform: var(--center-both) scale(var(--splat-scale)); opacity: var(--full-opacity); }
@@ -52,7 +55,7 @@
   color: var(--control-enemy);
   animation: health-pulse var(--animation-step-ms) ease-in-out;
 }
-.impact-healing .badge-health > span, .impact-healing .hero-health > span { color: var(--control-friendly); }
+.impact-healing .badge-health > span, .impact-healing .hero-health > span { color: var(--healing-color); }
 @keyframes health-pulse { 50% { transform: scale(var(--health-pulse-scale)); } }
 .has-stat-overlay > .stat-original, .health-hidden { opacity: var(--control-hidden); }
 .stat-badge > .stat-overlay, .hero-health-overlay { position: absolute; }
@@ -82,8 +85,8 @@
   position: absolute;
   inset: var(--zero);
   border-radius: inherit;
-  background: var(--control-friendly);
-  box-shadow: var(--control-ready-glow);
+  background: var(--end-pulse-color);
+  box-shadow: var(--end-pulse-glow);
   pointer-events: none;
   animation: end-pulse var(--end-pulse-time) ease-in-out infinite;
 }

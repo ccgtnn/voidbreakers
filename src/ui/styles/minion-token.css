@@ -1,5 +1,4 @@
 .minion-token {
-  --frame-color: var(--faction-color);
   --badge-size: var(--token-badge-size);
   --badge-font: var(--token-badge-font);
   --badge-ring: var(--token-badge-ring);
@@ -22,7 +21,7 @@
   z-index: var(--token-frame-layer);
   inset: var(--zero);
   padding: var(--armor-line);
-  background: var(--frame-color);
+  background: var(--class-color);
   clip-path: var(--armor-shape);
 }
 .token-frame .card-art { clip-path: var(--armor-shape); }
@@ -36,7 +35,7 @@
   position: absolute;
   inset: var(--zero);
   clip-path: var(--armor-shape);
-  background: var(--token-ready-color);
+  background: var(--control-ready-color);
 }
 .token-smoke {
   position: absolute;
@@ -72,4 +71,3 @@
   background: var(--shield-fill);
   box-shadow: var(--shield-shadow);
 }
-.minion-token.legendary { --frame-color: var(--legendary-gold); }
