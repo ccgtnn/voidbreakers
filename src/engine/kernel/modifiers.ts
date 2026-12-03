@@ -1,4 +1,4 @@
-import { removeSourceStatusAuras } from '../auras/statuses';
+import { invalidateSourceStatusAuras } from '../auras/statuses';
 import { removeProperty, silenceStatuses } from '../entities/statuses';
 import { activeKeywords, hasProperty } from '../entities/properties';
 import { expiryFor } from '../entities/expiry';
@@ -19,6 +19,7 @@ export function modifierOperations({ state, catalog, events }: KernelContext): P
       stat.modifiers.push({ id: `modifier-${state.nextModifierId++}`, op, value,
         duration: structuredClone(duration), source: structuredClone(source), ...expiryFor(state, target.player, duration) });
       if (entity.kind === 'minion' && name === 'health' && op === 'set') entity.value.damage = 0;
+      if (entity.kind === 'minion' || entity.kind === 'weapon') invalidateSourceStatusAuras(state, entity.value);
     },
     addKeyword(target, keyword, duration, source) {
       const entity = resolveEntity(state, target);
@@ -32,11 +33,9 @@ export function modifierOperations({ state, catalog, events }: KernelContext): P
       const entity = resolveEntity(state, target);
       if (entity?.kind !== 'hero' && entity?.kind !== 'minion') return;
       const present = hasProperty(entity.value, status);
-      if (status === 'silenced') {
-        silenceStatuses(entity.value, target, events);
-        if (entity.kind === 'minion') removeSourceStatusAuras(state, entity.value.instanceId);
-      }
+      if (status === 'silenced') silenceStatuses(entity.value, target, events);
       entity.value.statuses.push({ status, appliedOnTurn: state.turn, duration: structuredClone(duration), source: structuredClone(source), ...expiryFor(state, target.player, duration) });
+      if (status === 'silenced' && entity.kind === 'minion') invalidateSourceStatusAuras(state, entity.value);
       if (!present) events.push({ type: 'statusGained', target: structuredClone(target), status, source: structuredClone(source) });
     },
     removeStatus(target, status) {

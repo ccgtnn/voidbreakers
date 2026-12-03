@@ -5,7 +5,7 @@ import type { EffectApi } from '../../effects/index';
 import { resolveEntity } from '../entities/resolve';
 import { destroyWeapon } from '../deaths';
 import { damageHero } from '../damage';
-import { removeSourceStatusAuras } from '../auras/statuses';
+import { invalidateSourceStatusAuras } from '../auras/statuses';
 import type { KernelContext } from './context';
 import { quantity } from './context';
 
@@ -38,6 +38,7 @@ export function combatOperations({ state, catalog, events, deferWinner, sourceTy
         ? owner.board.find((minion) => minion.instanceId === source.instanceId)
         : source.kind === 'hero' ? { ...owner.hero, keywords: weaponKeywords } : undefined;
       if (sourceType !== 'heroPower' && origin && hasProperty(origin, 'poisonous') && entity.kind === 'minion') entity.value.destroyed = true;
+      if (entity.kind === 'minion') invalidateSourceStatusAuras(state, entity.value);
       if (sourceType !== 'heroPower' && origin && hasProperty(origin, 'lifesteal')) (lifesteal ?? operations.heal)({ kind: 'hero', player: source.player }, amount);
     },
     heal(target, amount) {
@@ -57,7 +58,7 @@ export function combatOperations({ state, catalog, events, deferWinner, sourceTy
       if (entity.kind === 'weapon') {
         destroyWeapon(state, target.player, events);
       } else entity.value.destroyed = true;
-      if (entity.kind === 'minion' || entity.kind === 'weapon') removeSourceStatusAuras(state, entity.value.instanceId);
+      if (entity.kind === 'minion' || entity.kind === 'weapon') invalidateSourceStatusAuras(state, entity.value);
     },
   };
   return operations;

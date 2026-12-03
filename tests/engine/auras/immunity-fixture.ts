@@ -13,6 +13,7 @@ const guardian = definition('guardian', { cost: 0, auras: [
 ] });
 export const cards = new Map([
   guardian,
+  { ...guardian, id: 'fragile', health: 1 },
   { ...guardian, id: 'conditional', auras: guardian.auras.map(aura => ({ ...aura, condition: 'opponentTurn' as const })) },
   { ...guardian, id: 'doomed', abilities: [{ trigger: { on: 'deathrattle' as const },
     effects: [{ type: 'damage' as const, target: 'friendlyHero' as const, amount: 4 }] }] },
@@ -27,6 +28,22 @@ export const cards = new Map([
   ...(['kill', 'silence'] as const).map(id => spell(`${id}-hit`, [
     id === 'kill' ? { type: 'destroy', target: { type: 'chosen', filter: { kind: 'minion', side: 'friendly' } } }
       : { type: 'addStatus', target: { type: 'chosen', filter: { kind: 'minion', side: 'friendly' } }, status: 'silenced', duration: 'permanent' },
+    { type: 'damage', target: 'friendlyHero', amount: 3 },
+  ])),
+  spell('mass-hit', [
+    { type: 'damage', target: { type: 'all', filter: { kind: 'character' } }, amount: 1 },
+    { type: 'damage', target: 'friendlyHero', amount: 3 },
+  ]),
+  spell('damage-hit', [
+    { type: 'damage', target: chosen, amount: 1 },
+    { type: 'damage', target: 'friendlyHero', amount: 3 },
+  ]),
+  definition('poison-hit', { cost: 0, keywords: ['poisonous'], abilities: [{ trigger: { on: 'battlecry' }, effects: [
+    { type: 'damage', target: chosen, amount: 1 },
+    { type: 'damage', target: 'friendlyHero', amount: 3 },
+  ] }] }),
+  ...(['add', 'set'] as const).map(op => spell(`health-${op}-hit`, [
+    { type: 'modifyStat', target: chosen, stat: 'health', op, value: op === 'add' ? -5 : 0, duration: 'permanent' },
     { type: 'damage', target: 'friendlyHero', amount: 3 },
   ])),
 ].map(card => [card.id, card]));

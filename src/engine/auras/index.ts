@@ -5,10 +5,9 @@ import type { MatchState } from '../state';
 import type { CardCatalog } from '../entities/types';
 import { statCollections } from '../entities/collections';
 import { expireSources } from '../entities/expiry';
-import { getMinionHealth } from '../entities/create';
+import { isActiveAuraSource } from './sources';
 import { entityStat, resolveEntity } from '../entities/resolve';
 import { createEffectApi } from '../kernel/index';
-import { getStat } from '../stats';
 
 /** Rebuild, never incrementally stack. Stable IDs do not consume the ordinary modifier sequence. */
 export function refreshAuras(state: MatchState, catalog: CardCatalog, events: MatchEvent[] = []): void {
@@ -16,10 +15,9 @@ export function refreshAuras(state: MatchState, catalog: CardCatalog, events: Ma
   expireSources(state, events, collections);
   const apply: (() => void)[] = [];
   const sources = state.players.flatMap((owner, player) => [
-    ...owner.board.filter((minion) => !minion.destroyed && getMinionHealth(minion) > 0
-      && !minion.statuses.some((entry) => entry.status === 'silenced'))
+    ...owner.board.filter(isActiveAuraSource)
       .map((value) => ({ value, source: { kind: 'minion', player, instanceId: value.instanceId, zone: 'board' } as EntityRef })),
-    ...(owner.weapon && !owner.weapon.destroyed && getStat(owner.weapon.stats.durability) > 0
+    ...(owner.weapon && isActiveAuraSource(owner.weapon)
       ? [{ value: owner.weapon, source: { kind: 'weapon', player, instanceId: owner.weapon.instanceId, zone: 'board' } as EntityRef }] : []),
   ]).sort((a, b) => a.value.instanceId - b.value.instanceId);
   let api: ReturnType<typeof createEffectApi> | undefined;
