@@ -21,4 +21,10 @@ export const powerCards: CardDef[] = [
     keywords: [], auras: [], tags: ['summon'],
     abilities: [{ trigger: { on: 'spell' }, effects: [{ type: 'summon', cardId: 'paladin-15', count: 1 }] }],
   },
+  {
+    id: 'power-irga', name: 'Точный выстрел', type: 'heroPower', cost: 2,
+    class: 'hunter', faction: 'flawless', rarity: 'free', token: true,
+    keywords: [], auras: [], tags: ['removal'],
+    abilities: [{ trigger: { on: 'spell' }, effects: [{ type: 'damage', target: 'enemyHero', amount: 2 }] }],
+  },
 ];

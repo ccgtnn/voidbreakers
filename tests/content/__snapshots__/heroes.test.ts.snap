@@ -2,6 +2,7 @@
 
 exports[`heroes and hero powers > hero power descriptions match the reviewed snapshot 1`] = `
 {
+  "power-irga": "Нанесите 2 ед. урона герою противника.",
   "power-kael": "Призовите существо 1/1 «Рекрут Разлома».",
   "power-soladris": "Нанесите 1 ед. урона персонажу.",
   "power-virgil": "Получите 2 ед. брони.",

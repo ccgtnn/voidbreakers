@@ -1,7 +1,7 @@
 export type DeckDef = {
   id: string;
   name: string;
-  hero: 'virgil' | 'soladris' | 'kael';
+  hero: 'virgil' | 'soladris' | 'kael' | 'irga';
   cards: string[];
 };
 
@@ -82,6 +82,24 @@ export const starterDecks: DeckDef[] = [
       'neutral-01', 'neutral-02', 'neutral-03', 'neutral-05',
       'neutral-04', 'neutral-06', 'neutral-15',
       'neutral-10', 'neutral-13',
+    ],
+  },
+  {
+    id: 'starter-irga', name: 'Стая Безупречных', hero: 'irga',
+    cards: [
+      'hunter-01', 'hunter-01',
+      'hunter-02', 'hunter-02',
+      'hunter-03', 'hunter-03',
+      'hunter-04', 'hunter-04',
+      'hunter-06', 'hunter-06',
+      'hunter-07', 'hunter-07',
+      'hunter-09', 'hunter-09',
+      'hunter-10', 'hunter-10',
+      'hunter-12', 'hunter-12',
+      'hunter-13', 'hunter-13',
+      'hunter-14',
+      'neutral-01', 'neutral-01', 'neutral-02', 'neutral-05', 'neutral-05',
+      'neutral-14', 'neutral-14', 'neutral-04', 'neutral-04',
     ],
   },
 ];
