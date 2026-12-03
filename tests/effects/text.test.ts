@@ -73,6 +73,17 @@ test('descriptions cover every effect without relying on card id or name', () =>
   expect(text).toContain('иначе возьмите карту.');
 });
 
+test.each([
+  ['spell', 'health', { type: 'all', filter: { kind: 'minion' } }, 'Здоровье всех существ становится равным 1.'],
+  ['battlecry', 'attack', { type: 'chosen', filter: { side: 'enemy', kind: 'minion' } },
+    'Боевой клич: атака выбранного вражеского существа становится равной 1.'],
+  ['spell', 'cost', { type: 'random', count: 2, filter: { kind: 'card' } },
+    'Стоимость 2 случайных карт становится равной 1.'],
+] as const)('describes %s %s set with a genitive target', (on, stat, target, expected) => {
+  const effect: Effect = { type: 'modifyStat', target, stat, op: 'set', value: 1, duration: 'permanent' };
+  expect(describeCard(card({ abilities: [{ trigger: { on }, effects: [effect] }] }))).toBe(expected);
+});
+
 test.each(['battlecry', 'spell', 'deathrattle', 'damaged', 'dealtDamage', 'afterAttack',
   'turnStart', 'turnEnd', 'afterSpell', 'cardDrawn', 'cardPlayed', 'minionSummoned', 'minionDied'] as TriggerEvent[])(
   '%s retains trigger restrictions and active zones', (on) => {

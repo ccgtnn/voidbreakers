@@ -11,9 +11,17 @@ const triggerNames: Record<TriggerEvent, string> = {
   minionSummoned: 'После призыва существа', minionDied: 'После гибели существа',
 };
 
+const boardOnly = (trigger: Trigger): boolean =>
+  !trigger.activeIn || (trigger.activeIn.length === 1 && trigger.activeIn[0] === 'board');
+
+export function isSourceAttack(trigger: Trigger): boolean {
+  return (trigger.on === 'beforeAttack' || trigger.on === 'afterAttack') && boardOnly(trigger)
+    && !trigger.whose && (!trigger.who || trigger.who === 'source');
+}
+
 export function triggerText(trigger: Trigger, sourceType?: CardType, next = false): string {
   const activeIn = trigger.activeIn ?? ['board'];
-  const ordinary = activeIn.length === 1 && activeIn[0] === 'board';
+  const ordinary = boardOnly(trigger);
   if (ordinary && !trigger.who && !trigger.targetKind) {
     if (trigger.on === 'turnStart' || trigger.on === 'turnEnd') {
       const time = trigger.on === 'turnStart' ? 'В начале' : 'В конце';
@@ -30,14 +38,11 @@ export function triggerText(trigger: Trigger, sourceType?: CardType, next = fals
     if (trigger.on === 'damaged' && (trigger.who === 'source' || !trigger.who) && !trigger.targetKind) {
       return 'Когда это существо получает урон,';
     }
-    if (trigger.on === 'beforeAttack' && (trigger.who === 'source' || !trigger.who)) {
-      const attacker = sourceType === 'weapon' ? ' вашего героя' : '';
-      return `Перед атакой${attacker}${trigger.targetKind ? ` по ${filterText({ kind: trigger.targetKind })}` : ''}`;
-    }
-    if (trigger.on === 'afterAttack' && (trigger.who === 'source' || !trigger.who)) {
-      const attacker = sourceType === 'weapon' ? 'вашего героя' : 'этого существа';
-      return `После атаки ${attacker}${trigger.targetKind ? ` по ${filterText({ kind: trigger.targetKind })}` : ''}`;
-    }
+  }
+  if (isSourceAttack(trigger)) {
+    const before = trigger.on === 'beforeAttack';
+    const attacker = sourceType === 'weapon' ? ' вашего героя' : before ? '' : ' этого существа';
+    return `${triggerNames[trigger.on]}${attacker}${trigger.targetKind ? ` по ${filterText({ kind: trigger.targetKind })}` : ''}`;
   }
   const restrictions: string[] = [];
   const sides = { source: 'источник', friendly: 'союзник', enemy: 'противник', any: 'любой' };

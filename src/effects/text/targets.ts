@@ -73,7 +73,7 @@ export function filterText(filter: Filter, grammaticalCase: Case = 'dative', plu
   if (filter.keyword) words.push(`с ${filter.keyword === 'taunt' ? 'провокацией' : `свойством «${lowerFirst(keywordNames[filter.keyword])}»`}`);
   if (filter.attackAtLeast !== undefined) words.push(`с атакой ${filter.attackAtLeast} или больше`);
   if (filter.status && filter.status !== 'frozen') words.push(`со статусом «${lowerFirst(statusNames[filter.status])}»`);
-  if (filter.class) words.push(({ warrior: 'воина', mage: 'мага', neutral: 'нейтрального класса' })[filter.class]);
+  if (filter.class) words.push(({ warrior: 'воина', mage: 'мага', paladin: 'паладина', neutral: 'нейтрального класса' })[filter.class]);
   if (filter.zone && filter.zone !== 'board') {
     const place = { hand: 'руке', deck: 'колоде', graveyard: 'кладбище' }[filter.zone];
     const owner = filter.side === 'friendly' ? filter.zone === 'graveyard' ? 'вашем ' : 'вашей '
@@ -118,7 +118,10 @@ export function targetText(target: TargetSpec, grammaticalCase: Case = 'dative')
     const index = plural && grammaticalCase === 'accusative' && !isAnimate(kind) ? 2 : cases[grammaticalCase];
     return `${plural ? `${target.count} ` : ''}${forms[index]} ${filterText(target.filter, grammaticalCase, plural)}`;
   }
-  const base = filterText(target.filter, grammaticalCase);
+  const kind = filterKind(target.filter);
+  const chosen = target.type !== 'chosen' || grammaticalCase !== 'genitive' ? ''
+    : kind === 'card' || kind === 'heroPower' ? 'выбранной ' : 'выбранного ';
+  const base = `${chosen}${filterText(target.filter, grammaticalCase)}`;
   return target.type === 'chosenAndAdjacent'
     ? `${base} и ${{ accusative: 'соседних с ним существ', dative: 'соседним с ним существам',
       nominative: 'соседние с ним существа', genitive: 'соседних с ним существ' }[grammaticalCase]}` : base;

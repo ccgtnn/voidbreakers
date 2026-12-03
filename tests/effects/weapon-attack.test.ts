@@ -18,10 +18,16 @@ test('equipWeapon text shows weapon name and attack/durability, with id fallback
   expect(describeCard(equip, () => undefined)).toBe('Экипируйте blade.');
 });
 
-test('beforeAttack text for a minion uses a colon, weapon refers to its hero', () => {
-  const abilities = [{ trigger: { on: 'beforeAttack' as const }, effects: [{ type: 'heal' as const, target: 'friendlyHero' as const, amount: 2 }] }];
-  expect(describeCard(card({ type: 'minion', abilities }))).toBe('Перед атакой: восстановите 2 ед. здоровья вашему герою.');
-  expect(describeCard(card({ type: 'weapon', abilities }))).toBe('Перед атакой вашего героя восстановите 2 ед. здоровья вашему герою.');
+test.each([
+  ['beforeAttack', 'Перед атакой вашего героя', 'Перед атакой:'],
+  ['afterAttack', 'После атаки вашего героя', 'После атаки этого существа'],
+] as const)('%s healing uses a pronoun when the weapon trigger already names its hero', (on, weaponPrefix, minionPrefix) => {
+  const effects = [{ type: 'heal' as const, target: 'friendlyHero' as const, amount: 2 }];
+  const abilities = [{ trigger: { on }, effects }];
+  expect(describeCard(card({ type: 'minion', abilities })))
+    .toBe(`${minionPrefix} восстановите 2 ед. здоровья вашему герою.`);
+  expect(describeCard(card({ type: 'weapon', abilities })))
+    .toBe(`${weaponPrefix} восстановите ему 2 ед. здоровья.`);
 });
 
 test.each(['missing', 'unit'])('validateCard rejects equipWeapon reference %s with catalog lookup', (cardId) => {

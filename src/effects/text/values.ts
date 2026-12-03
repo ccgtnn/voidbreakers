@@ -32,11 +32,27 @@ export function countedText(value: Value, forms: readonly [string, string, strin
   return `${valueText(value)} ${typeof value === 'number' ? plural(value, forms) : forms[2]}`;
 }
 
-export function modificationText(stat: StatName, op: StatOp, value: Value): string {
+const setStatSubjects: Record<StatName, readonly [string, 'равным' | 'равной']> = {
+  attack: ['атака', 'равной'], health: ['здоровье', 'равным'], cost: ['стоимость', 'равной'],
+  durability: ['прочность', 'равной'], maxMana: ['максимальная мана', 'равной'],
+  manaPerTurn: ['мана за ход', 'равной'], handLimit: ['лимит руки', 'равным'],
+  boardSlots: ['количество мест на столе', 'равным'], drawsPerTurn: ['количество карт за ход', 'равным'],
+  turnTime: ['время хода в секундах', 'равным'], spellDamage: ['урон от заклинаний', 'равным'],
+  heroPowerCost: ['стоимость силы героя', 'равной'], tempMana: ['временная мана', 'равной'],
+};
+
+export function setStatText(stat: StatName, owner: string, value: Value, possessive = false): string {
+  const [subject, equal] = setStatSubjects[stat];
+  const characteristic = possessive ? `${owner} ${subject}` : `${subject} ${owner}`;
+  const amount = typeof value === 'number' ? value : `значению (${valueText(value)})`;
+  return `${characteristic} становится ${equal} ${amount}`;
+}
+
+export function modificationText(stat: StatName, op: Exclude<StatOp, 'set'>, value: Value): string {
   const amount = valueText(value);
-  const operations: Record<StatOp, string> = {
+  const operations: Record<typeof op, string> = {
     add: `${typeof value === 'number' ? signed(value) : `+(${amount})`} ${statNames[stat]}`,
-    set: `${statNames[stat]} = ${amount}`, multiply: `${statNames[stat]} × ${amount}`,
+    multiply: `${statNames[stat]} × ${amount}`,
     min: `${statNames[stat]} не больше ${amount}`, max: `${statNames[stat]} не меньше ${amount}`,
   };
   if (op === 'add' && (stat === 'attack' || stat === 'health')) {

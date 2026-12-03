@@ -1,7 +1,7 @@
 import type { Aura } from '../types/cards';
 import { sameData } from './effects';
 import { filterText } from './targets';
-import { modificationText, valueText } from './values';
+import { modificationText, setStatText, valueText } from './values';
 import { sentence } from './words';
 
 export function describeAuras(auras: readonly Aura[]): string[] {
@@ -29,7 +29,9 @@ export function describeAuras(auras: readonly Aura[]): string[] {
         parts.push(sentence(`${condition}${who}${verb} ${modificationText(aura.stat, aura.op, aura.value)}`));
       } else {
         const scope = aura.scope === 'source' ? 'этого существа' : filterText(aura.scope, 'genitive', true);
-        parts.push(sentence(`${condition}у ${scope} ${modificationText(aura.stat, aura.op, aura.value)}`));
+        const effect = aura.op === 'set' ? setStatText(aura.stat, scope, aura.value)
+          : `у ${scope} ${modificationText(aura.stat, aura.op, aura.value)}`;
+        parts.push(sentence(`${condition}${effect}`));
       }
     }
   }
