@@ -1,3 +1,4 @@
+import { validate } from './play/validate';
 import type { Action } from './dispatch';
 import type { MatchState, PlayerId } from './state';
 import type { CardCatalog } from './entities/types';
@@ -18,7 +19,7 @@ export function legalActions(state: MatchState, catalog: CardCatalog, player: Pl
     return candidates.filter((action) => !actionError(state, action, catalog));
   }
   if (actionError(state, { type: 'endTurn', player }, catalog)) return [];
-  const refs = references(state);
+  const refs = references(state, 'board');
   const actions: Action[] = [];
   const add = (action: Action) => { if (!actionError(state, action, catalog)) actions.push(action); };
   for (const card of state.players[player].hand) {
@@ -28,12 +29,17 @@ export function legalActions(state: MatchState, catalog: CardCatalog, player: Pl
     const positions = catalog.get(card.cardId)?.type === 'minion'
       ? Array.from({ length: state.players[player].board.length + 1 }, (_, i) => i) : [undefined];
     for (const target of targets) for (const position of positions) {
-      add({ type: 'playCard', player, instanceId: card.instanceId,
-        ...(target ? { target: { ...target } } : {}), ...(position !== undefined ? { position } : {}) });
+      const action = { type: 'playCard' as const, player, instanceId: card.instanceId,
+        ...(target ? { target: { ...target } } : {}), ...(position !== undefined ? { position } : {}) };
+      context.action = action;
+      if (target) context.effect.chosenTarget = action.target!;
+      else delete context.effect.chosenTarget;
+      if (!validate(context)) actions.push(action);
     }
   }
   const characters = refs.filter((ref) => ref.kind === 'hero' || ref.kind === 'minion');
-  for (const attacker of characters) for (const defender of characters) {
+  for (const attacker of characters.filter(ref => ref.player === player))
+    for (const defender of characters.filter(ref => ref.player !== player)) {
     add({ type: 'attack', player, attacker: { ...attacker }, defender: { ...defender } });
   }
   const power = state.players[player].heroPower;

@@ -5,17 +5,21 @@ import type { CardCatalog } from '../entities/types';
 import { readEntityStat, resolveEntity, sameEntity } from '../entities/resolve';
 import type { ResolvedEntity } from '../entities/resolve';
 
-export function references(state: MatchState): EntityRef[] {
-  return ([0, 1] as const).flatMap((player): EntityRef[] => {
+export function references(state: MatchState, zone?: EntityRef['zone']): EntityRef[] {
+  const result: EntityRef[] = [];
+  for (const player of [0, 1] as const) {
     const owner = state.players[player];
-    return [
-      { kind: 'hero', player }, { kind: 'player', player },
-      ...owner.board.map(({ instanceId }): EntityRef => ({ kind: 'minion', player, instanceId, zone: 'board' })),
-      ...(owner.weapon ? [{ kind: 'weapon' as const, player, instanceId: owner.weapon.instanceId, zone: 'board' as const }] : []),
-      ...(['hand', 'deck', 'graveyard'] as const).flatMap((zone) => owner[zone]
-        .map(({ instanceId }): EntityRef => ({ kind: 'card', player, instanceId, zone }))),
-    ];
-  });
+    if (!zone || zone === 'board') {
+      result.push({ kind: 'hero', player }, { kind: 'player', player });
+      for (const { instanceId } of owner.board) result.push({ kind: 'minion', player, instanceId, zone: 'board' });
+      if (owner.weapon) result.push({ kind: 'weapon', player, instanceId: owner.weapon.instanceId, zone: 'board' });
+    }
+    for (const location of ['hand', 'deck', 'graveyard'] as const) {
+      if (zone && zone !== location) continue;
+      for (const { instanceId } of owner[location]) result.push({ kind: 'card', player, instanceId, zone: location });
+    }
+  }
+  return result;
 }
 
 function adjacent(state: MatchState, ref: EntityRef, center: EntityRef): boolean {
@@ -51,7 +55,7 @@ function matches(entity: ResolvedEntity, filter: Filter, player: PlayerId,
 
 /** NOT is removed by effects before this positive-filter query is called. */
 export function query(state: MatchState, catalog: CardCatalog, filter: Filter, context: EffectContext): EntityRef[] {
-  return references(state).filter((ref) => {
+  return references(state, filter.zone ?? 'board').filter((ref) => {
     const entity = resolveEntity(state, ref);
     return entity && matches(entity, filter, context.player, context.source, state, catalog);
   });

@@ -18,6 +18,7 @@ export interface Stat {
 export const createStat = (base: number): Stat => ({ base, modifiers: [] });
 
 export function getStat(stat: Stat): number {
+  if (!stat.modifiers.length) return Math.max(0, Math.floor(stat.base));
   let value = stat.base;
   for (const modifier of stat.modifiers) {
     if (modifier.op === 'set') value = modifier.value;
