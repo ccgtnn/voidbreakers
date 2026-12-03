@@ -6,11 +6,11 @@ import { catalog } from '../game/catalog';
 import CardView from './CardView.vue';
 import CardArt from './CardArt.vue';
 const effects = computed(() => (animationStep.value?.items ?? []).map((item, index) => ({ item, index }))
-  .filter(({ item }) => !['attack', 'impact', 'death', 'summon', 'power'].includes(item.kind)));
+  .filter(({ item }) => !['attack', 'impact', 'death', 'summon', 'power', 'castShow', 'armorHit'].includes(item.kind)));
 </script>
 <template>
   <template v-for="{ item, index } in effects" :key="`${animationStep?.kind}-${index}`">
-    <div :data-mechanic="index" class="mechanic-effect" :class="[`mechanic-${item.kind}`,
+    <div :data-mechanic="index" class="mechanic-effect" :class="[`mechanic-${item.kind}`, 'element' in item ? `element-${item.element}` : '',
       { 'side-player': 'player' in item.event && item.event.player === shownViewer,
         'side-enemy': 'player' in item.event && item.event.player !== shownViewer }]" aria-hidden="true">
       <template v-if="item.kind === 'draw' || item.kind === 'burn'">
@@ -27,3 +27,5 @@ const effects = computed(() => (animationStep.value?.items ?? []).map((item, ind
   </template>
 </template>
 <style src="../styles/mechanics.css" />
+
+<style src="../styles/spell-vfx.css" />

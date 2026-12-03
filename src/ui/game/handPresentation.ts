@@ -8,3 +8,8 @@ export function drawnCards(player: PlayerId, completed: readonly AnimationItem[]
 
 /** Opening hot-seat dealing must not reveal a hand before its first handoff. */
 export const isFaceUpDraw = (player: PlayerId, viewer: PlayerId, turn: number) => player === viewer && turn > 0;
+
+export function playedHandIds(player: PlayerId, items: readonly AnimationItem[]): Set<number> {
+  return new Set(items.flatMap(item => item.kind === 'castShow' && item.event.player === player ? [item.event.card.instanceId]
+    : item.kind === 'summon' && item.played && item.event.player === player ? [item.event.target.instanceId!] : []));
+}

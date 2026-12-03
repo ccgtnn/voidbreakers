@@ -1,0 +1,33 @@
+:root {
+  --vfx-frost: #9ae9ff;
+  --vfx-arcane: #ad71ff;
+  --vfx-arcane-spark: #69f4e1;
+  --vfx-fire: #ff8739;
+  --vfx-heal: #b9ed76;
+  --vfx-heal-gold: #ffdf92;
+  --vfx-armor: #c1d0df;
+  --vfx-physical: #ffffff;
+  --vfx-shadow: #3c205d;
+  --vfx-smoke: #9a62b888;
+  --vfx-ray-width: 8px;
+  --vfx-glow-width: 22px;
+  --vfx-rune-font: bold 26px / 1 system-ui;
+}
+.element-frost { --vfx-color: var(--vfx-frost); --vfx-fill: radial-gradient(ellipse, var(--vfx-color), transparent); }
+.element-arcane { --vfx-color: var(--vfx-arcane); --vfx-fill: conic-gradient(var(--vfx-arcane), var(--vfx-arcane-spark), var(--vfx-arcane)); }
+.element-fire { --vfx-color: var(--vfx-fire); --vfx-fill: radial-gradient(ellipse at bottom, var(--vfx-heal-gold), var(--vfx-fire), transparent); }
+.element-heal { --vfx-color: var(--vfx-heal); --vfx-fill: linear-gradient(0deg, var(--vfx-heal-gold), var(--vfx-heal), transparent); }
+.element-armor { --vfx-color: var(--vfx-armor); --vfx-fill: linear-gradient(120deg, transparent, var(--vfx-armor), transparent); }
+.element-physical { --vfx-color: var(--vfx-physical); --vfx-fill: linear-gradient(135deg, transparent 35%, var(--vfx-physical) 50%, transparent 65%); }
+.element-shadow { --vfx-color: var(--vfx-shadow); --vfx-fill: radial-gradient(ellipse, var(--vfx-shadow), var(--vfx-smoke), transparent); }
+.mechanic-projectile[class*='element-'] { background: var(--vfx-fill); box-shadow: 0 0 var(--vfx-glow-width) var(--vfx-color); }
+[class*='element-'] .mechanic-wave-half { background: var(--vfx-fill); }
+.mechanic-projectile .mechanic-shard, .mechanic-wave .mechanic-shard { display: block; background: var(--vfx-color); }
+.element-arcane .mechanic-shard { clip-path: none; background: transparent; color: var(--vfx-arcane-spark); font: var(--vfx-rune-font); }
+.element-arcane .mechanic-shard::before { content: '✧'; }
+.element-fire .mechanic-shard { clip-path: polygon(50% 0, 100% 65%, 65% 100%, 0 80%, 25% 45%); background: var(--vfx-fill); }
+.element-heal .mechanic-shard { clip-path: none; width: var(--vfx-ray-width); border-radius: var(--oval-radius); background: var(--vfx-fill); }
+.element-armor .mechanic-shard { clip-path: none; background: var(--vfx-fill); }
+.element-physical .mechanic-shard { clip-path: polygon(0 0, 100% 45%, 20% 60%); }
+.element-shadow .mechanic-shard { clip-path: none; border-radius: var(--oval-radius); background: var(--vfx-fill); }
+.mechanic-armor { color: var(--vfx-armor); background: linear-gradient(120deg, transparent, var(--vfx-armor), transparent); }

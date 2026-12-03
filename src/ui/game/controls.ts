@@ -8,16 +8,24 @@ export function createControls(blocked: Readonly<Ref<boolean>> = inputBusy) {
   const dropPosition = shallowRef<number>();
   const isBlocked = computed(() => blocked.value || botBusy.value || inputBusy.value);
   const selection = shallowRef<Selection>(idle);
+  let playPoint: { x: number; y: number } | undefined;
   const available = computed(() => highlights(selection.value, actions.value));
-  watch(match, () => { selection.value = idle; }, { flush: 'sync' });
-  function input(value: Click) {
+  watch(match, () => { selection.value = idle; playPoint = undefined; }, { flush: 'sync' });
+  function input(value: Click, button = 0) {
     if (isBlocked.value) return;
-    apply(click(selection.value, value, actions.value));
+    apply(click(selection.value, value, actions.value, button));
   }
-  function apply(result: InteractionResult) {
+  function apply(result: InteractionResult, point?: { x: number; y: number }) {
     if (isBlocked.value) return;
+    if (point) playPoint = point;
+    else if (result.selection.kind === 'card' && (selection.value.kind !== 'card'
+      || selection.value.instanceId !== result.selection.instanceId)) playPoint = undefined;
     selection.value = result.selection;
-    if (result.action) act(result.action);
+    if (result.action) {
+      const origin = result.action.type === 'playCard' && playPoint ? { instanceId: result.action.instanceId, ...playPoint } : undefined;
+      act(result.action, 'player', origin);
+    }
+    if (result.selection.kind === 'idle') playPoint = undefined;
   }
   function characterClasses(ref: EntityRef) {
     return {

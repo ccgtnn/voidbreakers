@@ -14,8 +14,11 @@
 | Событие | Шаг | мс |
 |---|---|---:|
 | attackDeclared | attack: замах/рывок/отскок | 350 |
-| heroDamaged / minionDamaged / healed | impact: кляксы/пульс | 500 |
-| minionDied / minionSummoned | death / summon | 450 / 300 |
+| heroDamaged (здоровье) / minionDamaged / healed | impact: кляксы/пульс | 500 |
+| heroDamaged armorAbsorbed > 0 | armorHit перед здоровьем, раскол при 0 | 300 |
+| minionDied / призыв эффектом | death / summon | 450 / 300 |
+| Существо из руки / легендарное из руки | summon с приземлением | 450 / 700 |
+| Заклинание / существо бота из руки | castShow перед остальными фазами | 400 |
 | statusGained frozen | freeze: нарастание льда | 300 |
 | statusLost frozen expired | thaw: трещины и осколки | 250 |
 | statusLost divineShield consumed | shieldPop: купол/осколки | 300 |
@@ -64,3 +67,10 @@ CharacterNumbers рисует кляксы только текущего шаг�
 prefers-reduced-motion умножает все времена и смещения стартов на .2;
 сложные траектории заменены прозрачностью, пульсация конца хода отключена.
 Тесты tests/ui/animation*.test.ts: реальные dispatch/API, каталог, fake timers, без DOM.
+
+`vfx.ts` — чистый реестр выходов и стихий; таблица и оформление — [VFX](vfx.md).
+Контекст очереди содержит before/after, viewer/bot и необязательную точку отпускания;
+она сохраняется между выбором позиции и цели. ArmorHit использует разбивку события,
+при её отсутствии — разницу брони снимков; красная клякса содержит только healthDamage.
+Приземление: карта сжимается в фишку, пыль и сдвиг стола 2.5 логических px;
+легендарная даёт золотые искры/вспышку. Частицы и движение только transform/opacity.

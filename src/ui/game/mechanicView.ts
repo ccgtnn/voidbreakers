@@ -28,6 +28,9 @@ export function heroPresentation(player: PlayerState, playerId: PlayerId, final:
   completed: readonly AnimationItem[], current: readonly AnimationItem[]) {
   const result = heroDetails(player);
   if (completed.some(i => i.kind === 'weaponBreak' && i.event.player === playerId)) result.weapon = null;
-  if ([...completed, ...current].some(i => i.kind === 'armor' && i.event.player === playerId)) result.armor = final.hero.armor;
+  for (const item of [...completed, ...current]) {
+    if (item.kind === 'armor' && item.event.player === playerId) result.armor += item.event.amount;
+    if (item.kind === 'armorHit' && item.event.player === playerId) result.armor = item.remaining + (completed.includes(item) ? 0 : item.amount);
+  }
   return result;
 }

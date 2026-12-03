@@ -3,7 +3,7 @@ import { insertionPosition, scenePoint, type DropZone } from './drag';
 import type { Click } from './interaction';
 
 export const controlElement = (target: EventTarget | null) =>
-  target instanceof Element ? target.closest<HTMLElement>('[data-input]') : null;
+  target instanceof Element ? target.closest<HTMLElement>('[data-input], [data-preview-id]') : null;
 export function controlInput(element: HTMLElement | null): Click | undefined {
   return element?.dataset.input ? JSON.parse(element.dataset.input) as Click : undefined;
 }

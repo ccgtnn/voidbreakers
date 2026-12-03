@@ -106,7 +106,7 @@ export function usePointer(scene: Ref<HTMLElement | undefined>) {
       const zone = measuring.zone(event.clientX, event.clientY);
       const result = dropDrag(drag.value, zone, actions.value);
       if (zone.kind === 'board' && result.selection.kind === 'card') origin.value = measuring.positionPoint(zone.position);
-      controls.apply(result);
+      controls.apply(result, measuring.point(event.clientX, event.clientY));
     }
     if (scene.value?.hasPointerCapture(event.pointerId)) scene.value.releasePointerCapture(event.pointerId);
     reset();
@@ -116,6 +116,7 @@ export function usePointer(scene: Ref<HTMLElement | undefined>) {
     reset();
   }
   function click(event: MouseEvent) {
+    if (event.button !== 0) { event.preventDefault(); event.stopImmediatePropagation(); return; }
     if (consumed && event.detail !== 0) { event.preventDefault(); event.stopImmediatePropagation(); consumed = false; return; }
     const input = controlInput(controlElement(event.target));
     if (input?.kind === 'position' && scene.value) origin.value = geometry(scene.value).positionPoint(input.position);

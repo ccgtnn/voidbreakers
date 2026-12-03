@@ -1,0 +1,36 @@
+:root {
+  --cast-own-scale: .7;
+  --cast-enemy-scale: 1.2;
+  --cast-reveal-shift: 24;
+  --landing-table-shake: 2.5;
+  --landing-particle-travel: 45;
+  --landing-dust-color: #b7a58e88;
+  --landing-gold: #ffe49d;
+  --landing-gold-glow: 0 0 22px #ffc454aa;
+  --landing-dust-line: 4px;
+  --landing-spark-size: 10px;
+  --armor-hit-shift: 3;
+  --armor-shard-travel: 45;
+  --armor-crack-fill: #a9b6c4;
+  --armor-splat-fill: #66798e;
+  --armor-shard-size: 12px;
+}
+.cast-effect { position: absolute; pointer-events: none; --card-scale: 1; }
+.cast-effect .card-view { position: absolute; inset: var(--zero); }
+.cast-armorHit { color: var(--armor-crack-fill); }
+.armor-crack { position: absolute; inset: var(--zero); display: grid; place-items: center; font: var(--game-stat-font);
+  background: linear-gradient(110deg, transparent 46%, var(--steel-edge) 47%, transparent 52%); }
+.armor-splat { top: var(--zero); background: var(--armor-splat-fill); color: var(--game-text); }
+.armor-shard { position: absolute; left: var(--half-size); top: var(--half-size); width: var(--armor-shard-size); height: var(--armor-shard-size);
+  background: var(--armor-crack-fill); clip-path: polygon(0 0, 100% 20%, 70% 100%); }
+.cast-armorHit:not(.armor-shattered) .armor-shard { display: none; }
+.landing-burst { position: absolute; pointer-events: none; }
+.landing-burst i { position: absolute; left: var(--half-size); top: var(--half-size); }
+.landing-dust { inset: var(--zero); border: var(--landing-dust-line) solid var(--landing-dust-color); border-radius: var(--oval-radius); }
+.landing-spark { width: var(--landing-spark-size); height: var(--landing-spark-size); border-radius: var(--oval-radius); background: var(--landing-dust-color); }
+.landing-flash { inset: var(--zero); border-radius: var(--oval-radius); background: var(--mechanic-flash); }
+.landing-legendary .landing-dust { border-color: var(--landing-gold); box-shadow: var(--landing-gold-glow); }
+.landing-legendary .landing-spark { background: var(--landing-gold); box-shadow: var(--landing-gold-glow); }
+.landing-legendary .landing-flash { background: var(--mechanic-shield-fill); }
+
+.landing-burst .landing-dust, .landing-burst .landing-flash { inset: var(--zero); }

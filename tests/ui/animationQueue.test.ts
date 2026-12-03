@@ -27,7 +27,7 @@ it('a targeted spell has a projectile, impact and freeze, without an attack lung
   const state = ready(), target = summon(state, 1, 'neutral-18');
   const events = play(state, 'mage-06', { target }).events;
   const steps = buildAnimationQueue(events);
-  expect(steps.map(s => s.kind)).toEqual(['projectile', 'impact', 'freeze']);
+  expect(steps.map(s => s.kind)).toEqual(['castShow', 'projectile', 'impact', 'freeze']);
   expect(steps[0]!.items).toHaveLength(1);
 });
 it('groups AoE damage to three minions in parallel', () => {
@@ -35,10 +35,10 @@ it('groups AoE damage to three minions in parallel', () => {
   for (let i = 0; i < 3; i++) summon(state, 1, 'neutral-18');
   const result = play(state, 'mage-14');
   const steps = buildAnimationQueue(result.events);
-  expect(steps[0]!.kind).toBe('wave');
-  expect(steps[0]!.items.filter(i => i.kind === 'impact')).toHaveLength(3);
-  expect(steps[0]!.items.filter(i => i.kind === 'freeze')).toHaveLength(3);
-  expect(steps[0]!.duration).toBe(ANIMATION_MS.impact);
+  expect(steps[1]!.kind).toBe('wave');
+  expect(steps[1]!.items.filter(i => i.kind === 'impact')).toHaveLength(3);
+  expect(steps[1]!.items.filter(i => i.kind === 'freeze')).toHaveLength(3);
+  expect(steps[1]!.duration).toBe(ANIMATION_MS.impact);
 });
 it('draw gets a flight while mana and turn bookkeeping have no steps', () => {
   const state = ready();
@@ -66,5 +66,5 @@ it('reserves a final layout window after a lethal spell so neighbours can move b
   const state = ready(), target = summon(state, 1);
   state.players[1].board[0]!.damage = getStat(state.players[1].board[0]!.stats.health) - 1;
   const steps = buildAnimationQueue(play(state, 'mage-06', { target }).events);
-  expect(steps.map(step => [step.kind, step.duration])).toEqual([['projectile', 350], ['impact', 500], ['death', 450], ['move', 150]]);
+  expect(steps.map(step => [step.kind, step.duration])).toEqual([['castShow', 400], ['projectile', 350], ['impact', 500], ['death', 450], ['move', 150]]);
 });

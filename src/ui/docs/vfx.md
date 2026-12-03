@@ -1,0 +1,47 @@
+# Выходы и стихии
+
+`game/vfx.ts` содержит только таблицы и детерминированные lookup-функции.
+`entranceKind(card)` берёт PERSONAL_ENTRANCES[cardId], иначе legendary по редкости
+или default. Персональная таблица пока пустая; зарезервированы personal:<id>.
+`spellElement(card)` берёт SPELL_ELEMENTS, иначе mage→arcane, warrior→physical,
+neutral→arcane. Выбор стихии не меняет игровые эффекты.
+
+| cardId | Стихия |
+|---|---|
+| warrior-01 | armor |
+| warrior-02 | armor |
+| warrior-03 | physical |
+| warrior-05 | physical |
+| warrior-06 | armor |
+| warrior-08 | armor |
+| warrior-12 | physical |
+| mage-01 | arcane |
+| mage-02 | frost |
+| mage-03 | arcane |
+| mage-06 | frost |
+| mage-07 | frost |
+| mage-08 | arcane |
+| mage-09 | arcane |
+| mage-10 | frost |
+| mage-11 | frost |
+| mage-13 | arcane |
+| mage-14 | frost |
+| coin | arcane |
+
+В текущем каталоге нет огненных, лечащих и теневых заклинаний: стили fire/heal/shadow
+готовы для следующих записей таблицы. Frost выбран для льда и бонуса по frozen,
+armor — щитовых ударов/получения брони, physical — вихря и уничтожения отрядов.
+
+`castSteps.ts` связывает cardPlayed с minionSummoned по instanceId и классифицирует
+castShow. Все заклинания показывают карту 400 мс; свои уменьшены, чужие крупнее.
+Существа бота/соперника показываются перед приземлением. Жетоны не получают показ
+или персональный выход. `playedHandIds` скрывает разыгранную карту из старой руки.
+`animateCast.ts` использует точку отпускания либо геометрию прежней руки.
+Стандартное приземление 450 мс, легендарное 700; жетоны сохраняют 300 мс.
+
+`spell-vfx.css`: frost — голубые осколки/иней; arcane — руны и бирюзовые искры;
+fire — оранжевое пламя; heal — золотисто-зелёные лучи вверх; armor — стальной блеск;
+physical — белый росчерк; shadow — тёмно-фиолетовый дым.
+На эффект приходится 6 частиц заклинания/брони или 10 частиц приземления (≤12).
+Размеры/цвета задаются CSS-переменными; WAAPI анимирует только transform/opacity.
+Времена — ANIMATION_MS, reduced-motion умножает их на .2; пропуск отменяет эффекты.
