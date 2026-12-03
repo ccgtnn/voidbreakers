@@ -48,6 +48,16 @@
   --name-tint: 32%;
   --name-dark-ink: #171021;
   --name-glow: inset 0 0 18px;
+  --rarity-gem-width: 28px;
+  --rarity-gem-height: 16px;
+  --rarity-gem-inset: 2px;
+  --rarity-gem-shape: polygon(20% 0, 80% 0, 100% 50%, 80% 100%, 20% 100%, 0 50%);
+  --rarity-gem-frame: linear-gradient(160deg, #d9d3c4, #443d34 65%, #a39c8f);
+  --rarity-gem-highlight: #fff;
+  --rarity-gem-common: #bac3cf;
+  --rarity-gem-rare: #2f87f5;
+  --rarity-gem-epic: #ab58eb;
+  --rarity-gem-legendary: #ff8b27;
   --legendary-gold: #e9bb58;
   --legendary-light: #fff1bf;
   --crown-width: 144px;

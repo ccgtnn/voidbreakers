@@ -66,3 +66,25 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
+.card-rarity-gem {
+  --rarity-gem-color: var(--rarity-gem-common);
+  position: absolute;
+  top: var(--card-art-height);
+  left: var(--half-size);
+  width: var(--rarity-gem-width);
+  height: var(--rarity-gem-height);
+  transform: translate(-50%, -75%);
+  clip-path: var(--rarity-gem-shape);
+  background: var(--rarity-gem-frame);
+  pointer-events: none;
+}
+.card-rarity-gem::before {
+  content: '';
+  position: absolute;
+  inset: var(--rarity-gem-inset);
+  clip-path: var(--rarity-gem-shape);
+  background: radial-gradient(ellipse at 35% 25%, var(--rarity-gem-highlight), var(--rarity-gem-color) 58%);
+}
+.card-rarity-gem[data-rarity='rare'] { --rarity-gem-color: var(--rarity-gem-rare); }
+.card-rarity-gem[data-rarity='epic'] { --rarity-gem-color: var(--rarity-gem-epic); }
+.card-rarity-gem[data-rarity='legendary'] { --rarity-gem-color: var(--rarity-gem-legendary); }

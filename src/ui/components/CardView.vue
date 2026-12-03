@@ -18,6 +18,12 @@ const description = computed(() => describeCard(props.card, (id) => catalog.get(
 const textElement = useFitText(description);
 const nameElement = useFitText(() => props.card.name);
 const legendary = computed(() => props.card.rarity === 'legendary');
+const rarityLabels: Record<Exclude<CardDef['rarity'], 'free'>, string> = {
+  common: 'Обычная карта',
+  rare: 'Редкая карта',
+  epic: 'Эпическая карта',
+  legendary: 'Легендарная карта',
+};
 </script>
 
 <template>
@@ -30,6 +36,8 @@ const legendary = computed(() => props.card.rarity === 'legendary');
       <div class="card-text-panel">
         <p ref="textElement" class="card-description">{{ description }}</p>
       </div>
+      <span v-if="card.rarity !== 'free'" class="card-rarity-gem" :data-rarity="card.rarity"
+        role="img" :aria-label="rarityLabels[card.rarity]" />
     </div>
     <span v-if="legendary" class="legendary-crown" aria-hidden="true" />
     <StatBadge kind="cost" :value="cost ?? card.cost" :base="card.cost" />

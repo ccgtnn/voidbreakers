@@ -34,6 +34,21 @@ test('a service card renders neutral styling, fallback art and externally suppli
   expect(html).toContain('stat-increased');
 });
 
+test.each(['common', 'rare', 'epic', 'legendary'] as const)(
+  'CardView renders a stone for %s rarity', async (rarity) => {
+    const card = { ...showcaseHand[0]!, rarity };
+    const html = await renderToString(createSSRApp(CardView, { card }));
+    expect(html).toContain(`class="card-rarity-gem" data-rarity="${rarity}"`);
+    expect(html.includes('legendary-crown')).toBe(rarity === 'legendary');
+  },
+);
+
+test.each(['coin', 'power-kael'])('CardView skips the rarity stone for %s', async (id) => {
+  const html = await renderToString(createSSRApp(CardView, { card: catalog.get(id)! }));
+  expect(html).not.toContain('card-rarity-gem');
+  expect(html).not.toContain('data-rarity');
+});
+
 test.each(['paladin', 'hunter'])('cards and tokens render the %s class color', async (cardClass) => {
   const card = { ...showcaseHand[0]!, class: cardClass };
   for (const component of [CardView, MinionToken]) {
