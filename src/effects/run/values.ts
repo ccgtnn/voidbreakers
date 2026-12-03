@@ -17,6 +17,7 @@ export function matchesCondition(condition: Condition, context: EffectContext): 
   if (condition.type === 'counterAtLeast') {
     return context.api.counter(condition.name, context.player) >= condition.value;
   }
+  if (condition.type === 'targetDied') return false;
   const target = context.chosenTarget ?? context.eventTarget ?? context.source;
   return queryEntities(condition.filter, context).some((item) => sameEntity(item, target))
     && (!condition.filter.status || context.api.hasStatus(target, condition.filter.status));

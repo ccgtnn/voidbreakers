@@ -58,4 +58,5 @@ export type Value = number
   | { type: 'counter'; name: string; of: Side };
 export type Condition = { type: 'countAtLeast'; filter: Filter; value: number }
   | { type: 'targetMatches'; filter: Filter }
+  | { type: 'targetDied' }
   | { type: 'counterAtLeast'; name: string; value: number };

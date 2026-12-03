@@ -7,6 +7,7 @@ import { createCard, discard, equipWeapon, destroyWeapon, draw, gainArmor, loseA
 import { matchesCondition } from './values';
 import { resolveTargets } from './targets';
 import { addTrigger } from './triggers';
+import { isSingleMinionDamage } from './target-died';
 
 export class UnsupportedEffectError extends Error {
   constructor(type: Effect['type']) {
@@ -17,7 +18,8 @@ export class UnsupportedEffectError extends Error {
 
 /** Exhaustive registry: adding an Effect member requires a handler. */
 export const effectHandlers: EffectHandlers = Object.freeze({
-  damage, heal, gainArmor, loseArmor, draw, discard, destroy, modifyStat, addKeyword, addStatus, removeStatus,
+  damage: (effect, context) => { damage(effect, context); },
+  heal, gainArmor, loseArmor, draw, discard, destroy, modifyStat, addKeyword, addStatus, removeStatus,
   summon, equipWeapon, createCard, destroyWeapon, addTrigger,
   transform: (effect, context) => {
     for (const target of resolveTargets(effect.target, context)) {
@@ -34,7 +36,17 @@ export const effectHandlers: EffectHandlers = Object.freeze({
 });
 
 export function runEffects(effects: readonly Effect[], context: EffectContext): void {
-  for (const effect of effects) {
+  for (let index = 0; index < effects.length; index++) {
+    const effect = effects[index]!;
+    const next = effects[index + 1];
+    if (next?.type === 'if' && next.condition.type === 'targetDied' && isSingleMinionDamage(effect)) {
+      const resolveDeath = context.resolveDamageDeath;
+      if (!resolveDeath) throw new UnsupportedEffectError('if');
+      const died = damage(effect, context, resolveDeath);
+      runEffects(died ? next.then : next.else ?? [], context);
+      index++;
+      continue;
+    }
     // Registry keys and discriminants are coupled by EffectHandlers above.
     effectHandlers[effect.type](effect as never, context, runEffects);
   }

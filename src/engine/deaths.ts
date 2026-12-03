@@ -24,7 +24,7 @@ export function destroyWeapon(state: MatchState, player: PlayerId, events: Match
 /** Remove the whole wave, execute its deathrattles, drain triggers, then repeat. */
 export function processDeaths(state: MatchState, events: MatchEvent[], catalog: CardCatalog,
   execute: (ability: Ability, context: Omit<EffectContext, 'api'>) => boolean, drain: () => void,
-  weaponDeathrattle: (event: WeaponDestroyed) => void): void {
+  weaponDeathrattle: (event: WeaponDestroyed) => void, deferWinner = false): void {
   while (true) {
     drain();
     const dead = state.players.flatMap((owner, player) => owner.board
@@ -66,5 +66,5 @@ export function processDeaths(state: MatchState, events: MatchEvent[], catalog: 
     for (const entry of rattles.sort((a, b) => a.instanceId - b.instanceId)) entry.run();
     if (!removed) break;
   }
-  checkWinner(state, events);
+  if (!deferWinner) checkWinner(state, events);
 }

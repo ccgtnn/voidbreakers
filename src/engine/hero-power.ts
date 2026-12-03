@@ -6,6 +6,7 @@ import type { MatchEvent } from './events';
 import { createEffectApi } from './kernel/index';
 import { getStat } from './stats';
 import { targetError } from './targets';
+import type { TriggerProcessor } from './triggers/index';
 
 export interface HeroPowerAction { type: 'heroPower'; player: PlayerId; target?: EntityRef }
 
@@ -30,12 +31,14 @@ export function heroPowerError(state: MatchState, action: HeroPowerAction, catal
 }
 
 /** Called only after the common action validator accepts the action. */
-export function useHeroPower(state: MatchState, action: HeroPowerAction, catalog: CardCatalog, events: MatchEvent[]): void {
+export function useHeroPower(state: MatchState, action: HeroPowerAction, catalog: CardCatalog,
+  events: MatchEvent[], triggers: TriggerProcessor): void {
   const owner = state.players[action.player], power = owner.heroPower!;
   const cost = getStat(owner.stats.heroPowerCost);
   owner.manaSpent += cost;
   owner.counters.manaSpentThisTurn = (owner.counters.manaSpentThisTurn ?? 0) + cost;
   const context = powerContext(state, action, catalog, events);
+  context.resolveDamageDeath = triggers.resolveDamageDeath;
   for (const ability of catalog.get(power.cardId)!.abilities) {
     if (ability.trigger.on === 'spell') runEffects(ability.effects, context);
   }

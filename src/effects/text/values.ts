@@ -66,6 +66,7 @@ export function modificationText(stat: StatName, op: Exclude<StatOp, 'set'>, val
 }
 
 export function conditionText(condition: Condition): string {
+  if (condition.type === 'targetDied') return 'оно погибает';
   if (condition.type === 'countAtLeast') {
     const { side, ...filter } = condition.filter;
     const count = condition.value;

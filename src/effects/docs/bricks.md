@@ -20,3 +20,5 @@ CardDef.overload — целое неотрицательное число кри
 transform {target, cardId} вызывает api.transform для разрешённых целей. summon {pool, count?, distinct?} вызывает api.summonFromPool для каждого призыва; count по умолчанию 1, случайность и проверка стола — engine. С lookup validateCard требует существующий minion для transform.cardId и каждого id summon.pool, в том числе во вложенных списках.
 
 03.12.2026 — сброс выбирает случайные карты из руки владельца эффекта. `discard {count: Value, random: true}` вычисляет количество один раз и вызывает `api.discardRandom`. Для 1 и 2 текст — «Сбросьте случайную карту.» и «Сбросьте две случайные карты.».
+
+`if { condition: { type: 'targetDied' } }` сразу следует за нераспределённым `damage` по одному выбранному или одному случайному существу (`filter.kind: 'minion'`). `validateCard` проверяет соседство внутри того же списка заклинания или боевого клича, включая ветви. Исполнитель передаёт конкретную цель и удар в `EffectContext.resolveDamageDeath`, затем выбирает ветвь по результату этого удара.

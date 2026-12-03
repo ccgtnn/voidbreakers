@@ -69,6 +69,16 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
     drain();
     processDeaths(state, events, catalog, execute, drain, weaponDeathrattle);
   };
-  return { drain, settle };
+  const resolveDamageDeath: NonNullable<EffectContext['resolveDamageDeath']> = (target, hit) => {
+    const start = events.length;
+    hit();
+    const damage = events[start];
+    if (damage?.type !== 'minionDamaged' || damage.target.player !== target.player
+        || damage.target.instanceId !== target.instanceId) return false;
+    processDeaths(state, events, catalog, execute, drain, weaponDeathrattle, true);
+    return events.slice(start + 1).some((event) => event.type === 'minionDied'
+      && event.player === target.player && event.instanceId === target.instanceId);
+  };
+  return { drain, settle, resolveDamageDeath };
 }
 export type TriggerProcessor = ReturnType<typeof createTriggerProcessor>;

@@ -92,7 +92,7 @@ const handlers: TextHandlers = {
     const thenEffect = e.then[0];
     const elseEffect = e.else?.[0];
     if (e.then.length === 1 && e.else?.length === 1 && thenEffect && elseEffect) {
-      const override = numericOverride(thenEffect, elseEffect);
+      const override = e.condition.type === 'targetDied' ? undefined : numericOverride(thenEffect, elseEffect);
       if (override !== undefined) {
         return `${describeEffects([elseEffect], ctx)} Если ${condition} — ${override}`;
       }

@@ -42,4 +42,6 @@ export interface EffectContext {
   sourceType: CardType;
   chosenTarget?: EntityRef;
   eventTarget?: EntityRef;
+  /** Apply one hit and resolve its death checkpoint using the action's trigger processor. */
+  resolveDamageDeath?(target: EntityRef, hit: () => void): boolean;
 }

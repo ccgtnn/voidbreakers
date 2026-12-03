@@ -1,5 +1,6 @@
 import type { Ability, CardDef } from './types/cards';
 import type { Effect } from './types/effects';
+import { isSingleMinionDamage } from './run/target-died';
 
 type VisitContext = { trigger: string; chosenAllowed: boolean; attackTrigger: string | undefined };
 
@@ -50,6 +51,12 @@ export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef
           visit(effect.then, `${location}.then`, { ...context, trigger: 'discover.then', chosenAllowed: false });
         }
       } else if (effect.type === 'if') {
+        if (effect.condition.type === 'targetDied') {
+          if (!context.chosenAllowed) errors.push(`${location}: targetDied requires a spell or battlecry list`);
+          if (!isSingleMinionDamage(effects[index - 1])) {
+            errors.push(`${location}: targetDied must immediately follow damage to one minion in the same list`);
+          }
+        }
         visit(effect.then, `${location}.then`, context);
         if (effect.else) visit(effect.else, `${location}.else`, context);
       } else if (effect.type === 'addTrigger') {
