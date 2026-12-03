@@ -72,3 +72,10 @@ test('all minion states coexist, keep badges visible and override damaged health
   expect(html).toContain('badge-health stat-decreased');
   expect(html).not.toContain('badge-cost');
 });
+
+test.each([1, 2, 3])('CardView renders data-driven Overload (%i)', async (overload) => {
+  const card = { ...catalog.get('mage-06')!, overload };
+  const html = await renderToString(createSSRApp(CardView, { card }));
+  expect(html).toContain(`Перегрузка: (${overload}).`);
+  expect(html).toContain(describeCard(card, id => catalog.get(id)));
+});

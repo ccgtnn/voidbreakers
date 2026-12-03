@@ -59,7 +59,7 @@ describe('mana crystals', () => {
     player.manaCrystals = crystals;
     player.manaSpent = spent;
     player.stats.tempMana = createStat(temp);
-    expect(manaCrystals(player)).toEqual({ lit, dim });
+    expect(manaCrystals(player)).toEqual({ lit, dim, locked: 0 });
   });
 });
 
