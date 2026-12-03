@@ -79,7 +79,7 @@ export const hunterCards: CardDef[] = [
   },
   {
     id: 'hunter-13', name: 'Прайм-хищник', type: 'minion', cost: 6, attack: 6, health: 5, tribes: ['beast'],
-    class: 'hunter', faction: 'flawless', rarity: 'common', keywords: [], auras: [], tags: ['summon'],
+    class: 'hunter', faction: 'flawless', rarity: 'rare', keywords: [], auras: [], tags: ['summon'],
     abilities: [{ trigger: { on: 'deathrattle' }, effects: [{ type: 'summon', cardId: 'hunter-16', count: 2 }] }],
   },
   {
