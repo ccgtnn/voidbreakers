@@ -29,7 +29,7 @@ export function planTurn(state: MatchState, catalog: CardCatalog, player: Player
       for (const action of candidates) {
         if (calls === budget) return best?.first ?? actions[0]!;
         calls++;
-        const result = dispatch(structuredClone(node.state), action, catalog);
+        const result = dispatch(node.state, action, catalog);
         if (result.error) throw new Error(`Legal action failed: ${result.error}`);
         const child: Node = { state: result.state, first: node.first ?? action, score: score(result.state) };
         if (!best || child.score > best.score) best = child;
