@@ -7,6 +7,7 @@ const labels: Record<MatchEvent['type'], string> = {
   overloaded: '◈ Перегрузка', manaLocked: '◈ Мана заблокирована',
   minionTransformed: '✧ Превращение',
   manaGained: '◈ Мана', cardDrawn: '▣ Добор', cardBurned: '♨ Карта сгорела',
+  cardDiscarded: '▣ Сброс карты',
   cardCreated: '✧ Новая карта', fatigueDamage: '☠ Усталость', heroDamaged: '♥ Урон герою',
   shieldPopped: '◇ Щит снят', minionDamaged: '⚔ Урон', healed: '✚ Лечение',
   armorGained: '⬟ Броня', armorLost: '⬟ Броня снята', minionSummoned: '✦ Призыв',

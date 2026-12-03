@@ -66,7 +66,7 @@
 | Титан | Новый Keyword titan и Effect activateAbility; выбор/учёт использованных — engine |
 | Перемотка | Новый Effect rewind; история заклинаний и выбор копии — engine |
 | Сверхисцеление | Новый TriggerEvent overheal с величиной избыточного лечения; engine |
-| Сброс | Новый Effect discard; перемещение из руки в кладбище — engine |
+| Сброс | Effect discard → api.discardRandom; перенос из руки в кладбище и cardDiscarded — engine |
 | Кровотечение | Статус bleeding + turnStart/if/damage; для изменяемой силы — новые StatName и Value stat |
 | Лимит хода | modifyStat friendlyPlayer/enemyPlayer: turnTime; таймер — engine |
 | Замена героя | Новый Effect replaceHero; операция engine |

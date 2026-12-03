@@ -23,6 +23,7 @@ export type MatchEvent =
   | { type: 'minionTransformed'; target: EntityRef; fromInstanceId: number; fromCardId: string; toCardId: string }
   | { type: 'cardDrawn'; player: PlayerId; card: CardInstance }
   | { type: 'cardBurned'; player: PlayerId; card: CardInstance }
+  | { type: 'cardDiscarded'; player: PlayerId; card: CardInstance }
   | { type: 'cardCreated'; player: PlayerId; zone: 'hand' | 'deck'; card: CardInstance }
   | { type: 'fatigueDamage'; player: PlayerId; amount: number }
   | { type: 'heroDamaged'; source?: EntityRef; sourceType?: CardType; player: PlayerId; amount: number; armorAbsorbed: number; healthDamage: number }

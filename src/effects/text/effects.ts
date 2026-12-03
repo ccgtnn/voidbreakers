@@ -51,6 +51,11 @@ const handlers: TextHandlers = {
       && e.amount.multiplier === 0.5 && e.amount.max === undefined
     ? 'Потеряйте половину брони' : `Потеряйте ${resourceText(e.amount, 'брони')}`,
   draw: (e) => e.count === 1 ? 'Возьмите карту' : `Возьмите ${countedText(e.count, ['карту', 'карты', 'карт'])}`,
+  discard: (e) => {
+    if (e.count === 1) return 'Сбросьте случайную карту';
+    if (e.count === 2) return 'Сбросьте две случайные карты';
+    return `Сбросьте ${countedText(e.count, ['случайную карту', 'случайные карты', 'случайных карт'])}`;
+  },
   destroy: (e, ctx) => `Уничтожьте ${target(e.target, ctx, true)}`,
   modifyStat: modifyStatText,
   addKeyword: addKeywordText,
