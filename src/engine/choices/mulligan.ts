@@ -14,10 +14,11 @@ export function mulligan(state: MatchState, player: PlayerId, replace: number[],
   state.pendingChoices.splice(index, 1);
   if (replace.length) {
     const ids = new Set(replace);
-    owner.deck.push(...owner.hand.filter((card) => ids.has(card.instanceId)));
+    const held = owner.hand.filter((card) => ids.has(card.instanceId));
     owner.hand = owner.hand.filter((card) => !ids.has(card.instanceId));
-    owner.deck = shuffle(owner.deck, state.rng);
     drawCards(state, player, replace.length, events, false);
+    owner.deck.push(...held);
+    owner.deck = shuffle(owner.deck, state.rng);
   }
   events.push({ type: 'mulliganDone', player, replace: [...replace] });
   if (!state.pendingChoices.some((choice) => choice.kind === 'mulligan')) {
