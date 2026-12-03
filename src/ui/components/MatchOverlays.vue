@@ -5,6 +5,8 @@ import { ANIMATION_MS, motionFactor } from '../game/animationQueue';
 import { catalog } from '../game/catalog';
 import { mulliganLabel, toggleReplacement } from '../game/mulligan';
 import { useChoicePresentation } from '../game/useChoicePresentation';
+import { useControls } from '../game/controls';
+import EffectChoice from './EffectChoice.vue';
 import MatchResult from './MatchResult.vue';
 import CardView from './CardView.vue';
 const props = defineProps<{ handoff: boolean }>();
@@ -12,13 +14,20 @@ defineEmits<{ ready: []; restart: []; menu: [] }>();
 const replace = ref<number[]>([]);
 watch(viewer, () => { replace.value = []; }, { flush: 'sync' });
 const { scene, interactive, chooseAction } = useChoicePresentation(() => props.handoff);
+const { selection, input, isBlocked } = useControls();
+const targeting = computed(() => scene.value?.choice === 'chooseOne' && selection.value.kind === 'choice');
+const count = computed(() => scene.value?.branches?.length ?? scene.value?.cards.length ?? 0);
+const title = computed(() => scene.value?.choice === 'chooseOne' ? 'Выберите эффект'
+  : scene.value?.choice === 'mulligan' ? (scene.value.faceUp ? 'Выберите карты на замену' : 'Соперник выбирает стартовую руку')
+  : 'Раскопка: выберите карту');
 const result = computed(() => animationStep.value?.kind === 'resultBanner' || animationStep.value?.kind === 'resultButtons'
   ? animationStep.value.structure?.winner : match.value.winner);
 function finishMulligan() {
   if (interactive.value && act({ type: 'mulligan', player: viewer.value, replace: replace.value })) replace.value = [];
 }
 function choose(index: number, instanceId?: number) {
-  if (!interactive.value) return;
+  if (!interactive.value || isBlocked.value) return;
+  if (scene.value?.choice === 'chooseOne') { input({ kind: 'choice', index }); return; }
   if (scene.value?.choice === 'mulligan' && instanceId !== undefined) replace.value = toggleReplacement(replace.value, instanceId);
   else {
     const action = chooseAction(index);
@@ -39,11 +48,22 @@ function choose(index: number, instanceId?: number) {
     <h1>Ход: {{ heroes[viewer]!.name }}</h1>
     <button type="button" autofocus @click="$emit('ready')">Я готов</button>
   </div>
-  <div v-else-if="scene" class="game-overlay choice-overlay structure-choice" :class="{ 'discover-overlay': scene.choice === 'discover' }"
-    role="dialog" :style="{ '--choice-count': Math.max(1, scene.cards.length), '--structure-hover-ms': ANIMATION_MS.discoverEnter * motionFactor(reducedMotion()) + 'ms' }" aria-modal="true"
-    :aria-label="scene.choice === 'mulligan' ? 'Муллиган' : 'Раскопка'">
-    <h1>{{ scene.choice === 'mulligan' ? (scene.faceUp ? 'Выберите карты на замену' : 'Соперник выбирает стартовую руку') : 'Раскопка: выберите карту' }}</h1>
-    <div class="mulligan-hand">
+  <div v-else-if="targeting" class="choice-target-prompt" role="status">
+    <span>Выберите цель</span>
+    <button type="button" :disabled="!interactive || isBlocked" @click="input({ kind: 'cancel' })">Отмена</button>
+  </div>
+  <div v-else-if="scene" class="game-overlay choice-overlay structure-choice" :class="{ 'discover-overlay': scene.choice !== 'mulligan' }"
+    role="dialog" :style="{ '--choice-count': Math.max(1, count), '--structure-hover-ms': ANIMATION_MS.discoverEnter * motionFactor(reducedMotion()) + 'ms' }" aria-modal="true"
+    :aria-label="title">
+    <h1>{{ title }}</h1>
+    <div v-if="scene.branches" class="mulligan-hand">
+      <button v-for="(branch, index) in scene.branches" :key="index" :data-choice-card="index"
+        :style="{ '--choice-fan': index - (count - 1) / 2 }" type="button" class="mulligan-card"
+        :disabled="!interactive || isBlocked || !chooseAction(index)" @click="choose(index)">
+        <EffectChoice :branch="branch" />
+      </button>
+    </div>
+    <div v-else class="mulligan-hand">
       <button v-for="(entry, index) in scene.cards" :key="index" :data-choice-card="index" :style="{ '--choice-fan': index - (scene.cards.length - 1) / 2 }" type="button" class="mulligan-card"
         :disabled="!interactive" :aria-label="scene.faceUp ? catalog.get(entry.cardId)?.name : 'Карта соперника'"
         :aria-pressed="scene.choice === 'mulligan' && entry.instanceId !== undefined && replace.includes(entry.instanceId)"
