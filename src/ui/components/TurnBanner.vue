@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { groupSpeed } from '../game/animationSpeed';
 import { playerSettings } from '../game/playerSettings';
 import { onBeforeUnmount, ref, watch } from 'vue';
 import { animationBusy, botPlayer, shown, mode, reducedMotion } from '../game/store';
@@ -12,7 +13,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 function show() {
   if (!canPresentTurnBanner(wanted, props.handoff, animationBusy.value)) return;
   wanted = false; visible.value = true; serial.value++;
-  duration.value = ANIMATION_MS.banner * motionFactor(reducedMotion(), playerSettings.animationSpeed.value);
+  duration.value = ANIMATION_MS.banner * motionFactor(reducedMotion(), groupSpeed(playerSettings.animationSpeeds.value, 'service'));
   timer = setTimeout(() => { visible.value = false; }, duration.value);
 }
 watch(shown, (next, before) => {

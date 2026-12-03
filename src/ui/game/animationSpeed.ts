@@ -1,12 +1,21 @@
 import { shallowReadonly, shallowRef } from 'vue';
 
-export type AnimationSpeed = .5 | .75 | 1;
-export const DEFAULT_ANIMATION_SPEED: AnimationSpeed = .75;
-export const ANIMATION_SPEED_KEY = 'voidbreakers.animation-speed.v1';
-export function parseAnimationSpeed(value: unknown): AnimationSpeed {
-  return value === .5 || value === .75 || value === 1 ? value : DEFAULT_ANIMATION_SPEED;
+export const ANIMATION_GROUPS = {
+  combat: 'Бой', effects: 'Розыгрыш и эффекты', choices: 'Добор и выборы', service: 'Служебные анимации',
+} as const;
+export type AnimationGroup = keyof typeof ANIMATION_GROUPS;
+/** Integer tenths keep storage, normalization and range input free of float rounding. */
+export type AnimationSpeeds = Readonly<Record<AnimationGroup, number>>;
+export const DEFAULT_ANIMATION_SPEED = .4;
+export const ANIMATION_SPEED_KEY = 'voidbreakers.animation-speed-groups.v1';
+export const speedTick = (value: unknown): number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 10 ? value : 4;
+export function parseAnimationSpeeds(value: unknown): AnimationSpeeds {
+  const raw = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+  return Object.fromEntries(Object.keys(ANIMATION_GROUPS).map(group => [group, speedTick(raw[group])])) as Record<AnimationGroup, number>;
 }
-export interface AnimationSpeedStorage { load(): unknown; save(value: AnimationSpeed): void }
+export const groupSpeed = (speeds: AnimationSpeeds, group: AnimationGroup) => speeds[group] / 10;
+export interface AnimationSpeedStorage { load(): unknown; save(value: AnimationSpeeds): void }
 export function localAnimationSpeed(): AnimationSpeedStorage {
   return {
     load: () => JSON.parse(globalThis.localStorage.getItem(ANIMATION_SPEED_KEY) ?? 'null'),
@@ -16,10 +25,10 @@ export function localAnimationSpeed(): AnimationSpeedStorage {
 export function createAnimationSpeed(storage: AnimationSpeedStorage = localAnimationSpeed()) {
   let saved: unknown;
   try { saved = storage.load(); } catch { /* Storage is optional. */ }
-  const speed = shallowRef(parseAnimationSpeed(saved));
-  function setAnimationSpeed(value: unknown) {
-    speed.value = parseAnimationSpeed(value);
-    try { storage.save(speed.value); } catch { /* Keep the in-memory preference. */ }
+  const speeds = shallowRef(parseAnimationSpeeds(saved));
+  function setAnimationSpeed(group: AnimationGroup, tick: unknown) {
+    speeds.value = { ...speeds.value, [group]: speedTick(tick) };
+    try { storage.save(speeds.value); } catch { /* Keep the in-memory preference. */ }
   }
-  return { animationSpeed: shallowReadonly(speed), setAnimationSpeed };
+  return { animationSpeeds: shallowReadonly(speeds), setAnimationSpeed };
 }

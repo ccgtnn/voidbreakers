@@ -28,13 +28,15 @@ const recent = shallowRef<MatchEvent[]>([]);
 const error = shallowRef<string>();
 let errorTimer: ReturnType<typeof setTimeout> | undefined;
 export const match = shallowReadonly(current);
-const playback = createAnimationPlayback(current.value, () => playerSettings.animationSpeed.value);
+const playback = createAnimationPlayback(current.value, () => playerSettings.animationSpeeds.value);
 const presentedChoices = new Set<string>();
 export const shown = playback.shown;
 export const animationStep = playback.step;
 export const animationCompleted = playback.completed;
 export const animationCompletedSteps = playback.completedSteps;
 export const animationBusy = playback.busy;
+export const animationSpeeds = computed(() => playback.busy.value ? playback.speeds.value : playerSettings.animationSpeeds.value);
+export const retainBoardMotion = playback.retainMotion;
 export const skipAnimations = playback.skip;
 /** Enter choices only after privacy handoff; replay uses the existing queue without dispatch. */
 export function presentChoice() {

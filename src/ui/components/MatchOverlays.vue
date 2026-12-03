@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { playerSettings } from '../game/playerSettings';
+import { groupSpeed } from '../game/animationSpeed';
 import { computed, ref, watch } from 'vue';
-import { shown as match, shownViewer as viewer, animationBusy, animationStep, botFailure, heroes, act, reducedMotion } from '../game/store';
+import { shown as match, shownViewer as viewer, animationBusy, animationSpeeds, animationStep, botFailure, heroes, act, reducedMotion } from '../game/store';
 import { ANIMATION_MS, motionFactor } from '../game/animationQueue';
 import { catalog } from '../game/catalog';
 import { mulliganLabel, toggleReplacement } from '../game/mulligan';
@@ -54,7 +54,7 @@ function choose(index: number, instanceId?: number) {
     <button type="button" :disabled="!interactive || isBlocked" @click="input({ kind: 'cancel' })">Отмена</button>
   </div>
   <div v-else-if="scene" class="game-overlay choice-overlay structure-choice" :class="{ 'discover-overlay': scene.choice !== 'mulligan' }"
-    role="dialog" :style="{ '--choice-count': Math.max(1, count), '--structure-hover-ms': ANIMATION_MS.discoverEnter * motionFactor(reducedMotion(), animationStep?.speed ?? playerSettings.animationSpeed.value) + 'ms' }" aria-modal="true"
+    role="dialog" :style="{ '--choice-count': Math.max(1, count), '--structure-hover-ms': ANIMATION_MS.discoverEnter * motionFactor(reducedMotion(), groupSpeed(animationSpeeds, 'choices')) + 'ms' }" aria-modal="true"
     :aria-label="title">
     <h1>{{ title }}</h1>
     <div v-if="scene.branches" class="mulligan-hand">
