@@ -44,3 +44,18 @@ test('uses the nested addTrigger trigger instead of the containing battlecry', (
     ability: { trigger: { on: 'turnEnd' }, effects: [damage()] } }]);
   expect(validateCard(data)).toEqual([message(data.id, 'turnEnd')]);
 });
+
+test.each(['beforeAttack', 'afterAttack'] as const)('rejects discover in %s, branches and registered abilities', on => {
+  const discover: Effect = { type: 'discover', pool: { cardType: 'spell' } };
+  const expected = `fixture-${on}: discover недоступна в ${on}; используйте способность вне атаки`;
+  expect(validateCard(definition(on, [discover]))).toEqual([expected]);
+  expect(validateCard(definition(on, [{ type: 'if', condition, then: [discover], else: [discover] }])))
+    .toEqual([expected, expected]);
+  expect(validateCard(definition(on, [{ type: 'addTrigger', owner: 'source', once: true,
+    ability: { trigger: { on }, effects: [discover] } }]))).toEqual([expected]);
+  expect(validateCard(definition('battlecry', [{ ...discover, then: [
+    { type: 'addTrigger', owner: 'player', once: true, ability: { trigger: { on }, effects: [discover] } },
+  ] }]))).toEqual([`fixture-battlecry: discover недоступна в ${on}; используйте способность вне атаки`]);
+  expect(validateCard(definition('battlecry', [discover]))).toEqual([]);
+  expect(validateCard(definition('spell', [discover], 'spell'))).toEqual([]);
+});

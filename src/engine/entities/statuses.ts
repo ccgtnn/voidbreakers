@@ -37,10 +37,9 @@ export function removeProperty(entity: Character, target: EntityRef, status: Sta
 }
 
 export function silenceStatuses(entity: Character, target: EntityRef, events: MatchEvent[]): void {
-  const before = statusProperties(entity);
+  const before = statusProperties({ ...entity, auraKeywords: [] });
   entity.statuses = entity.statuses.filter(entry => entry.status === 'silenced');
   if (entity.keywords) entity.keywords = [];
   if (entity.grantedKeywords) entity.grantedKeywords = [];
-  if (entity.auraKeywords) entity.auraKeywords = [];
   reportStatusLosses(entity, before, target, 'silenced', events);
 }

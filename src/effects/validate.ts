@@ -1,10 +1,11 @@
 import type { Ability, CardDef } from './types/cards';
 import type { Effect } from './types/effects';
 
-type VisitContext = { trigger: string; chosenAllowed: boolean };
+type VisitContext = { trigger: string; chosenAllowed: boolean; attackTrigger: string | undefined };
 
 const abilityContext = (ability: Ability): VisitContext => ({
   trigger: ability.trigger.on,
+  attackTrigger: ['beforeAttack', 'afterAttack'].includes(ability.trigger.on) ? ability.trigger.on : undefined,
   chosenAllowed: ability.trigger.on === 'battlecry' || ability.trigger.on === 'spell',
 });
 
@@ -23,17 +24,21 @@ export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef
         errors.push(`${location}: equipWeapon requires an existing weapon: ${effect.cardId}`);
       }
       if (effect.type === 'discover') {
+        if (context.attackTrigger) {
+          errors.push(`${card.id}: discover недоступна в ${context.attackTrigger}; используйте способность вне атаки`);
+        }
         if (index !== effects.length - 1) {
           errors.push(`${location}: discover must be the last effect in its list`);
         }
         if (effect.then) {
-          visit(effect.then, `${location}.then`, { trigger: 'discover.then', chosenAllowed: false });
+          visit(effect.then, `${location}.then`, { ...context, trigger: 'discover.then', chosenAllowed: false });
         }
       } else if (effect.type === 'if') {
         visit(effect.then, `${location}.then`, context);
         if (effect.else) visit(effect.else, `${location}.else`, context);
       } else if (effect.type === 'addTrigger') {
-        const nested = context.trigger === 'discover.then' ? context : abilityContext(effect.ability);
+        const ability = abilityContext(effect.ability);
+        const nested = context.trigger === 'discover.then' ? { ...context, attackTrigger: ability.attackTrigger } : ability;
         visit(effect.ability.effects, `${location}.ability.effects`, nested);
       }
     });

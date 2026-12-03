@@ -1,5 +1,5 @@
 import { removeProperty, silenceStatuses } from '../entities/statuses';
-import { hasProperty } from '../entities/properties';
+import { activeKeywords, hasProperty } from '../entities/properties';
 import { expiryFor } from '../entities/expiry';
 import { sourceType } from '../entities/source';
 import type { EffectApi } from '../../effects/index';
@@ -50,10 +50,7 @@ export function modifierOperations({ state, catalog, events }: KernelContext): P
       if (!owner) return 0;
       const bonus = owner.stats.spellDamage ? getStat(owner.stats.spellDamage) : 0;
       return owner.board.filter((minion) => !minion.destroyed && getMinionHealth(minion) > 0)
-        .reduce((total, minion) => total + minion.keywords.reduce((amount, keyword) => amount
-          + (keyword === 'spellDamage' ? 1 : typeof keyword === 'object' ? keyword.amount : 0), 0)
-          + (minion.grantedKeywords ?? []).filter(entry => entry.keyword === 'spellDamage').length
-          + (minion.auraKeywords ?? []).filter(entry => entry.keyword === 'spellDamage' && !entry.consumed).length, bonus);
+        .reduce((total, minion) => total + (activeKeywords(minion).get('spellDamage') ?? 0), bonus);
     },
     addTrigger(owner, ability, once, source) {
       const entity = resolveEntity(state, owner);

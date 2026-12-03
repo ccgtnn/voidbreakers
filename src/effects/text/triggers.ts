@@ -22,6 +22,15 @@ export function isSourceAttack(trigger: Trigger): boolean {
 export function triggerText(trigger: Trigger, sourceType?: CardType, next = false): string {
   const activeIn = trigger.activeIn ?? ['board'];
   const ordinary = boardOnly(trigger);
+  if (ordinary && trigger.tribe && trigger.who === 'friendly'
+      && (!trigger.whose || trigger.whose === 'friendly')
+      && (!trigger.targetKind || trigger.targetKind === 'minion' || trigger.targetKind === 'character')) {
+    if (trigger.on === 'minionDied') {
+      const noun = filterText({ tribe: trigger.tribe }, 'nominative');
+      return sourceType === 'minion' ? `Каждый раз, когда погибает ваш другой ${noun},` : `Когда погибает ваш ${noun},`;
+    }
+    if (trigger.on === 'minionSummoned') return `Когда вы призываете ${filterText({ tribe: trigger.tribe }, 'accusative')},`;
+  }
   if (ordinary && !trigger.tribe && !trigger.who && !trigger.targetKind) {
     if (trigger.on === 'turnStart' || trigger.on === 'turnEnd') {
       const time = trigger.on === 'turnStart' ? 'В начале' : 'В конце';

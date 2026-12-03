@@ -40,20 +40,20 @@ test('keyword effect merges with adjacent paired stats of the same target and du
     { type: 'modifyStat', target: chosen, stat: 'health', op: 'add', value: 2, duration: 'permanent' },
     { type: 'addKeyword', target: chosen, keyword: 'taunt', duration: 'permanent' },
   ];
-  expect(text(effects)).toBe('Выбранный ваш Зверь получает +2/+2 и Провокацию.');
+  expect(text(effects)).toBe('Дайте выбранному вашему Зверю +2/+2 и Провокацию.');
   expect(text([{ type: 'addKeyword', target: { type: 'chosen', filter: { kind: 'minion' } }, keyword: 'taunt', duration: 'permanent' }]))
-    .toBe('Выбранное существо получает Провокацию.');
+    .toBe('Дайте выбранному существу Провокацию.');
   expect(text([{ type: 'addKeyword', target: chosen, keyword: 'charge', duration: 'thisTurn' }]))
-    .toBe('Выбранный ваш Зверь получает Рывок до конца хода.');
+    .toBe('Дайте выбранному вашему Зверю Рывок до конца хода.');
 });
 
 test('keyword aura and subject tribe restriction are visible in text', () => {
   expect(describeCard(card({ auras: [{ keyword: 'charge', scope: beasts }] })))
     .toBe('Ваши Звери обладают Рывком.');
-  expect(describeCard(card({ abilities: [{
+  expect(describeCard(card({ type: 'minion', abilities: [{
     trigger: { on: 'minionDied', who: 'friendly', whose: 'friendly', tribe: 'beast' },
     effects: [{ type: 'draw', count: 1 }],
-  }] }))).toContain('субъект: Зверь');
+  }] }))).toBe('Каждый раз, когда погибает ваш другой Зверь, возьмите карту.');
 });
 
 test('validateCard permits tribes only on minions, even for an empty array', () => {

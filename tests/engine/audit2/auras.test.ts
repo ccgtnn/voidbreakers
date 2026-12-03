@@ -73,7 +73,7 @@ test.each(['death phase', 'dispatch'] as const)('2: %s refreshes removed aura so
     processDeaths(f.state, events, f.catalog, (ability, context) => {
       runEffects(ability.effects, { ...context, api });
       return true;
-    }, () => {});
+    }, () => {}, () => {});
   }
   expect(f.state.players[1].hero.damage).toBe(0);
   expect(f.state.players[0].board).toHaveLength(1);
