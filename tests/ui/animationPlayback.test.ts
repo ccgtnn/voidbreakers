@@ -32,16 +32,16 @@ it('holds the same before snapshot through all phases and commits once', () => {
   expect(playback.busy.value).toBe(false);
   expect(vi.getTimerCount()).toBe(0);
 });
-it.each([500, 1600])('bot waits max(700, queue %i ms) and acts after playback finishes', duration => {
+it.each([500, 1600])('bot waits for queue %i ms to finish and then pauses 700 ms', duration => {
   const { before, result } = combat(), playback = createAnimationPlayback(before);
   const events = duration === 500 ? result.events.filter(e => e.type === 'minionDamaged') : result.events;
   playback.start(before, result.state, events);
   vi.spyOn(ai, 'chooseAction').mockReturnValue({ type: 'endTurn', player: 0 });
   const send = vi.fn(() => { expect(playback.busy.value).toBe(false); return true; });
   const runner = createBotRunner({ read: () => ({ state: result.state, bot: 0 }), catalog,
-    act: send, error: () => undefined, animationDelay: playback.remaining });
+    act: send, error: () => undefined, isAnimating: () => playback.busy.value });
   runner.update();
-  vi.advanceTimersByTime(Math.max(700, duration) - 1);
+  vi.advanceTimersByTime(duration + 700 - 1);
   expect(send).not.toHaveBeenCalled();
   vi.advanceTimersByTime(1);
   expect(send).toHaveBeenCalledOnce();

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { shown as match, shownViewer as viewer, animationBusy, heroes, actions, act } from '../game/store';
+import { shown as match, shownViewer as viewer, animationBusy, botFailure, heroes, actions, act } from '../game/store';
 import { catalog } from '../game/catalog';
 import { handCard } from '../game/selectors';
 import { toggleReplacement } from '../game/mulligan';
@@ -27,7 +27,12 @@ function finishMulligan() {
 
 <template>
   <template v-if="!animationBusy">
-  <div v-if="match.winner !== null" class="game-overlay" role="dialog" aria-modal="true" aria-label="Конец матча">
+  <div v-if="botFailure" class="game-overlay" role="dialog" aria-modal="true" aria-label="Ошибка бота">
+    <h1>Бот не смог сделать ход</h1>
+    <button type="button" @click="$emit('restart')">Новая партия</button>
+    <button type="button" @click="$emit('menu')">В меню</button>
+  </div>
+  <div v-else-if="match.winner !== null" class="game-overlay" role="dialog" aria-modal="true" aria-label="Конец матча">
     <h1>{{ match.winner === 'draw' ? 'Ничья' : `Победа: ${heroes[match.winner]!.name}` }}</h1>
     <button type="button" @click="$emit('restart')">Новая партия</button>
     <button type="button" @click="$emit('menu')">В меню</button>
