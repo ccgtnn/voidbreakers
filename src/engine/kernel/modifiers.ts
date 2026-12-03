@@ -17,6 +17,7 @@ export function modifierOperations({ state, catalog, events }: KernelContext): P
       const stat = entityStat(entity, name, catalog, true);
       stat.modifiers.push({ id: `modifier-${state.nextModifierId++}`, op, value,
         duration: structuredClone(duration), source: structuredClone(source), ...expiryFor(state, target.player, duration) });
+      if (entity.kind === 'minion' && name === 'health' && op === 'set') entity.value.damage = 0;
     },
     addStatus(target, status, duration, source) {
       const entity = resolveEntity(state, target);

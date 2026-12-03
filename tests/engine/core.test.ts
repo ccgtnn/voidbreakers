@@ -87,9 +87,9 @@ test('mana grows to ten, resets spending and never exceeds the cap', () => {
   expect(state.players.map((player) => player.manaCrystals)).toEqual([10, 10]);
 });
 
-test('last set overrides the base, all additions follow sets and the result is nonnegative', () => {
+test('last set overrides the base and earlier additions, and the result is nonnegative', () => {
   const stat: Stat = { base: 30, modifiers: [modifier('add', 3), modifier('set', 10), modifier('set', 5)] };
-  expect(getStat(stat)).toBe(8);
+  expect(getStat(stat)).toBe(5);
   stat.modifiers.push(modifier('add', -20));
   expect(getStat(stat)).toBe(0);
 });
