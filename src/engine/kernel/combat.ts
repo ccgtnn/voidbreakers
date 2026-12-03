@@ -15,7 +15,7 @@ export function combatOperations({ state, catalog, events, deferWinner, sourceTy
       amount = quantity(amount);
       if (!entity || !amount) return;
       if ((entity.kind === 'hero' || entity.kind === 'minion')
-          && entity.value.statuses.some((entry) => entry.status === 'immune')) return;
+          && hasProperty(entity.value, 'immune')) return;
       if (entity.kind !== 'hero' && entity.kind !== 'minion') return;
       if (hasProperty(entity.value, 'divineShield')) {
         removeProperty(entity.value, target, 'divineShield', 'consumed', events);

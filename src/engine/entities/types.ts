@@ -5,6 +5,7 @@ import type { Stat } from '../stats';
 export type CardCatalog = ReadonlyMap<string, CardDef>;
 export type EntityStats = Partial<Record<StatName, Stat>>;
 export interface StoredStatus extends Expiry { status: StatusName; duration: Duration; source: EntityRef; appliedOnTurn: number }
+export interface AuraStatus { status: 'immune'; id: string }
 export interface AuraKeyword { keyword: KeywordName; id: string; consumed?: boolean }
 export interface GrantedKeyword extends Expiry { keyword: KeywordName; duration: Duration; source: EntityRef }
 export interface RegisteredTrigger { ability: Ability; once: boolean; source: EntityRef; sourceType: CardType; instanceId?: number }
@@ -24,6 +25,7 @@ export interface MinionState {
   keywords: Keyword[];
   grantedKeywords?: GrantedKeyword[];
   auraKeywords?: AuraKeyword[];
+  auraStatuses?: AuraStatus[];
   statuses: StoredStatus[];
   summonedOnTurn: number;
   attacksThisTurn: number;

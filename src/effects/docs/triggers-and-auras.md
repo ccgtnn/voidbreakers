@@ -8,6 +8,8 @@ Aura.scope: Filter | 'source'; source — только источник, нап�
 beforeAttack соответствует attackDeclared: who — атакующий, eventTarget — защитник, whose — атакующий. У оружия who по умолчанию его герой, как у afterAttack. Engine полностью разрешает способности и смерти до вычисления боевого урона; при потере участника атака тратится без урона/afterAttack/расхода прочности. Общий лимит 200 способностей на действие включает beforeAttack. validateCard запрещает discover в beforeAttack/afterAttack, в том числе в ветвях if: ожидающий выбор не может прервать атаку. Вложенный addTrigger проверяется по собственному событию.
 
 Trigger.tribe?: Tribe ограничивает субъект события по определению карты (не eventTarget). Совмещается с who/whose/targetKind; minionDied использует cardId события после удаления существа. «Падальщик»: on: minionDied, who: friendly, whose: friendly, tribe: beast; погибший источник уже отсутствует среди активных источников.
-Aura — union: {stat, op, value, scope, condition?} | {keyword, scope, condition?}; keyword-вариант не содержит stat/op/value. resolveAuraTargets одинаков для обоих вариантов, исполнение — engine.
+Aura — union: {stat, op, value, scope, condition?} | {keyword, scope, condition?} | {status: 'immune', scope, condition?}; варианты не смешивают stat/op/value, keyword и status. resolveAuraTargets одинаков для обоих вариантов, исполнение — engine.
 
 Aura.scope {adjacentToSource: true} выбирает соседей существа-источника через общий фильтр. Состав соседей определяется позицией при каждом пересчёте в engine.
+
+Аура «Ваш герой обладает Неуязвимостью»: `{status: 'immune', scope: {kind: 'hero', side: 'friendly'}}`. Это минимальный статусный вариант Aura: другие StatusName пока не поддерживаются; цели — герои/существа (включая source), условия общие. validateCard отвергает другие статусы, смешение вариантов и явно не-персонажные цели. Срок действия задаёт активность источника в engine, а не duration.

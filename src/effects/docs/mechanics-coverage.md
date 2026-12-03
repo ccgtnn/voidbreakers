@@ -20,7 +20,7 @@
 | Урон от заклинаний | Stat spellDamage / keyword spellDamage; прибавка — исполнитель |
 | Немота | addStatus silenced; снятие способностей/аур — engine |
 | Заморозка | addStatus frozen; запрет атак и снятие — engine |
-| Неуязвимость | addStatus immune; предотвращение — engine |
+| Неуязвимость | addStatus immune; Aura {status: 'immune', scope, condition?}; предотвращение, включая усталость — engine |
 | Секрет | Новые Zone secret, TriggerEvent до действия, Effect отмены; engine |
 | Раскопка | discover → api.discover; варианты, ожидание выбора и исполнение then — engine |
 | Сверхурон | Новый Condition overkill + данные фактического урона от engine |

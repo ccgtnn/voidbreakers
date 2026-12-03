@@ -31,10 +31,17 @@ export function refreshAuras(state: MatchState, catalog: CardCatalog, events: Ma
     definition.auras.forEach((aura, index) => {
       if (aura.condition === 'whileDamaged' && (!('damage' in value) || value.damage <= 0)) return;
       if (aura.condition === 'opponentTurn' && state.activePlayer === source.player) return;
-      const amount = aura.keyword === undefined ? evaluateValue(aura.value, context) : 0;
+      const amount = aura.value !== undefined ? evaluateValue(aura.value, context) : 0;
       for (const target of resolveAuraTargets(aura, context)) {
         const entity = resolveEntity(state, target);
         if (!entity) continue;
+        if (aura.status !== undefined) {
+          if (entity.kind === 'hero' || entity.kind === 'minion') {
+            const entry = { id: `aura-${value.instanceId}-${index}`, status: aura.status };
+            apply.push(() => (entity.value.auraStatuses ??= []).push(entry));
+          }
+          continue;
+        }
         if (aura.keyword !== undefined) {
           if (entity.kind === 'minion') {
             const id = `aura-${value.instanceId}-${index}`;
@@ -56,8 +63,9 @@ export function refreshAuras(state: MatchState, catalog: CardCatalog, events: Ma
   for (const { stats } of collections) {
     for (const stat of stats) if (stat.modifiers.length) stat.modifiers = stat.modifiers.filter((entry) => !entry.aura);
   }
-  for (const owner of state.players) for (const minion of owner.board) {
-    if (minion.auraKeywords) minion.auraKeywords = [];
+  for (const owner of state.players) {
+    for (const entity of [owner.hero, ...owner.board]) if (entity.auraStatuses) entity.auraStatuses = [];
+    for (const minion of owner.board) if (minion.auraKeywords) minion.auraKeywords = [];
   }
   for (const add of apply) add();
 }

@@ -4,7 +4,7 @@ import { BALANCE, createRng } from '../shared/index';
 import type { RngState } from '../shared/index';
 import { getStat } from './stats';
 import type { Stat } from './stats';
-import type { EntityStats, CardInstance, MinionState, WeaponState, RegisteredTrigger, StoredStatus } from './entities/types';
+import type { EntityStats, CardInstance, MinionState, WeaponState, RegisteredTrigger, StoredStatus, AuraStatus } from './entities/types';
 export type { CardInstance } from './entities/types';
 
 export type PlayerId = 0 | 1;
@@ -16,6 +16,7 @@ export interface HeroState {
   damage: number;
   armor: number;
   statuses: StoredStatus[];
+  auraStatuses?: AuraStatus[];
   triggers: RegisteredTrigger[];
   destroyed?: boolean;
 }

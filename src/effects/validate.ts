@@ -17,6 +17,18 @@ export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef
     errors.push(`${card.id}: overload must be a non-negative integer`);
   }
   if (card.tribes !== undefined && card.type !== 'minion') errors.push(`${card.id}: tribes require a minion`);
+  card.auras.forEach((aura, index) => {
+    if (aura.status === undefined) return;
+    const path = `${card.id}.auras[${index}]`;
+    if (aura.status !== 'immune') errors.push(`${path}: status aura supports only immune`);
+    if ([aura.stat, aura.op, aura.value, aura.keyword].some(value => value !== undefined)) {
+      errors.push(`${path}: status aura cannot contain stat/op/value/keyword`);
+    }
+    if (aura.scope !== 'source' && aura.scope.kind
+        && !['hero', 'minion', 'character'].includes(aura.scope.kind)) {
+      errors.push(`${path}: status aura requires character targets`);
+    }
+  });
   const visit = (effects: readonly Effect[], path: string, context: VisitContext): void => {
     effects.forEach((effect, index) => {
       const location = `${path}[${index}]`;
