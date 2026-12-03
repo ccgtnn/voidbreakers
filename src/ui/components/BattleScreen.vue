@@ -86,8 +86,8 @@ onBeforeUnmount(() => {
         <TurnLog />
         <template v-for="entry in sides" :key="`${viewer}-${entry.side}`">
           <Hero :side="entry.side" :player="entry.player" :player-id="entry.id" :hero="entry.hero" />
-          <HandRow v-if="!hideHand" :side="entry.side" :cards="entry.hand" :count="entry.player.hand.length" />
-          <Deck :side="entry.side" :count="entry.player.deck.length" />
+          <HandRow :player-id="entry.id" v-if="!hideHand" :side="entry.side" :cards="entry.hand" :count="entry.player.hand.length" />
+          <Deck :player-id="entry.id" :side="entry.side" :count="entry.player.deck.length" />
           <ManaColumn :side="entry.side" :crystals="entry.mana" />
           <BoardRow :side="entry.side" :player="entry.id" :minions="entry.board" />
         </template>

@@ -1,0 +1,78 @@
+:root {
+  --mechanic-ice: #8eeaff;
+  --mechanic-ice-fill: #87dfff80;
+  --mechanic-shield: #ffe28e;
+  --mechanic-shield-fill: #ffe28e44;
+  --mechanic-fire: #ff613a;
+  --mechanic-flash: #fff9bf99;
+  --mechanic-smoke: #a9a0c980;
+  --mechanic-line: 5px;
+  --mechanic-projectile-size: 38px;
+  --mechanic-projectile-shadow: 0 0 24px #85e7ff;
+  --mechanic-wave-fill: linear-gradient(0deg, #69eaff00, #69eaff80, #e0fcff00);
+  --mechanic-arc: 140;
+  --mechanic-shard-travel: 60;
+  --mechanic-pop-scale: 1.7;
+  --mechanic-burn-drift: 170;
+  --mechanic-burn-lift: 150;
+  --mechanic-armor-travel: 120;
+  --mechanic-shard-size: 22%;
+  --mechanic-sleep-font: bold 32px / 1 system-ui, sans-serif;
+  --mechanic-sleep-lift: -65px;
+  --mechanic-motion-factor: 1;
+}
+.animation-layer { z-index: var(--animation-layer); }
+.mechanic-effect { position: absolute; pointer-events: none; border-radius: var(--oval-radius); }
+.mechanic-freeze, .mechanic-thaw {
+  border: var(--mechanic-line) solid var(--mechanic-ice);
+  background: var(--mechanic-ice-fill);
+  clip-path: var(--armor-shape);
+}
+.mechanic-thaw { clip-path: none; background: linear-gradient(45deg, transparent 47%, var(--mechanic-ice) 49%, transparent 52%), var(--mechanic-ice-fill); }
+.mechanic-shieldGain, .mechanic-shieldPop {
+  border: var(--mechanic-line) solid var(--mechanic-shield);
+  background: var(--mechanic-shield-fill);
+  box-shadow: var(--shield-shadow);
+}
+.mechanic-smoke { background: var(--mechanic-smoke); }
+.mechanic-taunt { background: var(--bastion-fill); clip-path: var(--bastion-shape); }
+.mechanic-statusFlash { background: var(--mechanic-flash); }
+.mechanic-fatigue { background: var(--control-enemy); }
+.mechanic-projectile { background: var(--mechanic-ice); box-shadow: var(--mechanic-projectile-shadow); }
+.mechanic-wave { inset: var(--zero); }
+.mechanic-wave-half { position: absolute; background: var(--mechanic-wave-fill); }
+.mechanic-armor { color: var(--mechanic-shield); display: grid; place-items: center; }
+.mechanic-armor-symbol { font: var(--game-stat-font); }
+.mechanic-shard {
+  display: none;
+  position: absolute;
+  left: var(--half-size);
+  top: var(--half-size);
+  width: var(--mechanic-shard-size);
+  height: var(--mechanic-shard-size);
+  background: var(--mechanic-ice);
+  clip-path: polygon(50% 0, 100% 80%, 0 100%);
+}
+.mechanic-thaw .mechanic-shard, .mechanic-shieldPop .mechanic-shard,
+.mechanic-smoke .mechanic-shard, .mechanic-burn .mechanic-shard,
+.mechanic-weaponBreak .mechanic-shard { display: block; }
+.mechanic-shieldPop .mechanic-shard { background: var(--mechanic-shield); }
+.mechanic-smoke .mechanic-shard { background: var(--mechanic-smoke); border-radius: var(--oval-radius); }
+.mechanic-burn .mechanic-shard { background: var(--mechanic-fire); }
+.mechanic-weaponBreak .mechanic-shard { inset: var(--zero); width: var(--full-size); height: var(--full-size); }
+.mechanic-weaponBreak .mechanic-shard:nth-of-type(odd) { clip-path: polygon(0 0, 55% 0, 45% 100%, 0 100%); }
+.mechanic-weaponBreak .mechanic-shard:nth-of-type(even) { clip-path: polygon(55% 0, 100% 0, 100% 100%, 45% 100%); }
+.mechanic-draw, .mechanic-burn { --card-scale: var(--player-card-scale); }
+.mechanic-draw .card-back, .mechanic-burn .card-back { width: var(--full-size); height: var(--full-size); }
+.mechanic-burn { background: var(--mechanic-fire); box-shadow: var(--mechanic-projectile-shadow); }
+.token-sleep { position: absolute; inset: var(--zero); pointer-events: none; color: var(--game-text); font: var(--mechanic-sleep-font); }
+.token-sleep i { position: absolute; left: var(--half-size); top: var(--zero); font-style: normal;
+  animation: token-sleep calc(var(--sleep-ms) * var(--mechanic-motion-factor)) ease-out infinite both; }
+.token-sleep i:nth-child(2) { animation-delay: calc(var(--sleep-ms) * var(--mechanic-motion-factor) / 3); }
+.token-sleep i:nth-child(3) { animation-delay: calc(var(--sleep-ms) * var(--mechanic-motion-factor) * 2 / 3); }
+@keyframes token-sleep { 0% { opacity: 0; transform: translateY(0) scale(.7); } 25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(var(--mechanic-sleep-lift)) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { :root { --mechanic-motion-factor: .2; } }
+
+.mechanic-burn-flash { position: absolute; inset: var(--zero); background: var(--mechanic-fire); }
+.token-sleep { z-index: var(--token-layer); }

@@ -5,7 +5,7 @@ import { getDeck, getHero } from '../../src/content/index';
 import { catalog } from '../../src/ui/game/catalog';
 import { watchingPlayer, manaCrystals, minionFlags, canPlay, handCard,
   boardMinion } from '../../src/ui/game/selectors';
-import { act, match, lastError, lastEvents, recentEvents, newHotSeatMatch, heroes } from '../../src/ui/game/store';
+import { skipAnimations, act, match, lastError, lastEvents, recentEvents, newHotSeatMatch, heroes } from '../../src/ui/game/store';
 import { mulliganLabel, toggleReplacement } from '../../src/ui/game/mulligan';
 import { faction } from '../../src/ui/cards/presentation';
 import { eventLabel } from '../../src/ui/game/log';
@@ -108,6 +108,7 @@ describe('store and mulligan input', () => {
     vi.useFakeTimers();
     vi.setSystemTime(123456);
     newHotSeatMatch();
+    skipAnimations();
     expect(match.value).toEqual(start(123456));
     expect(match.value.players.map(p => p.heroPower?.cardId)).toEqual(heroes.map(h => h!.powerCardId));
     const before = match.value;

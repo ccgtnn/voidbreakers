@@ -12,9 +12,10 @@ import { createControls } from '../../src/ui/game/controls';
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => { goToMenu(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 function spell() {
-  newMatch('hot-seat');
+  newMatch('hot-seat'); skipAnimations();
   while (match.value.pendingChoices.length) {
     expect(act({ type: 'mulligan', player: viewer.value, replace: [] })).toBe(true);
+    skipAnimations();
   }
   const owner = match.value.players[viewer.value];
   owner.manaCrystals = 10; owner.manaSpent = 0;
@@ -32,7 +33,7 @@ it('keeps shown before dispatch, blocks controls and store, then commits shown a
   expect(shown.value).toBe(before);
   expect(shown.value).toEqual(immutable);
   expect(after).not.toBe(before);
-  expect(animationStep.value?.kind).toBe('impact');
+  expect(animationStep.value?.kind).toBe('projectile');
   expect(actions.value.some(a => a.type === 'endTurn')).toBe(true);
   expect(act({ type: 'endTurn', player: viewer.value })).toBe(false);
   expect(lastEvents.value).toBe(events);
@@ -43,7 +44,7 @@ it('keeps shown before dispatch, blocks controls and store, then commits shown a
   controls.selection.value = selected;
   controls.input({ kind: 'cancel' });
   expect(controls.selection.value).toBe(selected);
-  vi.advanceTimersByTime(499);
+  vi.advanceTimersByTime(1149);
   expect(shown.value).toBe(before);
   vi.advanceTimersByTime(1);
   expect(animationBusy.value).toBe(false);
@@ -63,7 +64,7 @@ it('skip instantly shows the logical result and cancels pending animation timers
 });
 it('reset during playback cancels the old result', () => {
   expect(act(spell())).toBe(true);
-  newMatch('hot-seat');
+  newMatch('hot-seat'); skipAnimations();
   const fresh = match.value;
   vi.runAllTimers();
   expect(shown.value).toBe(fresh);
@@ -73,8 +74,8 @@ it('uses .2 durations for reduced motion without DOM', () => {
   vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
   expect(reducedMotion()).toBe(true);
   expect(act(spell())).toBe(true);
-  expect(animationStep.value?.duration).toBe(100);
-  vi.advanceTimersByTime(100);
+  expect(animationStep.value?.duration).toBe(70);
+  vi.advanceTimersByTime(230);
   expect(shown.value).toBe(match.value);
 });
 
@@ -88,7 +89,7 @@ it('keeps a dead token through impact and removes it through the queued death ph
   expect(act({ ...action, target: { kind: 'minion', player: enemy, instanceId: minion.instanceId } })).toBe(true);
   expect(match.value.players[enemy].board).toHaveLength(0);
   expect(rows.value[0]!.dying).toBe(false);
-  vi.advanceTimersByTime(500);
+  vi.advanceTimersByTime(850);
   expect(rows.value[0]!.dying).toBe(true);
   expect(shown.value.players[enemy].board).toHaveLength(1);
   vi.advanceTimersByTime(450);
@@ -120,8 +121,10 @@ it('keeps damage colour for a buffed minion even above its printed health', () =
   minion.stats.health.base = 8;
   const target = { kind: 'minion' as const, player: enemy, instanceId: minion.instanceId };
   expect(act({ ...action, target })).toBe(true);
+  expect(impactDisplay(target)).toBeUndefined();
+  vi.advanceTimersByTime(350);
   expect(impactDisplay(target)).toEqual({ health: 5, damaged: true });
   expect(shown.value.players[enemy].board[0]!.damage).toBe(0);
-  vi.advanceTimersByTime(500);
+  vi.advanceTimersByTime(800);
   expect(impactDisplay(target)).toBeUndefined();
 });
