@@ -1,3 +1,4 @@
+import { botRevealFrames, botRevealPhases, botRevealPosition } from './botCardReveal';
 import { ANIMATION_MS, characterKey, motionFactor, type AnimationStep } from './animationQueue';
 import { shown, shownViewer } from './store';
 
@@ -16,14 +17,28 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
   const place = (element: HTMLElement, x: number, y: number, width: number, height: number) => {
     Object.assign(element.style, { left: `${x - width / 2}px`, top: `${y - height / 2}px`, width: `${width}px`, height: `${height}px` });
   };
-  const play = (element: HTMLElement, frames: Keyframe[], duration: number) => {
-    animations.push(element.animate(frames, { duration, fill: 'both', easing: 'ease-in-out' }));
+  const play = (element: HTMLElement, frames: Keyframe[], duration: number, easing = 'ease-in-out') => {
+    animations.push(element.animate(frames, { duration, fill: 'both', easing }));
   };
   for (const [index, item] of step.items.entries()) {
     const effect = find(`[data-cast="${index}"]`);
     if (!effect) continue;
     if (item.kind === 'castShow') {
       const width = number('--card-width-logical'), height = number('--card-height-logical');
+      if (item.botReveal) {
+        const portrait = find(`[data-character="hero-${item.event.player}-"]`);
+        if (!portrait) continue;
+        const size = number('--cast-bot-scale'), shift = reduced ? 0 : number('--cast-bot-shift');
+        const position = botRevealPosition(box(portrait), {
+          sceneWidth: scene.clientWidth, sceneHeight: scene.clientHeight, width, height, scale: size,
+          gap: number('--cast-bot-gap'), offsetX: number('--cast-bot-offset-x'), offsetY: number('--cast-bot-offset-y'),
+          margin: number('--cast-bot-margin'), shift,
+        });
+        place(effect, position.x, position.y, width, height);
+        const phases = botRevealPhases(reduced, step.speed);
+        play(effect, botRevealFrames(phases, size, shift), phases.duration, 'linear');
+        continue;
+      }
       place(effect, scene.clientWidth / 2, scene.clientHeight / 2, width, height);
       const size = number(item.large ? '--cast-enemy-scale' : '--cast-own-scale');
       play(effect, [{ transform: `translateY(${reduced ? 0 : number('--cast-reveal-shift')}px) scale(${size * .9})`, opacity: 0 },

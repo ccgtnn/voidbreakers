@@ -8,7 +8,7 @@ export interface AnimationContext {
   before?: MatchState; after?: MatchState; viewer?: PlayerId; bot?: PlayerId | null; origin?: PlayOrigin;
 }
 export type CastItem =
-  | { kind: 'castShow'; event: Extract<MatchEvent, { type: 'cardPlayed' }>; large: boolean; element: SpellElement }
+  | { kind: 'castShow'; event: Extract<MatchEvent, { type: 'cardPlayed' }>; large: boolean; botReveal: boolean; element: SpellElement }
   | { kind: 'armorHit'; event: Extract<MatchEvent, { type: 'heroDamaged' }>; amount: number; remaining: number; shattered: boolean };
 export interface PlayedSummon {
   played?: boolean; entrance?: EntranceKind; origin?: PlayOrigin;
@@ -17,8 +17,9 @@ export function cardShow(event: MatchEvent, context: AnimationContext): CastItem
   if (event.type !== 'cardPlayed') return;
   const card = catalog.get(event.card.cardId);
   const large = event.player === context.bot || event.player !== (context.viewer ?? 0);
-  if (card?.type === 'spell' || card?.type === 'minion' && large) {
-    return { kind: 'castShow', event, large, element: spellElement(card) };
+  const botReveal = event.player === context.bot && event.player !== (context.viewer ?? 0);
+  if (card && botReveal || card?.type === 'spell' || card?.type === 'minion' && large) {
+    return { kind: 'castShow', event, large, botReveal, element: spellElement(card) };
   }
 }
 export function playedSummon(event: Extract<MatchEvent, { type: 'minionSummoned' }>, events: readonly MatchEvent[], context: AnimationContext): PlayedSummon {

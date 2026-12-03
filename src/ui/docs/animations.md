@@ -18,7 +18,7 @@
 | minionTransformed | transform: вспышка в прежнем слоте с новым id | 300 |
 | minionDied / призыв эффектом | death / summon | 450 / 300 |
 | Существо из руки / легендарное из руки | summon с приземлением | 450 / 700 |
-| Заклинание / существо бота из руки | castShow перед остальными фазами | 400 |
+| Свое заклинание / карта бота из руки | castShow перед остальными фазами | 400 / 2320 |
 | statusGained frozen | freeze: нарастание льда | 300 |
 | statusLost frozen expired | thaw: трещины и осколки | 250 |
 | statusLost divineShield consumed | shieldPop: купол/осколки | 300 |
@@ -66,7 +66,7 @@ CharacterNumbers рисует кляксы текущего шага; TurnBanner
 История публикуется после снятия animationBusy, включая skip, см. history.md.
 
 Анимируются только transform/opacity. Размеры/цвета — CSS-переменные.
-prefers-reduced-motion умножает все времена и смещения стартов на .2;
+prefers-reduced-motion даёт .2 временам и задержкам, кроме чтения карты бота;
 сложные траектории заменены прозрачностью, пульсация конца хода отключена.
 Тесты tests/ui/animation*.test.ts: реальные dispatch/API, каталог, fake timers, без DOM.
 

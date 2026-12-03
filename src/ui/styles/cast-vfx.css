@@ -1,4 +1,10 @@
 :root {
+  --cast-bot-scale: 1.25;
+  --cast-bot-gap: 32;
+  --cast-bot-offset-x: 0;
+  --cast-bot-offset-y: 0;
+  --cast-bot-margin: 32;
+  --cast-bot-shift: 24;
   --cast-own-scale: .7;
   --cast-enemy-scale: 1.2;
   --cast-reveal-shift: 24;
