@@ -21,7 +21,7 @@ export function animateStructure(scene: HTMLElement, step: AnimationStep, reduce
   const row = Array.from(scene.querySelectorAll<HTMLElement>('[data-choice-card]'));
   row.forEach((card, index) => {
     const entry = data.cards[index];
-    if (!entry || !data.choice) return;
+    if ((!entry && !data.branches?.[index]) || !data.choice) return;
     const target = box(card), transform = getComputedStyle(card).transform;
     const base = transform === 'none' ? '' : transform;
     const selected = data.selected.includes(index);
@@ -43,6 +43,7 @@ export function animateStructure(scene: HTMLElement, step: AnimationStep, reduce
         play(card, [{ opacity: 1 }, { opacity: 0 }], ANIMATION_MS.discoverDismiss * factor);
         return;
       }
+      if (!entry) return;
       const to = handTarget(data.player, entry.cardId, entry.instanceId);
       play(card, reduced ? [{ opacity: 1 }, { opacity: 0 }]
         : [{ transform: base, opacity: 1 }, { transform: `translate(${to.x - target.x}px,${to.y - target.y}px) scale(${to.width / card.offsetWidth},${to.height / card.offsetHeight}) rotate(0deg)`, opacity: 1 }], step.duration);

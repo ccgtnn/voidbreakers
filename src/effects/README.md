@@ -6,7 +6,7 @@
 
 - Все типы из `types/entities`, `types/effects`, `types/cards`, `api` и `run/handlers`.
 - Исполнение и цели: `runEffects`, `effectHandlers`, `UnsupportedEffectError`, `validTargets`, `requiresTarget`, `resolveAuraTargets`, `evaluateValue`.
-- Карты: `describeCard`, `validateCard`.
+- Карты: `describeCard`, `describeEffects`, `validateCard`.
 
 ## Главные инварианты и правила
 

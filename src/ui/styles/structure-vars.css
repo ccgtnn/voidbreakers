@@ -1,4 +1,6 @@
 :root {
+  --effect-choice-padding: calc(24px * var(--choice-card-scale));
+  --effect-choice-font: 26px;
   --structure-choice-fill: #100c1bd9;
   --structure-result-fill: #100c1bed;
   --structure-flight-layer: 85;

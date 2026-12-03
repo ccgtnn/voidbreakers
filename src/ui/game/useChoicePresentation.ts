@@ -1,5 +1,5 @@
 import { computed, watch } from 'vue';
-import { actions, animationBusy, animationStep, presentChoice, shown, shownViewer } from './store';
+import { actions, animationBusy, animationStep, presentChoice, inputBusy, shown, shownViewer } from './store';
 import { choiceScene } from './structureSteps';
 
 /** Privacy and queue completion gate the interactive row; no match state is changed here. */
@@ -15,7 +15,7 @@ export function useChoicePresentation(handoff: () => boolean) {
     if (pending?.player !== shownViewer.value) return;
     return choiceScene(shown.value, shownViewer.value);
   });
-  const interactive = computed(() => !handoff() && !animationBusy.value && scene.value?.player === shownViewer.value);
+  const interactive = computed(() => !handoff() && !inputBusy.value && scene.value?.player === shownViewer.value);
   const chooseAction = (index: number) => actions.value.find(a => a.type === 'choose' && a.index === index);
   return { scene, interactive, chooseAction };
 }

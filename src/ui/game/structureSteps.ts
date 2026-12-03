@@ -1,3 +1,4 @@
+import type { ChooseOption } from '../../effects/index';
 import type { MatchEvent, MatchState, PlayerId, Winner } from '../../engine/index';
 import type { AnimationContext } from './castSteps';
 import type { AnimationStep } from './animationQueue';
@@ -9,7 +10,8 @@ export type StructureKind = 'mulliganDeal' | 'mulliganReturn' | 'mulliganReplace
 export interface StructureCard { cardId: string; instanceId?: number }
 export interface StructureScene {
   player: PlayerId; cards: readonly StructureCard[]; selected: readonly number[];
-  choice?: 'mulligan' | 'discover'; winner?: Winner; losers?: readonly PlayerId[];
+  branches?: readonly ChooseOption[];
+  choice?: 'mulligan' | 'discover' | 'chooseOne'; winner?: Winner; losers?: readonly PlayerId[];
   faceUp: boolean;
 }
 export function structureStep(kind: StructureKind, structure: StructureScene, reduced = false): AnimationStep {
@@ -18,7 +20,9 @@ export function structureStep(kind: StructureKind, structure: StructureScene, re
 }
 export function choiceScene(state: MatchState, player: PlayerId, faceUp = true): StructureScene | undefined {
   const choice = state.pendingChoices.find(c => c.player === player);
-  if (!choice || choice.kind === 'chooseOne') return;
+  if (!choice) return;
+  if (choice.kind === 'chooseOne') return { player, faceUp, choice: choice.kind,
+    selected: [], cards: [], branches: choice.branches };
   return { player, faceUp, choice: choice.kind, selected: [], cards: choice.kind === 'mulligan'
     ? state.players[player].hand : choice.options.map(cardId => ({ cardId })) };
 }
@@ -28,7 +32,7 @@ export function choiceEntrance(state: MatchState, player: PlayerId, reduced = fa
 }
 export const choiceKey = (state: MatchState, player: PlayerId) => {
   const choice = state.pendingChoices.find(c => c.player === player);
-  return choice ? `${state.turn}:${player}:${choice.kind}:${choice.kind === 'discover' ? choice.source.instanceId + ':' + choice.options.join(',') : ''}` : '';
+  return choice ? `${state.turn}:${player}:${choice.kind}:${choice.kind !== 'mulligan' ? choice.source.instanceId + ':' + choice.options.join(',') : ''}` : '';
 };
 
 /** Plan from public events/snapshots; consumed draws must not also fly into the hand. */

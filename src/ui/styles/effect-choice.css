@@ -1,0 +1,34 @@
+.effect-choice {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--game-gap);
+  width: var(--full-size);
+  height: var(--full-size);
+  padding: var(--effect-choice-padding);
+  border: var(--frame-width) solid var(--gold-edge);
+  border-radius: var(--card-radius);
+  background: var(--gold-fill);
+  color: var(--game-text);
+  font-size: calc(var(--effect-choice-font) * var(--choice-card-scale));
+  overflow-wrap: anywhere;
+  overflow: auto;
+}
+.mulligan-card:disabled .effect-choice { opacity: var(--game-dim); }
+.choice-target-prompt {
+  position: absolute;
+  top: var(--game-gap);
+  left: var(--half-size);
+  transform: var(--center-x);
+  z-index: var(--game-overlay-layer);
+  display: flex;
+  align-items: center;
+  gap: var(--game-gap);
+  padding: var(--game-button-padding);
+  background: var(--structure-choice-fill);
+  border-radius: var(--card-radius);
+  color: var(--game-text);
+  font: var(--game-font);
+}
+.choice-target-prompt button { font: inherit; cursor: pointer; }
