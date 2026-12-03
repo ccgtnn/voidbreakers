@@ -26,7 +26,7 @@ export function effectChoiceError(state: MatchState, choice: EffectChoice, index
   const effects = choice.branches[index]!.effects;
   const context = contextFor(state, choice, catalog);
   return targetError(state, definition(effects), context, target,
-    choice.sourceType !== 'spell' && choice.sourceType !== 'heroPower') ?? choicePlayError(state, effects, context);
+    choice.sourceType !== 'spell' && choice.sourceType !== 'heroPower');
 }
 
 /** Use the exact same target validation as dispatch, including stealth and zone identity. */
@@ -93,19 +93,16 @@ export function finishPlay(state: MatchState, events: MatchEvent[]): void {
   state.players[player].graveyard.push(card);
 }
 
-/** Read-only preflight; ordinary selected targets remain the responsibility of targetError. */
+/** Only an immediate unconditional choice can be checked against the current state.
+ * Earlier effects/conditions may change both the path and target availability; defer to execution.
+ */
 export function choicePlayError(state: MatchState, effects: Effect[], context: EffectContext): string | undefined {
   if (context.sourceType !== 'spell' && context.sourceType !== 'heroPower') return;
-  for (const effect of effects) {
-    if (effect.type === 'chooseOne' && !effect.options.some(branch => {
-      const card = definition(branch.effects);
-      const targets = actionTargets(state, card, context);
-      return !targetError(state, card, context, targets[0], false)
-        && !choicePlayError(state, branch.effects, context);
-    })) return 'No available chooseOne options';
-    if (effect.type === 'if') {
-      const error = choicePlayError(state, [...effect.then, ...effect.else ?? []], context);
-      if (error) return error;
-    }
-  }
+  const effect = effects[0];
+  if (effect?.type !== 'chooseOne') return;
+  if (!effect.options.some(branch => {
+    const card = definition(branch.effects);
+    const targets = actionTargets(state, card, context);
+    return !targetError(state, card, context, targets[0], false);
+  })) return 'No available chooseOne options';
 }
