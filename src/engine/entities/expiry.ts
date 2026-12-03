@@ -1,4 +1,7 @@
 import type { Duration, EntityRef, PlayerId } from '../../effects/index';
+import { statusProperties, reportStatusLosses } from './statuses';
+import type { MatchEvent } from '../events';
+import type { StoredStatus } from './types';
 import type { MatchState } from '../state';
 import { statCollections } from './collections';
 
@@ -24,21 +27,33 @@ function onBoard(state: MatchState, source: EntityRef): boolean {
 }
 
 /** whileSourceAlive follows physical board presence; lethal entities leave during the death phase. */
-export function expireSources(state: MatchState): void {
+export function expireSources(state: MatchState, events: MatchEvent[] = []): void {
   const keep = (entry: { duration: Duration; source: EntityRef }) =>
     entry.duration !== 'whileSourceAlive' || onBoard(state, entry.source);
-  for (const { stats, characters } of statCollections(state)) {
+  for (const { player, stats, characters } of statCollections(state)) {
     for (const stat of stats) stat.modifiers = stat.modifiers.filter(keep);
-    for (const entity of characters) entity.statuses = entity.statuses.filter((entry) => entry.status === 'frozen' || keep(entry));
+    expireStatuses(characters, player, keep, events);
   }
 }
 
-export function expireTurn(state: MatchState): void {
+export function expireTurn(state: MatchState, events: MatchEvent[] = []): void {
   for (const { player, stats, characters } of statCollections(state)) {
     const keep = (entry: Expiry & { duration: Duration }) => entry.duration !== 'thisTurn'
       && !(player === state.activePlayer && entry.expiresOnTurn !== undefined && entry.expiresOnTurn <= state.turn);
     for (const stat of stats) stat.modifiers = stat.modifiers.filter(keep);
-    for (const entity of characters) entity.statuses = entity.statuses.filter((entry) => entry.status === 'frozen' || keep(entry));
+    expireStatuses(characters, player, keep, events);
   }
-  expireSources(state);
+  expireSources(state, events);
+}
+
+function expireStatuses(characters: ReturnType<typeof statCollections>[number]['characters'], player: number,
+  keep: (entry: StoredStatus) => boolean, events: MatchEvent[]): void {
+  for (const entity of characters) {
+    const before = statusProperties(entity);
+    entity.statuses = entity.statuses.filter(entry => entry.status === 'frozen' || keep(entry));
+    const target: EntityRef = 'instanceId' in entity
+      ? { kind: 'minion', player: player as PlayerId, instanceId: entity.instanceId }
+      : { kind: 'hero', player: player as PlayerId };
+    reportStatusLosses(entity, before, target, 'expired', events);
+  }
 }

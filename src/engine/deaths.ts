@@ -43,7 +43,7 @@ export function processDeaths(state: MatchState, events: MatchEvent[], catalog: 
         removed = true;
       }
     }
-    if (removed) refreshAuras(state, catalog);
+    if (removed) refreshAuras(state, catalog, events);
     for (const { minion, player } of dead) {
       if (minion.statuses.some((entry) => entry.status === 'silenced')) continue;
       const source = { kind: 'minion' as const, player, instanceId: minion.instanceId, zone: 'board' as const };

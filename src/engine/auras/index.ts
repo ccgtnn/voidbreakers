@@ -1,5 +1,6 @@
 import { evaluateValue, resolveAuraTargets } from '../../effects/index';
 import type { EffectContext, EntityRef } from '../../effects/index';
+import type { MatchEvent } from '../events';
 import type { MatchState } from '../state';
 import type { CardCatalog } from '../entities/types';
 import { statCollections } from '../entities/collections';
@@ -10,8 +11,8 @@ import { createEffectApi } from '../kernel/index';
 import { getStat } from '../stats';
 
 /** Rebuild, never incrementally stack. Stable IDs do not consume the ordinary modifier sequence. */
-export function refreshAuras(state: MatchState, catalog: CardCatalog): void {
-  expireSources(state);
+export function refreshAuras(state: MatchState, catalog: CardCatalog, events: MatchEvent[] = []): void {
+  expireSources(state, events);
   const apply: (() => void)[] = [];
   const sources = state.players.flatMap((owner, player) => [
     ...owner.board.filter((minion) => !minion.destroyed && getMinionHealth(minion) > 0

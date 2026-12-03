@@ -1,3 +1,4 @@
+import { removeProperty } from '../entities/statuses';
 import { getStat } from '../stats';
 import { hasProperty } from '../entities/properties';
 import type { EffectApi } from '../../effects/index';
@@ -17,8 +18,7 @@ export function combatOperations({ state, catalog, events, deferWinner, sourceTy
           && entity.value.statuses.some((entry) => entry.status === 'immune')) return;
       if (entity.kind !== 'hero' && entity.kind !== 'minion') return;
       if (hasProperty(entity.value, 'divineShield')) {
-        if (entity.kind === 'minion') entity.value.keywords = entity.value.keywords.filter((entry) => entry !== 'divineShield');
-        entity.value.statuses = entity.value.statuses.filter((entry) => !hasProperty({ statuses: [entry] }, 'divineShield'));
+        removeProperty(entity.value, target, 'divineShield', 'consumed', events);
         events.push({ type: 'shieldPopped', source: structuredClone(source), target: structuredClone(target) });
         return;
       }

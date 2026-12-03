@@ -58,6 +58,6 @@ export function dispatch(state: MatchState, action: Action, catalog: CardCatalog
     triggers.settle();
     resumeTurn(next, events, triggers.settle);
   }
-  refreshAuras(next, catalog);
+  refreshAuras(next, catalog, events);
   return { state: next, events };
 }

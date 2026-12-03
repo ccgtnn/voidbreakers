@@ -18,7 +18,8 @@ test('divine shield absorbs positive damage once; lethal minions stay on board b
   expect(api.query({ kind: 'minion' }, context)).toEqual([]);
   api.damage(hero, target, 2);
   api.heal(target, 5);
-  expect(events).toEqual([{ type: 'shieldPopped', source: hero, target },
+  expect(events).toEqual([{ type: 'statusLost', target, status: 'divineShield', reason: 'consumed' },
+    { type: 'shieldPopped', source: hero, target },
     { type: 'minionDamaged', source: hero, target, amount: 5 }]);
 });
 
