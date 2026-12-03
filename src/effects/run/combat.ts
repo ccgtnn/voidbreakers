@@ -1,8 +1,11 @@
+import type { EffectContext } from '../api';
+import type { Effect } from '../types/effects';
 import type { EffectHandler } from './handlers';
 import { pickDistinct, resolveTargets } from './targets';
 import { evaluateValue } from './values';
 
-export const damage: EffectHandler<'damage'> = (effect, context) => {
+export function damage(effect: Extract<Effect, { type: 'damage' }>, context: EffectContext,
+  resolveDeath?: EffectContext['resolveDamageDeath']): boolean {
   const { api, source, sourceType, player } = context;
   const amount = Math.max(0, Math.floor(evaluateValue(effect.amount, context)
     + (sourceType === 'spell' ? api.spellDamage(player) : 0)));
@@ -15,10 +18,17 @@ export const damage: EffectHandler<'damage'> = (effect, context) => {
       if (!target) break;
       api.damage(source, target, 1);
     }
-  } else {
-    for (const target of resolveTargets(effect.target, context)) api.damage(source, target, amount);
+    return false;
   }
-};
+
+  const targets = resolveTargets(effect.target, context);
+  const target = targets[0];
+  if (resolveDeath && targets.length === 1 && target?.kind === 'minion') {
+    return resolveDeath(target, () => api.damage(source, target, amount));
+  }
+  for (const target of targets) api.damage(source, target, amount);
+  return false;
+}
 
 export const heal: EffectHandler<'heal'> = (effect, context) => {
   const amount = Math.max(0, Math.floor(evaluateValue(effect.amount, context)));

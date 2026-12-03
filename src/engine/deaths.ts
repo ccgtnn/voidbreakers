@@ -23,24 +23,26 @@ export function destroyWeapon(state: MatchState, player: PlayerId, events: Match
 
 /** Remove the whole wave, execute its deathrattles, drain triggers, then repeat. */
 export function processDeaths(state: MatchState, events: MatchEvent[], catalog: CardCatalog,
-  execute: (ability: Ability, context: Omit<EffectContext, 'api'>) => boolean, drain: () => void,
-  weaponDeathrattle: (event: WeaponDestroyed) => void): void {
+  execute: (ability: Ability, context: Omit<EffectContext, 'api'>, cause: MatchEvent) => boolean, drain: () => void,
+  weaponDeathrattle: (event: WeaponDestroyed) => void, deferWinner = false,
+  refresh = () => refreshAuras(state, catalog, events)): void {
   while (true) {
     drain();
     const dead = state.players.flatMap((owner, player) => owner.board
       .filter((minion) => minion.destroyed || getMinionHealth(minion) <= 0)
-      .map((minion) => ({ minion, player: player as PlayerId })))
+      .map((minion) => ({ minion, event: { type: 'minionDied' as const, player: player as PlayerId,
+        instanceId: minion.instanceId, cardId: minion.cardId } })))
       .sort((a, b) => a.minion.instanceId - b.minion.instanceId);
     const weapons: WeaponDestroyed[] = [];
     let removed = dead.length > 0;
-    for (const { minion, player } of dead) {
-      const owner = state.players[player];
+    for (const { minion, event } of dead) {
+      const owner = state.players[event.player];
       owner.board.splice(owner.board.indexOf(minion), 1);
       owner.graveyard.push({ instanceId: minion.instanceId, cardId: minion.cardId, stats: minion.stats });
       for (const name of ['minionsDiedThisTurn', 'minionsDiedThisMatch']) {
         owner.counters[name] = (owner.counters[name] ?? 0) + 1;
       }
-      events.push({ type: 'minionDied', player, instanceId: minion.instanceId, cardId: minion.cardId });
+      events.push(event);
     }
     for (const player of [0, 1] as const) {
       const weapon = state.players[player].weapon;
@@ -49,8 +51,9 @@ export function processDeaths(state: MatchState, events: MatchEvent[], catalog: 
         removed = true;
       }
     }
-    if (removed) refreshAuras(state, catalog, events);
-    const rattles = dead.map(({ minion, player }) => ({ instanceId: minion.instanceId, run: () => {
+    if (removed) refresh();
+    const rattles = dead.map(({ minion, event }) => ({ instanceId: minion.instanceId, run: () => {
+      const { player } = event;
       if (minion.statuses.some((entry) => entry.status === 'silenced')) return;
       const source = { kind: 'minion' as const, player, instanceId: minion.instanceId, zone: 'board' as const };
       const abilities = [
@@ -59,12 +62,12 @@ export function processDeaths(state: MatchState, events: MatchEvent[], catalog: 
       ];
       for (const { ability, source: origin, sourceType } of abilities) {
         if (ability.trigger.on !== 'deathrattle') continue;
-        execute(ability, { player, source: origin, sourceType });
+        execute(ability, { player, source: origin, sourceType }, event);
       }
     } }));
     rattles.push(...weapons.map(event => ({ instanceId: event.instanceId, run: () => weaponDeathrattle(event) })));
     for (const entry of rattles.sort((a, b) => a.instanceId - b.instanceId)) entry.run();
     if (!removed) break;
   }
-  checkWinner(state, events);
+  if (!deferWinner) checkWinner(state, events);
 }

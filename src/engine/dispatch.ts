@@ -45,7 +45,7 @@ export function dispatch(state: MatchState, action: Action, catalog: CardCatalog
       : mulligan(next, action.player, action.replace, events, triggers.settle);
     if (error) return { state, events: [], error };
   }
-  else if (action.type === 'heroPower') useHeroPower(next, action, catalog, events);
+  else if (action.type === 'heroPower') useHeroPower(next, action, catalog, events, triggers);
   else if (action.type === 'attack') {
     const error = attack(next, action, catalog, events, triggers);
     if (error) return { state, events: [], error };

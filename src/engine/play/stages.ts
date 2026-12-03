@@ -41,6 +41,7 @@ export const move: PlayStage = ({ state, action, card, definition, events, effec
 export const resolve: PlayStage = ({ state, action, card, definition, effect, events, triggers, catalog }) => {
   refreshAuras(state, catalog, events);
   const trigger = definition.type === 'spell' ? 'spell' : 'battlecry';
+  effect.resolveDamageDeath = triggers.resolveDamageDeath;
   for (const ability of definition.abilities) {
     if (ability.trigger.on === trigger) runEffects(ability.effects, effect);
   }
