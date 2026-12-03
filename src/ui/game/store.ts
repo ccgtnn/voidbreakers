@@ -1,3 +1,4 @@
+import { turnExpired } from './turnTimerState';
 import type { PlayOrigin } from './castSteps';
 import { computed, shallowReadonly, shallowRef } from 'vue';
 import { getDeck, getHero } from '../../content/index';
@@ -40,8 +41,8 @@ export const viewer = computed<PlayerId>(() => botSide.value === null
 export const shownViewer = computed<PlayerId>(() => botSide.value === null
   ? watchingPlayer(shown.value) : (1 - botSide.value) as PlayerId);
 export const botBusy = computed(() => selectedMode.value === 'bot' && !failedBot.value && needsBot(current.value, botSide.value));
-export const inputBusy = computed(() => failedBot.value || botBusy.value || animationBusy.value);
-export const actions = computed(() => selectedMode.value === null || failedBot.value || botBusy.value
+export const inputBusy = computed(() => turnExpired.value || failedBot.value || botBusy.value || animationBusy.value);
+export const actions = computed(() => selectedMode.value === null || turnExpired.value || failedBot.value || botBusy.value
   ? [] : legalActions(current.value, catalog, viewer.value));
 const runner = createBotRunner({
   read: () => ({ state: current.value, bot: failedBot.value ? null : botSide.value }), catalog,
@@ -57,11 +58,16 @@ export function act(action: Action, source: 'player' | 'bot' = 'player', origin?
   const result = attempt(action, source, origin);
   return source === 'bot' ? result : result === 'applied';
 }
-function attempt(action: Action, source: 'player' | 'bot', origin?: PlayOrigin): BotActResult {
+export function actOnTimeout(action: Action): boolean {
+  return turnExpired.value && (action.type === 'choose' || action.type === 'endTurn')
+    && attempt(action, 'timeout') === 'applied';
+}
+function attempt(action: Action, source: 'player' | 'bot' | 'timeout', origin?: PlayOrigin): BotActResult {
   if (selectedMode.value === null || failedBot.value) return 'inactive';
+  if (source === 'player' && turnExpired.value) return 'inactive';
   if (animationBusy.value) return 'busy';
   if (botSide.value !== null) {
-    if (source === 'player' && (botBusy.value || !('player' in action) || action.player !== viewer.value)) return 'inactive';
+    if (source !== 'bot' && (botBusy.value || !('player' in action) || action.player !== viewer.value)) return 'inactive';
     if (source === 'bot' && (!needsBot(current.value, botSide.value) || !('player' in action)
       || action.player !== botSide.value)) return 'inactive';
   }
@@ -86,6 +92,7 @@ function apply(action: Action, origin?: PlayOrigin): boolean {
 
 function reset() {
   runner.stop();
+  turnExpired.value = false;
   failedBot.value = false;
   clearTimeout(errorTimer);
   error.value = undefined;

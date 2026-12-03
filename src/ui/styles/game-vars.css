@@ -113,3 +113,20 @@
   --choice-button-height: var(--zero);
   --choice-stack-gaps: 1;
 }
+
+:root {
+  --rope-height: 8px;
+  --rope-radius: 4px;
+  --rope-track: #352b25;
+  --rope-fill: linear-gradient(90deg, #bd8536, #ffb43b 90%, #fff2b0);
+  --rope-glow: 0 0 10px #ff8739;
+  --settings-touch-size: 44px;
+  --settings-inset: 12px;
+  --settings-padding: 24px;
+  --settings-gap: 16px;
+  --settings-radius: 12px;
+  --settings-width: 420px;
+  --settings-backdrop: #080610bb;
+  --settings-gear-layer: 220;
+  --settings-panel-layer: 230;
+}
