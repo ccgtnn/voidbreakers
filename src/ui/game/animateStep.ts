@@ -1,3 +1,4 @@
+import { animateStructure } from './animateStructure';
 import { animateCast } from './animateCast';
 import { animateMechanics } from './animateMechanics';
 import type { EntityRef } from '../../effects/index';
@@ -6,6 +7,7 @@ import { animationTarget, characterKey, type AnimationStep } from './animationQu
 /** DOM adapter. Only transform and opacity are animated. */
 export function animateStep(scene: HTMLElement, step: AnimationStep, reduced: boolean) {
   const animations: Animation[] = [];
+  const stopStructure = animateStructure(scene, step, reduced);
   const stopCast = animateCast(scene, step, reduced);
   const stopMechanics = animateMechanics(scene, step, reduced);
   const styles = getComputedStyle(scene);
@@ -46,5 +48,5 @@ export function animateStep(scene: HTMLElement, step: AnimationStep, reduced: bo
     }
     animations.push(element.animate(frames, { duration: step.duration, easing: 'ease-in-out', fill: 'forwards' }));
   }
-  return () => { stopCast(); stopMechanics(); animations.forEach(animation => animation.cancel()); };
+  return () => { stopStructure(); stopCast(); stopMechanics(); animations.forEach(animation => animation.cancel()); };
 }

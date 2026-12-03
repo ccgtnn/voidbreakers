@@ -18,19 +18,25 @@ import EndTurnButton from './EndTurnButton.vue';
 import TurnLog from './TurnLog.vue';
 import RopeFuse from './RopeFuse.vue';
 import { useBattleTimer } from '../game/useBattleTimer';
+import { match as logical, animationCompletedSteps } from '../game/store';
+import { structureHand, hideStructureHand } from '../game/structureHand';
+import { handCard } from '../game/selectors';
 
 const handoff = ref(mode.value === 'hot-seat');
 const { input, cancelSelection } = provideControls(handoff);
 const turnTimer = useBattleTimer(cancelSelection);
 function restart() { if (mode.value) { handoff.value = mode.value === 'hot-seat'; newMatch(mode.value); } }
 watch(viewer, () => { handoff.value = mode.value === 'hot-seat' && match.value.winner === null; }, { flush: 'sync' });
-const sides = computed(() => battleSides(match.value, actions.value, heroes, viewer.value));
+const sides = computed(() => battleSides(match.value, actions.value, heroes, viewer.value).map(entry => {
+  const hand = structureHand(match.value, logical.value, entry.id, animationCompletedSteps.value);
+  return { ...entry, hand: entry.side === 'player' ? hand.map(c => handCard(c, actions.value)) : [], count: hand.length,
+    hideHand: handoff.value || hideStructureHand(match.value, entry.id, animationCompletedSteps.value) };
+}));
 const canEnd = computed(() => canEndTurn(actions.value));
 function endTurn() {
   const action = actions.value.find(a => a.type === 'endTurn');
   if (action && !handoff.value) act(action);
 }
-const hideHand = computed(() => handoff.value || match.value.pendingChoices.length > 0);
 
 
 const layout = ref<BattleLayout>('desktop');
@@ -89,7 +95,7 @@ onBeforeUnmount(() => {
         <TurnLog />
         <template v-for="entry in sides" :key="`${viewer}-${entry.side}`">
           <Hero :side="entry.side" :player="entry.player" :player-id="entry.id" :hero="entry.hero" />
-          <HandRow :player-id="entry.id" v-if="!hideHand" :side="entry.side" :cards="entry.hand" :count="entry.player.hand.length" />
+          <HandRow :player-id="entry.id" v-if="!entry.hideHand" :side="entry.side" :cards="entry.hand" :count="entry.count" />
           <Deck :player-id="entry.id" :side="entry.side" :count="entry.player.deck.length" />
           <ManaColumn :side="entry.side" :crystals="entry.mana" />
           <BoardRow :side="entry.side" :player="entry.id" :minions="entry.board" />
