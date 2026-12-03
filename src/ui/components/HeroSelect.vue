@@ -2,7 +2,7 @@
 import { computed, nextTick, ref } from 'vue';
 import { heroes } from '../../content/index';
 import { describeCard, type CardClass } from '../../effects/index';
-import { faction } from '../cards/presentation';
+import { classColor } from '../cards/presentation';
 import { catalog } from '../game/catalog';
 import { getStarterDeck, type MatchPicks } from '../game/heroSelection';
 import type { MatchMode } from '../game/store';
@@ -53,7 +53,7 @@ function advance() {
     </h1>
     <div class="hero-select-roster" role="group" aria-labelledby="hero-select-title">
       <button v-for="{ hero, power, deck, text } in options" :key="hero.id" class="hero-select-card"
-        :class="`faction-${faction(hero)}`" type="button" :aria-pressed="selected === hero.id"
+        :class="`class-${classColor(hero)}`" type="button" :aria-pressed="selected === hero.id"
         :disabled="!deck" @click="selected = hero.id">
         <CardArt class="hero-select-art" :card-id="hero.id" />
         <strong>{{ hero.name }}</strong>

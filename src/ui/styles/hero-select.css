@@ -29,7 +29,7 @@
   align-items: stretch;
   gap: var(--hero-select-gap);
   padding: var(--hero-select-gap);
-  border-color: var(--faction-color, var(--faction-neutral));
+  border-color: var(--class-color);
   background: var(--card-fill);
   color: inherit;
   text-align: start;
@@ -45,7 +45,7 @@
 }
 
 .hero-select-class {
-  color: color-mix(in srgb, var(--faction-color, var(--faction-neutral)), var(--game-text));
+  color: color-mix(in srgb, var(--class-color), var(--game-text));
 }
 
 .hero-select-card[aria-pressed='true'] {

@@ -108,6 +108,5 @@
 .hero-slot { overflow: hidden; }
 .hero-slot .card-art { inset: var(--zero); }
 .end-turn:disabled { opacity: var(--game-dim); }
-.hand-card.playable { box-shadow: var(--mana-glow); }
 .deck strong { color: var(--game-text); font: var(--game-stat-font); }
 .turn-entry { color: var(--game-text); font: var(--game-log-font); text-align: center; }

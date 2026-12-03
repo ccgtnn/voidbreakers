@@ -7,7 +7,7 @@ import { watchingPlayer, manaCrystals, minionFlags, canPlay, handCard,
   boardMinion } from '../../src/ui/game/selectors';
 import { skipAnimations, act, match, lastError, lastEvents, recentEvents, newHotSeatMatch, heroes } from '../../src/ui/game/store';
 import { mulliganLabel, toggleReplacement } from '../../src/ui/game/mulligan';
-import { faction } from '../../src/ui/cards/presentation';
+import { classColor } from '../../src/ui/cards/presentation';
 import { eventLabel } from '../../src/ui/game/log';
 
 function start(seed = 123) {
@@ -96,10 +96,12 @@ describe('minion and hand projections', () => {
   });
   it('uses class instead of ID prefix, including service cards', () => {
     const card = catalog.get('warrior-01')!;
-    expect(faction({ ...card, id: 'mage-01', class: 'warrior' })).toBe('warrior');
-    const neutral = catalog.get('neutral-01')!;
-    expect(faction({ ...neutral, id: 'warrior-service' })).toBe('neutral');
-    expect(faction({ ...card, id: 'service', class: 'mage' })).toBe('mage');
+    const warrior = { ...card, id: 'mage-01' };
+    const neutral = { ...catalog.get('neutral-01')!, id: 'warrior-service' };
+    const mage = { ...card, id: 'service', class: 'mage' };
+    expect(classColor(warrior)).toBe('warrior');
+    expect(classColor(neutral)).toBe('neutral');
+    expect(classColor(mage)).toBe('mage');
   });
 });
 

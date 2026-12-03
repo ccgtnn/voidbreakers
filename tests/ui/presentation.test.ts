@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getHero, heroes, powerCards } from '../../src/content/index';
-import { artUrl, faction, statColor } from '../../src/ui/cards/presentation';
+import { artUrl, classColor, statColor } from '../../src/ui/cards/presentation';
 
 const base = import.meta.env.BASE_URL;
 describe('art URLs respect the deployment base', () => {
@@ -28,8 +28,32 @@ describe('stat colors compare displayed values with the base', () => {
   });
 });
 
-it('uses the Protectorate palette for Kael and paladin cards', () => {
+it.each([
+  ['warrior', 'protectorate'], ['paladin', 'protectorate'],
+  ['mage', 'choir'], ['priest', 'choir'],
+  ['hunter', 'flawless'], ['engineer', 'flawless'],
+  ['rogue', 'free-captains'], ['demonhunter', 'free-captains'],
+  ['shaman', 'overgrowth'], ['druid', 'overgrowth'],
+  ['warlock', 'void'], ['deathknight', 'void'],
+  ['neutral', 'protectorate'],
+])('uses the %s color with faction %s', (cardClass, faction) => {
+  expect(classColor({ class: cardClass, faction })).toBe(cardClass);
+});
+
+it.each([
+  ['protectorate', 'warrior'], ['choir', 'mage'], ['flawless', 'hunter'],
+  ['free-captains', 'rogue'], ['overgrowth', 'shaman'], ['void', 'warlock'],
+  ['unknown', 'neutral'],
+])('uses %s as the fallback faction for an unknown class', (faction, color) => {
+  expect(classColor({ class: 'unknown', faction })).toBe(color);
+});
+
+it('uses the neutral color for an unknown class without a faction', () => {
+  expect(classColor({ class: 'unknown' })).toBe('neutral');
+});
+
+it('uses the paladin color for Kael and his hero power', () => {
   const kael = getHero('kael')!;
-  expect(faction(kael)).toBe('protectorate');
-  expect(faction(powerCards.find(card => card.id === kael.powerCardId)!)).toBe('protectorate');
+  expect(classColor(kael)).toBe('paladin');
+  expect(classColor(powerCards.find(card => card.id === kael.powerCardId)!)).toBe('paladin');
 });

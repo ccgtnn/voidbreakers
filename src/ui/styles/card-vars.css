@@ -1,8 +1,18 @@
 :root {
-  --faction-warrior: #2563bf;
-  --faction-mage: #27d8cb;
-  --faction-neutral: #d9e6f2;
-  --faction-color: var(--faction-neutral);
+  --class-warrior: #1E4F9C;
+  --class-paladin: #4A7FD4;
+  --class-mage: #13877F;
+  --class-priest: #7FC8C2;
+  --class-hunter: #B8862E;
+  --class-engineer: #D6CFBF;
+  --class-rogue: #B5541F;
+  --class-demonhunter: #B8322A;
+  --class-shaman: #6A9A32;
+  --class-druid: #3F6B38;
+  --class-warlock: #6B3FB0;
+  --class-deathknight: #3A3570;
+  --class-neutral: #4B5058;
+  --class-color: var(--class-neutral);
   --art-position: 50% 35%;
   --art-fallback-fill: radial-gradient(ellipse at 50% 35%, #263449, #080c15 80%);
   --art-fallback-ink: #9cbbc9;
@@ -36,6 +46,7 @@
   --card-glass: linear-gradient(165deg, #1e293bed, #070c14f5);
   --name-glass: linear-gradient(90deg, #07111be6, #11223599, #07111be6);
   --name-tint: 32%;
+  --name-dark-ink: #171021;
   --name-glow: inset 0 0 18px;
   --legendary-gold: #e9bb58;
   --legendary-light: #fff1bf;
@@ -98,9 +109,7 @@
   --token-ice: #9feaff;
   --token-ice-fill: linear-gradient(125deg, #78caff88, #c5f9ff11 40%, #8de6ff77), repeating-linear-gradient(65deg, #d8faff00 0 24px, #e5fcff55 25px, #d8faff00 27px 50px);
   --token-frost-shadow: inset 0 0 18px 7px #b5efffd9;
-  --token-ready-color: #6cff93;
   --token-ready-inset: -4px;
-  --token-ready-glow: 0 0 12px #6cff93;
   --bastion-inset: -11px -16px -15px;
   --bastion-fill: linear-gradient(90deg, #566779, #a3b4c5 12%, #25313d 22%, #526474 50%, #25313d 78%, #a3b4c5 88%, #566779);
   --bastion-shape: polygon(0 0, 17% 0, 17% 82%, 83% 82%, 83% 0, 100% 0, 100% 100%, 0 100%);
@@ -123,9 +132,19 @@
   --preview-shadow: 0 14px 35px #000c;
   --hero-art-position: 50% 35%;
 }
-.faction-warrior, .faction-protectorate { --faction-color: var(--faction-warrior); }
-.faction-mage, .faction-choir { --faction-color: var(--faction-mage); }
-.faction-neutral { --faction-color: var(--faction-neutral); }
+.class-warrior { --class-color: var(--class-warrior); }
+.class-paladin { --class-color: var(--class-paladin); }
+.class-mage { --class-color: var(--class-mage); }
+.class-priest { --class-color: var(--class-priest); }
+.class-hunter { --class-color: var(--class-hunter); }
+.class-engineer { --class-color: var(--class-engineer); }
+.class-rogue { --class-color: var(--class-rogue); }
+.class-demonhunter { --class-color: var(--class-demonhunter); }
+.class-shaman { --class-color: var(--class-shaman); }
+.class-druid { --class-color: var(--class-druid); }
+.class-warlock { --class-color: var(--class-warlock); }
+.class-deathknight { --class-color: var(--class-deathknight); }
+.class-neutral { --class-color: var(--class-neutral); }
 .stat-base { --stat-color: var(--stat-base); }
 .stat-increased { --stat-color: var(--stat-increased); }
 .stat-decreased { --stat-color: var(--stat-decreased); }
