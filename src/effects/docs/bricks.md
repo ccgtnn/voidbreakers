@@ -12,3 +12,6 @@ tempMana — мана сверх кристаллов; Монета: modifyStat 
 
 equipWeapon {cardId} → api.equipWeapon(context.player, cardId): оружие получает владелец эффекта, в том числе хрипа на чужом ходу. Неизвестный id или не-оружие — тихий no-op; проверка каталога и создание instanceId — engine. Смена оружия уничтожает прежнее с его хрипами, затем экипирует новое с attack/durability определения.
 validateCard с lookup(id) → CardDef | undefined проверяет, что каждый equipWeapon ссылается на существующее оружие, включая вложенные списки. Без lookup проверка ссылки недоступна.
+
+addKeyword {target, keyword, duration} → api.addKeyword: выдаёт существу KeywordName, включая простой spellDamage (+1). Числовой spellDamage остаётся врождённым Keyword или stat. Герои/карты не получают слово; сроки, расход и немота — engine.
+Condition countAtLeast {filter, value} считает уникальные сущности относительно context.player и сравнивает число с value (≥). В if/else исполняется ровно одна ветвь с общей chosenTarget; условный урон 5/3 — один damage, поэтому щит поглощает весь удар.

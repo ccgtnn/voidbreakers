@@ -11,6 +11,7 @@ const abilityContext = (ability: Ability): VisitContext => ({
 /** Validate list-local suspension points and targets unavailable to the player. */
 export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef | undefined): string[] {
   const errors: string[] = [];
+  if (card.tribes !== undefined && card.type !== 'minion') errors.push(`${card.id}: tribes require a minion`);
   const visit = (effects: readonly Effect[], path: string, context: VisitContext): void => {
     effects.forEach((effect, index) => {
       const location = `${path}[${index}]`;

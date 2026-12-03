@@ -41,10 +41,11 @@ function matches(entity: ResolvedEntity, filter: Filter, player: PlayerId,
   if (filter.excludeSource && sameEntity(ref, source)) return false;
   if (filter.adjacentTo && !adjacent(state, ref, filter.adjacentTo)) return false;
   const card = 'cardId' in value ? catalog.get(value.cardId) : undefined;
+  if (filter.tribe && (card?.type !== 'minion' || !card.tribes?.includes(filter.tribe))) return false;
   if (filter.cardType && card?.type !== filter.cardType) return false;
   if (filter.class && card?.class !== filter.class) return false;
   const keywords = kind === 'minion' ? value.keywords : card?.keywords ?? [];
-  if (filter.keyword && !hasProperty({ keywords, ...('statuses' in value ? { statuses: value.statuses } : {}) }, filter.keyword)) return false;
+  if (filter.keyword && !hasProperty({ ...value, keywords }, filter.keyword)) return false;
   if (filter.status && (kind !== 'minion' && kind !== 'hero'
       || !hasProperty(entity.value, filter.status))) return false;
   if (filter.damaged !== undefined && (kind !== 'minion' && kind !== 'hero'

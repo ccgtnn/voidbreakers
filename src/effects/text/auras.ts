@@ -1,3 +1,4 @@
+import { keywordText } from './keywords';
 import type { Aura } from '../types/cards';
 import { sameData } from './effects';
 import { filterText } from './targets';
@@ -13,6 +14,10 @@ export function describeAuras(auras: readonly Aura[]): string[] {
       : aura.condition === 'opponentTurn' ? 'Во время хода противника ' : '';
     const subject = aura.scope === 'source' ? 'это существо' : filterText(aura.scope, 'nominative', true);
     const verb = aura.scope === 'source' ? 'получает' : 'получают';
+    if (aura.keyword !== undefined) {
+      parts.push(sentence(`${condition}${subject} ${aura.scope === 'source' ? 'обладает' : 'обладают'} ${keywordText(aura.keyword, true)}`));
+      continue;
+    }
     if (aura.stat === 'cost' && aura.op === 'add' && typeof aura.value === 'number' && aura.value < 0) {
       // Hand is implicit for a continuous spell cost modifier; other zones stay explicit.
       const scope = aura.scope === 'source' ? 'source' : { ...aura.scope };

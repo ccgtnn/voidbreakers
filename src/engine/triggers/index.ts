@@ -45,7 +45,7 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
         }
       }
       const matches = triggerSources(state, catalog).flatMap((entry) => {
-        const match = matchTrigger(entry, event);
+        const match = matchTrigger(entry, event, state, catalog);
         return match ? [{ entry, match }] : [];
       });
       for (const { entry, match } of matches) {

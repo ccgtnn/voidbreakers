@@ -48,9 +48,10 @@ export function expireTurn(state: MatchState, events: MatchEvent[] = []): void {
 }
 
 function expireStatuses(characters: ReturnType<typeof statCollections>[number]['characters'], player: number,
-  keep: (entry: StoredStatus) => boolean, events: MatchEvent[]): void {
+  keep: (entry: Pick<StoredStatus, 'duration' | 'source' | 'expiresOnTurn'>) => boolean, events: MatchEvent[]): void {
   for (const entity of characters) {
     const before = statusProperties(entity);
+    if ('grantedKeywords' in entity && entity.grantedKeywords) entity.grantedKeywords = entity.grantedKeywords.filter(keep);
     entity.statuses = entity.statuses.filter(entry => entry.status === 'frozen' || keep(entry));
     const target: EntityRef = 'instanceId' in entity
       ? { kind: 'minion', player: player as PlayerId, instanceId: entity.instanceId }

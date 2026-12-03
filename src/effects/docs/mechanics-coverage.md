@@ -3,6 +3,10 @@
 Покрытие: «новый» означает добавление члена типа и соответствующего API/обработчика, а не готовое исполнение; keyword/status/trigger/aura требуют семантики engine. Таблица — план расширений, не список реализованных правил.
 | Механика | Выражение / необходимое расширение |
 | --- | --- |
+| Расы существ | CardDef.tribes beast/mech; Filter.tribe; Trigger.tribe для субъекта, включая minionDied |
+| У вас есть… | Condition countAtLeast {filter, value}; одна ветвь if/else |
+| Выдача ключевого слова | addKeyword {target, keyword, duration}; сроки/немота/расход — engine |
+| Аура ключевого слова | Aura {keyword, scope, condition?}; refreshAuras/hasProperty — engine |
 | Боевой клич | Триггер battlecry + кирпичики |
 | Предсмертный хрип | Триггер deathrattle + кирпичики |
 | Провокация | Keyword taunt; легальность атак — engine |

@@ -62,6 +62,13 @@ export function modificationText(stat: StatName, op: Exclude<StatOp, 'set'>, val
 }
 
 export function conditionText(condition: Condition): string {
+  if (condition.type === 'countAtLeast') {
+    const { side, ...filter } = condition.filter;
+    const count = condition.value;
+    const form = plural(count, ['one', 'few', 'many']);
+    const noun = filterText(filter, form === 'one' ? 'nominative' : 'genitive', form === 'many');
+    return `${side === 'friendly' ? 'у вас' : side === 'enemy' ? 'у противника' : 'на поле'} есть ${count === 1 ? '' : `${count} `}${noun}`;
+  }
   return condition.type === 'counterAtLeast'
     ? `ваш счётчик «${condition.name}» не меньше ${condition.value}`
     : condition.filter.status === 'frozen' && Object.keys(condition.filter).length === 1

@@ -5,6 +5,8 @@ import { keywordNames, lowerFirst, statusNames } from './words';
 export type Case = 'accusative' | 'dative' | 'nominative' | 'genitive';
 // Singular accusative/dative/nominative/genitive, then plural in the same order.
 const nouns = {
+  beast: ['Зверя', 'Зверю', 'Зверь', 'Зверя', 'Зверей', 'Зверям', 'Звери', 'Зверей'],
+  mech: ['Механизм', 'Механизму', 'Механизм', 'Механизма', 'Механизмы', 'Механизмам', 'Механизмы', 'Механизмов'],
   minion: ['существо', 'существу', 'существо', 'существа', 'существ', 'существам', 'существа', 'существ'],
   hero: ['героя', 'герою', 'герой', 'героя', 'героев', 'героям', 'герои', 'героев'],
   character: ['персонажа', 'персонажу', 'персонаж', 'персонажа', 'персонажей', 'персонажам', 'персонажи', 'персонажей'],
@@ -38,15 +40,17 @@ function adjective(name: keyof typeof adjectives, index: number, kind: keyof typ
     damaged: ['раненого', 'раненому', 'раненый', 'раненого'],
     frozen: ['замороженного', 'замороженному', 'замороженный', 'замороженного'],
   };
+  if (kind === 'mech' && index === 0) index = 2;
   return (kind === 'card' || kind === 'heroPower' ? feminine : masculine)[name][index]!;
 }
 
-export const filterKind = (filter: Filter) => filter.kind === 'card' && filter.cardType
-  ? filter.cardType : filter.kind ?? 'character';
-const isAnimate = (kind: string): boolean => ['minion', 'hero', 'character', 'player'].includes(kind);
+export const filterKind = (filter: Filter) => filter.tribe ?? (filter.kind === 'card' && filter.cardType
+  ? filter.cardType : filter.kind ?? 'character');
+const isAnimate = (kind: string): boolean => ['minion', 'hero', 'character', 'player', 'beast'].includes(kind);
 
 export function eachText(filter: Filter): string {
   const kind = filterKind(filter);
+  if (kind === 'mech') return 'каждый';
   return kind === 'card' || kind === 'heroPower' ? 'каждую'
     : kind === 'minion' || !isAnimate(kind) ? 'каждое' : 'каждого';
 }
@@ -58,7 +62,10 @@ export function filterText(filter: Filter, grammaticalCase: Case = 'dative', plu
   const simpleNotFrozen = filter.not?.status === 'frozen' && Object.keys(filter.not).length === 1;
   if (filter.damaged !== undefined) words.push(`${filter.damaged ? '' : 'не'}${adjective('damaged', index, kind)}`);
   if (filter.status === 'frozen' || simpleNotFrozen) words.push(`${simpleNotFrozen ? 'не' : ''}${adjective('frozen', index, kind)}`);
-  if (filter.excludeSource) {
+  if (filter.excludeSource && filter.tribe) {
+    words.push(plural ? ['других', 'другим', 'другие', 'других'][grammaticalCase === 'accusative' && kind === 'mech' ? 2 : cases[grammaticalCase]]!
+      : ['другого', 'другому', 'другой', 'другого'][grammaticalCase === 'accusative' && kind === 'mech' ? 2 : cases[grammaticalCase]]!);
+  } else if (filter.excludeSource) {
     const forms = kind === 'card' || kind === 'heroPower'
       ? ['остальную', 'остальной', 'остальная', 'остальной']
       : kind === 'minion' || !isAnimate(kind)
@@ -113,9 +120,9 @@ export function targetText(target: TargetSpec, grammaticalCase: Case = 'dative')
     }
     const forms = plural ? ['случайных', 'случайным', 'случайные', 'случайных']
       : kind === 'card' || kind === 'heroPower' ? ['случайную', 'случайной', 'случайная', 'случайной']
-        : kind === 'minion' || !isAnimate(kind) ? ['случайное', 'случайному', 'случайное', 'случайного']
+        : kind === 'minion' || !isAnimate(kind) && kind !== 'mech' ? ['случайное', 'случайному', 'случайное', 'случайного']
           : ['случайного', 'случайному', 'случайный', 'случайного'];
-    const index = plural && grammaticalCase === 'accusative' && !isAnimate(kind) ? 2 : cases[grammaticalCase];
+    const index = (plural && !isAnimate(kind) || kind === 'mech') && grammaticalCase === 'accusative' ? 2 : cases[grammaticalCase];
     return `${plural ? `${target.count} ` : ''}${forms[index]} ${filterText(target.filter, grammaticalCase, plural)}`;
   }
   const kind = filterKind(target.filter);

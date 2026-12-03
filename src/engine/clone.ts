@@ -1,6 +1,7 @@
 import type { MatchState } from './state';
 
 /** MatchState is a graph of plain records/arrays/primitives, including stored effect ASTs.
+ * Includes grantedKeywords/auraKeywords and their nested duration/source records.
  * Preserve shared references and optional undefined fields, with no shared mutable data.
  */
 export function cloneState(state: MatchState): MatchState {
