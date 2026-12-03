@@ -68,6 +68,7 @@ export class FakeApi implements EffectApi {
   gainArmor(...args: Parameters<EffectApi['gainArmor']>): void { this.calls.push(['gainArmor', ...args]); }
   loseArmor(...args: Parameters<EffectApi['loseArmor']>): void { this.calls.push(['loseArmor', ...args]); }
   draw(...args: Parameters<EffectApi['draw']>): void { this.calls.push(['draw', ...args]); }
+  gainManaCrystal(...args: Parameters<EffectApi['gainManaCrystal']>): void { this.calls.push(['gainManaCrystal', ...args]); }
   discardRandom(...args: Parameters<EffectApi['discardRandom']>): void { this.calls.push(['discardRandom', ...args]); }
   discover(...args: Parameters<NonNullable<EffectApi['discover']>>): void { this.calls.push(['discover', ...args]); }
   destroy(...args: Parameters<EffectApi['destroy']>): void { this.calls.push(['destroy', ...args]); }
