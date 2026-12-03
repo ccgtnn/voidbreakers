@@ -24,10 +24,14 @@ export function armorText(value: Extract<Value, { type: 'armor' }>): string {
   return `${amount}${multiplier}`;
 }
 
+export function perTargetText(value: Extract<Value, { type: 'count' }>): string {
+  return `за ${eachText(value.filter)} ${filterText(value.filter, 'accusative')}${value.max === undefined ? '' : ` (не больше ${value.max})`}`;
+}
+
 export function countedText(value: Value, forms: readonly [string, string, string]): string {
   if (typeof value === 'object' && value.type === 'count') {
     const count = value.multiplier ?? 1;
-    return `${count} ${plural(count, forms)} за ${eachText(value.filter)} ${filterText(value.filter, 'accusative')}${value.max === undefined ? '' : ` (не больше ${value.max})`}`;
+    return `${count} ${plural(count, forms)} ${perTargetText(value)}`;
   }
   return `${valueText(value)} ${typeof value === 'number' ? plural(value, forms) : forms[2]}`;
 }

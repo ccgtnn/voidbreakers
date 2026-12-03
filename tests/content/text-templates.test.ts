@@ -39,15 +39,14 @@ test('catalog descriptions ignore card ids and names without mutating data', () 
   }
 });
 
-test('merges equal attack/health buffs independently of object field order', () => {
+test.each([2, 3])('merges attack/health buffs independently of object field order (+2/+%i)', (health) => {
   const other: TargetSpec = { filter: { side: 'enemy', kind: 'minion' }, type: 'chosen' };
   const target: TargetSpec = { type: 'chosen', filter: { kind: 'minion', side: 'enemy' } };
-  expect(describeCard(card([modify('attack', 2, target), modify('health', 2, other)])))
-    .toBe('Дайте вражескому существу +2/+2.');
+  expect(describeCard(card([modify('attack', 2, target), modify('health', health, other)])))
+    .toBe(`Дайте вражескому существу +2/+${health}.`);
 });
 
 test.each([
-  [modify('attack'), modify('health', 3)],
   [modify('attack'), modify('health', 2, 'source')],
   [modify('attack'), modify('health', 2, chosen, 'thisTurn')],
   [modify('health'), modify('attack')],

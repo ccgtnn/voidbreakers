@@ -31,7 +31,22 @@ test('count condition and branches describe one selected damage operation', () =
   expect(text([{ type: 'if', condition: { type: 'countAtLeast', filter: beasts, value: 1 },
     then: [{ type: 'damage', target: chosen, amount: 5 }],
     else: [{ type: 'damage', target: chosen, amount: 3 }],
-  }])).toBe('Если у вас есть Зверь, нанесите 5 ед. урона вашему Зверю, иначе нанесите 3 ед. урона вашему Зверю.');
+  }])).toBe('Нанесите 3 ед. урона вашему Зверю. Если у вас есть Зверь — 5.');
+});
+
+test('conditional alternatives keep distinct targets and nonnumeric amounts explicit', () => {
+  const condition = { type: 'countAtLeast', filter: beasts, value: 1 } as const;
+  const damage = { type: 'damage', target: chosen, amount: 5 } as const;
+  expect(text([{ type: 'if', condition, then: [damage],
+    else: [{ ...damage, target: 'enemyHero', amount: 3 }],
+  }])).toBe('Если у вас есть Зверь, нанесите 5 ед. урона вашему Зверю, иначе нанесите 3 ед. урона герою противника.');
+  expect(text([{ type: 'if', condition, then: [damage], else: [damage] }]))
+    .toBe('Если у вас есть Зверь, нанесите 5 ед. урона вашему Зверю, иначе нанесите 5 ед. урона вашему Зверю.');
+  expect(text([{ type: 'if', condition,
+    then: [{ type: 'draw', count: 2 }], else: [{ type: 'draw', count: { type: 'count', filter: beasts } }],
+  }])).toBe('Если у вас есть Зверь, возьмите 2 карты, иначе возьмите 1 карту за каждого вашего Зверя.');
+  expect(text([{ type: 'if', condition, then: [{ type: 'draw', count: 2 }], else: [{ type: 'draw', count: 1 }] }]))
+    .toBe('Возьмите карту. Если у вас есть Зверь — 2.');
 });
 
 test('keyword effect merges with adjacent paired stats of the same target and duration', () => {
