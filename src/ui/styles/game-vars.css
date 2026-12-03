@@ -65,6 +65,7 @@
   --hero-armor-right: -64px;
   --power-cost-size: 30px;
   --power-cost-fill: #136bb5;
+  --power-art-dim: grayscale(1) brightness(.4);
 }
 :root {
   --history-inset: 16px;

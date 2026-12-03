@@ -4,6 +4,9 @@ import type { CardDef } from '../../effects/index';
 export function artUrl(id: string): string | undefined {
   const hero = id === 'virgil' || id === 'soladris';
   if (hero) return `${import.meta.env.BASE_URL}art/heroes/${id}.webp`;
+  if (id === 'power-virgil' || id === 'power-soladris') {
+    return `${import.meta.env.BASE_URL}art/powers/${id}.webp`;
+  }
   const match = /^(warrior|mage|neutral)-(\d{2})$/.exec(id);
   if (!match) return undefined;
   return `${import.meta.env.BASE_URL}art/cards/${match[1]}/${match[2]}.webp`;

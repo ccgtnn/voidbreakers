@@ -20,4 +20,8 @@ defineProps<{ kind: 'weapon' | 'power' }>();
   box-shadow: var(--frame-shadow);
 }
 .weapon { left: calc(-1 * var(--slot-offset)); }
+.power {
+  border-color: var(--steel-edge);
+  border-radius: var(--oval-radius);
+}
 </style>
