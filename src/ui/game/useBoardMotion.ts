@@ -1,6 +1,6 @@
 import { nextTick, onBeforeUnmount, watch, type Ref } from 'vue';
 import { ANIMATION_MS, motionFactor } from './animationQueue';
-import { animationBusy, reducedMotion } from './store';
+import { animationBusy, animationStep, reducedMotion } from './store';
 
 export function useBoardMotion(row: Ref<HTMLElement | undefined>, ids: () => string) {
   const animations = new Set<Animation>();
@@ -22,7 +22,7 @@ export function useBoardMotion(row: Ref<HTMLElement | undefined>, ids: () => str
       const dx = (left - element.getBoundingClientRect().left) / ratio;
       if (!dx) continue;
       const animation = element.animate([{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0)' }],
-        { duration: ANIMATION_MS.move * motionFactor(reducedMotion()), easing: 'ease-out' });
+        { duration: ANIMATION_MS.move * motionFactor(reducedMotion(), animationStep.value?.speed), easing: 'ease-out' });
       animations.add(animation);
       animation.onfinish = () => animations.delete(animation);
     }

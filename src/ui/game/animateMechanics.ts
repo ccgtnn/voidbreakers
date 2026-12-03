@@ -26,7 +26,7 @@ export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduce
   scene.append(probe);
   const length = (name: string) => { probe.style.width = `var(${name})`; return parseFloat(getComputedStyle(probe).width); };
   for (const [index, item] of step.items.entries()) {
-    const duration = ANIMATION_MS[item.kind] * motionFactor(reduced);
+    const duration = ANIMATION_MS[item.kind] * motionFactor(reduced, step.speed);
     if (item.kind === 'power') {
       const power = find(`[data-power="${item.event.player}"]`);
       const base = power ? getComputedStyle(power).transform : 'none';

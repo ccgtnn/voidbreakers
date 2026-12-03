@@ -112,7 +112,7 @@ it('plays lethal impact, cracks, shards, result, then buttons; reduced motion sc
   const reduced = buildAnimationQueue(result.events, true, { before, after: result.state });
   expect(reduced.map(s => s.duration)).toEqual(steps.map(s => s.duration * .2));
   vi.useFakeTimers();
-  const playback = createAnimationPlayback(before);
+  const playback = createAnimationPlayback(before, () => 1);
   playback.start(before, result.state, result.events);
   vi.advanceTimersByTime(400 + 350 + 500);
   expect(playback.step.value?.kind).toBe('heroCrack');

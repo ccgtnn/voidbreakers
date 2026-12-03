@@ -1,3 +1,4 @@
+import { playerSettings } from './playerSettings';
 import { turnExpired } from './turnTimerState';
 import type { PlayOrigin } from './castSteps';
 import { computed, shallowReactive, shallowReadonly, shallowRef } from 'vue';
@@ -27,7 +28,7 @@ const recent = shallowRef<MatchEvent[]>([]);
 const error = shallowRef<string>();
 let errorTimer: ReturnType<typeof setTimeout> | undefined;
 export const match = shallowReadonly(current);
-const playback = createAnimationPlayback(current.value);
+const playback = createAnimationPlayback(current.value, () => playerSettings.animationSpeed.value);
 const presentedChoices = new Set<string>();
 export const shown = playback.shown;
 export const animationStep = playback.step;

@@ -1,9 +1,11 @@
+import { DEFAULT_ANIMATION_SPEED } from './animationSpeed';
+import { speedDuration } from './animationTiming';
 import type { AnimationContext } from './castSteps';
 import { computed, shallowReadonly, shallowRef } from 'vue';
 import type { MatchEvent, MatchState } from '../../engine/index';
 import { buildAnimationQueue, type AnimationItem, type AnimationStep } from './animationQueue';
 
-export function createAnimationPlayback(initial: MatchState) {
+export function createAnimationPlayback(initial: MatchState, readSpeed: () => number = () => DEFAULT_ANIMATION_SPEED) {
   const shown = shallowRef(initial);
   const step = shallowRef<AnimationStep>();
   const completed = shallowRef<AnimationItem[]>([]);
@@ -36,7 +38,11 @@ export function createAnimationPlayback(initial: MatchState) {
     clearTimeout(timer); clearTimeout(endTimer);
     after = next;
     shown.value = before; step.value = undefined; completed.value = []; completedSteps.value = [];
-    queue = steps; index = 0;
+    // Snapshot once: adapters and every phase keep this speed until the queue ends.
+    const speed = readSpeed();
+    queue = steps.map(s => ({ ...s, speed, duration: speedDuration(s.duration, speed),
+      items: s.items.map(item => 'delay' in item ? { ...item, delay: speedDuration(item.delay, speed) } : item) }));
+    index = 0;
     deadline = Date.now() + queue.reduce((sum, s) => sum + s.duration, 0);
     if (queue.length) endTimer = setTimeout(finish, deadline - Date.now());
     advance();

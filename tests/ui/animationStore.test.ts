@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { playerSettings } from '../../src/ui/game/playerSettings';
 import { effectScope } from 'vue';
 import { createCardInstance, createEffectApi, getStat } from '../../src/engine/index';
 import { actions, act, animationBusy, animationStep, goToMenu, lastEvents, match, newMatch,
@@ -9,8 +10,8 @@ import { useBoardTokens } from '../../src/ui/game/boardTokens';
 import { boardMinion } from '../../src/ui/game/selectors';
 import { createControls } from '../../src/ui/game/controls';
 
-beforeEach(() => vi.useFakeTimers());
-afterEach(() => { goToMenu(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+beforeEach(() => { vi.useFakeTimers(); playerSettings.setAnimationSpeed(1); });
+afterEach(() => { goToMenu(); playerSettings.setAnimationSpeed(.75); vi.useRealTimers(); vi.unstubAllGlobals(); });
 function spell() {
   newMatch('hot-seat'); skipAnimations();
   while (match.value.pendingChoices.length) {

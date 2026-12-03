@@ -14,7 +14,7 @@ export type AnimationItem =
   | { kind: 'death'; event: Extract<MatchEvent, { type: 'minionDied' }> }
   | ({ kind: 'summon'; event: Extract<MatchEvent, { type: 'minionSummoned' }> } & PlayedSummon)
   | MechanicItem | CastItem;
-export interface AnimationStep { kind: AnimationItem['kind'] | 'move' | StructureKind; items: AnimationItem[]; duration: number; structure?: StructureScene }
+export interface AnimationStep { kind: AnimationItem['kind'] | 'move' | StructureKind; items: AnimationItem[]; duration: number; speed?: number; structure?: StructureScene }
 function item(event: MatchEvent): AnimationItem | undefined {
   switch (event.type) {
     case 'attackDeclared': return { kind: 'attack', event };

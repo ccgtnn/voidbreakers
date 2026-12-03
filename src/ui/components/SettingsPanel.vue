@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
 import { playerSettings } from '../game/playerSettings';
-const { settings, setTurnTimer } = playerSettings;
+const { settings, setTurnTimer, animationSpeed, setAnimationSpeed } = playerSettings;
 const open = ref(false);
 const gear = ref<HTMLButtonElement>();
 const closeButton = ref<HTMLButtonElement>();
@@ -12,7 +12,7 @@ function trap(event: KeyboardEvent) {
   if (event.key === 'Escape') { event.stopPropagation(); close(); }
   if (event.key !== 'Tab') return;
   const dialog = event.currentTarget as HTMLElement;
-  const elements = [...dialog.querySelectorAll<HTMLElement>('button, input')];
+  const elements = [...dialog.querySelectorAll<HTMLElement>('button, input, select')];
   const next = elements[(elements.indexOf(document.activeElement as HTMLElement)
     + (event.shiftKey ? elements.length - 1 : 1)) % elements.length];
   event.preventDefault(); next?.focus();
@@ -36,12 +36,23 @@ function trap(event: KeyboardEvent) {
           <input type="checkbox" :checked="settings.turnTimer.enabled" @change="toggle" />
         </label>
       </fieldset>
+      <fieldset>
+        <legend>Анимации</legend>
+        <label class="settings-row">
+          <span>Скорость анимаций</span>
+          <select :value="animationSpeed" @change="setAnimationSpeed(Number(($event.target as HTMLSelectElement).value))">
+            <option :value="0.5">0,5×</option>
+            <option :value="0.75">0,75×</option>
+            <option :value="1">1×</option>
+          </select>
+        </label>
+      </fieldset>
     </section>
   </div>
 </template>
 
 <style scoped>
-.settings-gear, .settings-panel button, .settings-row, .settings-row input {
+.settings-gear, .settings-panel button, .settings-row, .settings-row input, .settings-row select {
   min-width: var(--settings-touch-size);
   min-height: var(--settings-touch-size);
 }
@@ -80,4 +91,9 @@ h2 { font: inherit; }
 fieldset { border: var(--zero); padding: var(--zero); margin: var(--zero); }
 legend { font: var(--game-small-font); }
 .settings-row input { accent-color: var(--gold-edge); cursor: pointer; }
+.settings-row select {
+  color: var(--game-text); background: var(--game-overlay-fill);
+  border: var(--frame-width) solid var(--gold-edge); border-radius: var(--settings-radius);
+  font: var(--game-font);
+}
 </style>

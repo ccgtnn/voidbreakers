@@ -14,10 +14,10 @@ beforeEach(() => {
   vi.useFakeTimers(); vi.setSystemTime(0);
   vi.spyOn(performance, 'now').mockImplementation(() => Date.now());
   vi.spyOn(Math, 'random').mockReturnValue(0);
-  scope = effectScope(); playerSettings.setTurnTimer(true);
+  scope = effectScope(); playerSettings.setTurnTimer(true); playerSettings.setAnimationSpeed(1);
 });
 afterEach(() => {
-  scope.stop(); goToMenu(); playerSettings.setTurnTimer(true);
+  scope.stop(); goToMenu(); playerSettings.setTurnTimer(true); playerSettings.setAnimationSpeed(.75);
   vi.restoreAllMocks(); vi.useRealTimers();
 });
 function openDiscoverBeforeExpiry() {

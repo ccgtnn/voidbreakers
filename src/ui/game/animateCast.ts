@@ -29,12 +29,12 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
       play(effect, [{ transform: `translateY(${reduced ? 0 : number('--cast-reveal-shift')}px) scale(${size * .9})`, opacity: 0 },
         { transform: `translateY(0) scale(${size})`, opacity: 1, offset: .2 },
         { transform: `translateY(0) scale(${size})`, opacity: 1, offset: .65 },
-        { transform: `translateY(0) scale(${size * 1.1})`, opacity: 0 }], ANIMATION_MS.castShow * motionFactor(reduced));
+        { transform: `translateY(0) scale(${size * 1.1})`, opacity: 0 }], ANIMATION_MS.castShow * motionFactor(reduced, step.speed));
     }
     if (item.kind === 'armorHit') {
       const armor = find(`[data-character="hero-${item.event.player}-"] .hero-armor`);
       if (!armor) continue;
-      const target = box(armor), duration = ANIMATION_MS.armorHit * motionFactor(reduced);
+      const target = box(armor), duration = ANIMATION_MS.armorHit * motionFactor(reduced, step.speed);
       place(effect, target.x, target.y, target.width, target.height);
       const shift = reduced ? 0 : number('--armor-hit-shift');
       play(armor, [{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${-shift}px)`, offset: .25 },
@@ -62,7 +62,7 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
         y: number(own ? '--player-hand-y' : '--enemy-hand-y') + handHeight / 2 };
       place(effect, from.x, from.y, width, height);
       const dx = to.x - from.x, dy = to.y - from.y;
-      const duration = ANIMATION_MS[item.entrance === 'legendary' ? 'legendaryLanding' : 'landing'] * motionFactor(reduced);
+      const duration = ANIMATION_MS[item.entrance === 'legendary' ? 'legendaryLanding' : 'landing'] * motionFactor(reduced, step.speed);
       const sx = to.width / width, sy = to.height / height;
       play(effect, reduced ? [{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }]
         : [{ transform: `translate(0,0) scale(${handWidth / width},${handHeight / height})`, opacity: 1 },
