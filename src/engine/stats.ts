@@ -18,15 +18,26 @@ export interface Stat {
 export const createStat = (base: number): Stat => ({ base, modifiers: [] });
 
 export function getStat(stat: Stat): number {
-  if (!stat.modifiers.length) return Math.max(0, Math.floor(stat.base));
+  const { modifiers } = stat;
+  if (!modifiers.length) return Math.max(0, Math.floor(stat.base));
   let value = stat.base;
-  for (const modifier of stat.modifiers) {
-    if (modifier.op === 'set') value = modifier.value;
+  let lastSet = -1;
+  let auraSet: number | undefined;
+  for (let index = 0; index < modifiers.length; index++) {
+    const modifier = modifiers[index]!;
+    if (modifier.op !== 'set') continue;
+    if (modifier.aura) auraSet = modifier.value;
+    else {
+      lastSet = index;
+      value = modifier.value;
+    }
   }
+  value = auraSet ?? value;
   const baseline = value;
   for (const op of ['multiply', 'add', 'max', 'min'] as const) {
-    for (const modifier of stat.modifiers) {
-      if (modifier.op !== op) continue;
+    for (let index = 0; index < modifiers.length; index++) {
+      const modifier = modifiers[index]!;
+      if (modifier.op !== op || (index < lastSet && !modifier.aura)) continue;
       if (op === 'multiply') value *= modifier.value;
       if (op === 'add') value += modifier.value;
       if (op === 'max') value = Math.max(value, Math.min(modifier.value, baseline));
