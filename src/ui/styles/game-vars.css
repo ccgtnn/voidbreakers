@@ -15,11 +15,18 @@
   --game-health-y: 52px;
   --game-armor-x: 40px;
   --game-armor-color: #a3a8b1;
-  --game-mulligan-scale: .55;
-  --game-mark-size: 100px;
   --game-replace-color: #ff6565;
-  --game-mulligan-max: 90vw;
-  --game-mulligan-height: 65vh;
+  --choice-padding: 40px;
+  --choice-stack-gap: 24px;
+  --choice-heading-height: 52px;
+  --choice-button-height: 56px;
+  --choice-stack-gaps: 2;
+  --choice-replace-opacity: .55;
+  --choice-mark-ratio: .45;
+  --choice-mark-weight: 700;
+  --choice-mark-shadow: 0 3px 8px #0009;
+  --choice-focus-width: 4px;
+  --choice-focus-offset: 6px;
 }
 :root {
   --control-hidden: 0;
@@ -69,14 +76,28 @@
 }
 
 [data-layout='desktop'] {
-  --choice-card-scale: min(calc(var(--scene-height) / var(--card-height-logical) * .58), calc((var(--scene-width) - var(--game-padding) * 2 - var(--choice-gap) * 6) / (var(--card-width-logical) * 5)));
   --choice-heading-size: 36px;
   --choice-gap: 20px;
 }
 [data-layout='phone'] {
-  --choice-card-scale: min(calc(var(--scene-height) / var(--card-height-logical) * .56), calc((var(--scene-width) - var(--game-padding) * 2 - var(--choice-gap) * 6) / (var(--card-width-logical) * 5)));
+  --choice-heading-height: 80px;
+  --choice-button-height: 88px;
+  --choice-stack-gap: 32px;
   --choice-heading-size: 56px;
   --game-font: 40px / 1.2 system-ui, sans-serif;
   --game-button-padding: 18px 44px;
   --choice-gap: 24px;
+}
+
+/* Resolve here so the overlay's card count and optional footer are included. */
+.choice-overlay {
+  --choice-available-height: calc(var(--scene-height) - var(--choice-padding) * 2 - var(--choice-heading-height) - var(--choice-button-height) - var(--choice-stack-gap) * var(--choice-stack-gaps));
+  --choice-available-width: calc(var(--scene-width) - var(--choice-padding) * 2 - var(--choice-gap) * (var(--choice-count) - 1));
+  --choice-card-scale: min(calc(var(--choice-available-height) / var(--card-height-logical)), calc(var(--choice-available-width) / (var(--card-width-logical) * var(--choice-count))));
+  --choice-card-height: calc(var(--card-height-logical) * var(--choice-card-scale));
+  --choice-card-width: calc(var(--card-width-logical) * var(--choice-card-scale));
+}
+.discover-overlay {
+  --choice-button-height: var(--zero);
+  --choice-stack-gaps: 1;
 }

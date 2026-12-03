@@ -22,29 +22,60 @@
   cursor: pointer;
 }
 .game-overlay h1 { margin: var(--zero); font-size: var(--choice-heading-size); }
+.choice-overlay {
+  gap: var(--choice-stack-gap);
+  padding: var(--choice-padding);
+}
+.choice-overlay h1 {
+  flex: none;
+  height: var(--choice-heading-height);
+  line-height: var(--choice-heading-height);
+}
+.choice-overlay .mulligan-confirm {
+  flex: none;
+  height: var(--choice-button-height);
+}
 .mulligan-hand {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--choice-gap);
   width: var(--full-size);
-  padding: var(--choice-gap);
+  flex: none;
+  height: var(--choice-card-height);
   min-height: var(--zero);
 }
 .game-overlay .mulligan-card {
   --card-scale: var(--choice-card-scale);
   position: relative;
-  flex-shrink: 0;
+  display: block;
+  flex: none;
   padding: var(--zero);
-  width: calc(var(--card-width-logical) * var(--card-scale));
-  height: calc(var(--card-height-logical) * var(--card-scale));
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  width: var(--choice-card-width);
+  height: var(--choice-card-height);
+}
+.mulligan-card .card-view {
+  position: absolute;
+  inset: var(--zero);
+  text-align: initial;
+}
+.mulligan-card[aria-pressed='true'] .card-view { opacity: var(--choice-replace-opacity); }
+.game-overlay .mulligan-card:focus-visible {
+  outline: var(--choice-focus-width) solid var(--gold-edge);
+  outline-offset: var(--choice-focus-offset);
 }
 .replacement-mark {
   position: absolute;
   inset: var(--zero);
   display: grid;
   place-items: center;
-  font-size: var(--game-mark-size);
+  font-size: calc(var(--choice-card-height) * var(--choice-mark-ratio));
+  font-weight: var(--choice-mark-weight);
+  text-shadow: var(--choice-mark-shadow);
   color: var(--game-replace-color);
   pointer-events: none;
 }
