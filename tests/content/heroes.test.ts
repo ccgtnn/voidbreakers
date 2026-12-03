@@ -3,8 +3,8 @@ import { createCatalog, getHero, heroes, powerCards, starterDecks } from '../../
 import { describeCard } from '../../src/effects/index';
 
 describe('heroes and hero powers', () => {
-  test('contains both free token powers', () => {
-    expect(powerCards.map((card) => card.id)).toEqual(['power-virgil', 'power-soladris']);
+  test('contains all three free token powers', () => {
+    expect(powerCards.map((card) => card.id)).toEqual(['power-virgil', 'power-soladris', 'power-kael']);
     for (const card of powerCards) {
       expect(card.type).toBe('heroPower');
       expect(card.cost).toBe(2);
@@ -30,7 +30,8 @@ describe('heroes and hero powers', () => {
   });
 
   test('hero power descriptions match the reviewed snapshot', () => {
-    const descriptions = Object.fromEntries(powerCards.map((card) => [card.id, describeCard(card)]));
+    const catalog = createCatalog();
+    const descriptions = Object.fromEntries(powerCards.map((card) => [card.id, describeCard(card, catalog.get.bind(catalog))]));
     expect(descriptions).toMatchSnapshot();
   });
 });
