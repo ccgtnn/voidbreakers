@@ -23,11 +23,11 @@ it('plays a mutual death followed by the real summon deathrattle', () => {
   expect(steps.flatMap(s => s.items.map(i => i.event))).toEqual(result.events.filter(e =>
     ['attackDeclared', 'minionDamaged', 'minionDied', 'minionSummoned'].includes(e.type)));
 });
-it('a targeted spell has one impact step, without an attack lunge', () => {
+it('a targeted spell has a projectile, impact and freeze, without an attack lunge', () => {
   const state = ready(), target = summon(state, 1, 'neutral-18');
   const events = play(state, 'mage-06', { target }).events;
   const steps = buildAnimationQueue(events);
-  expect(steps.map(s => s.kind)).toEqual(['impact']);
+  expect(steps.map(s => s.kind)).toEqual(['projectile', 'impact', 'freeze']);
   expect(steps[0]!.items).toHaveLength(1);
 });
 it('groups AoE damage to three minions in parallel', () => {
@@ -35,16 +35,17 @@ it('groups AoE damage to three minions in parallel', () => {
   for (let i = 0; i < 3; i++) summon(state, 1, 'neutral-18');
   const result = play(state, 'mage-14');
   const steps = buildAnimationQueue(result.events);
-  expect(steps[0]!.kind).toBe('impact');
-  expect(steps[0]!.items).toHaveLength(3);
+  expect(steps[0]!.kind).toBe('wave');
+  expect(steps[0]!.items.filter(i => i.kind === 'impact')).toHaveLength(3);
+  expect(steps[0]!.items.filter(i => i.kind === 'freeze')).toHaveLength(3);
   expect(steps[0]!.duration).toBe(ANIMATION_MS.impact);
 });
-it('bookkeeping for draw, mana and turn changes creates no blocking steps', () => {
+it('draw gets a flight while mana and turn bookkeeping have no steps', () => {
   const state = ready();
   state.players[1].deck = [createCardInstance(state.nextInstanceId++, 'neutral-09')]; state.players[1].stats.drawsPerTurn.base = 1;
   const events = run(state, { type: 'endTurn', player: 0 }).events;
   expect(events.some(e => e.type === 'cardDrawn')).toBe(true);
-  expect(buildAnimationQueue(events)).toEqual([]);
+  expect(buildAnimationQueue(events).map(s => s.kind)).toEqual(['draw']);
 });
 it('reduced motion scales every step by .2 while preserving event ordering', () => {
   const events = play(ready(), 'mage-06', { target: { kind: 'hero', player: 1 } }).events;
@@ -65,5 +66,5 @@ it('reserves a final layout window after a lethal spell so neighbours can move b
   const state = ready(), target = summon(state, 1);
   state.players[1].board[0]!.damage = getStat(state.players[1].board[0]!.stats.health) - 1;
   const steps = buildAnimationQueue(play(state, 'mage-06', { target }).events);
-  expect(steps.map(step => [step.kind, step.duration])).toEqual([['impact', 500], ['death', 450], ['move', 150]]);
+  expect(steps.map(step => [step.kind, step.duration])).toEqual([['projectile', 350], ['impact', 500], ['death', 450], ['move', 150]]);
 });

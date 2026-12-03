@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ANIMATION_MS } from '../game/animationQueue';
 import { computed } from 'vue';
 import type { CardDef } from '../../effects/index';
 import { faction } from '../cards/presentation';
@@ -14,6 +15,7 @@ const props = defineProps<{
   frozen?: boolean;
   stealth?: boolean;
   canAttack?: boolean;
+  sleeping?: boolean;
   legendary?: boolean;
   damaged?: boolean;
 }>();
@@ -38,6 +40,7 @@ const stateLabel = computed(() => [
       <div v-if="divineShield" class="token-shield" aria-hidden="true" />
       <span v-if="isLegendary" class="legendary-crown" aria-hidden="true" />
     </div>
+    <span v-if="sleeping" class="token-sleep" :style="{ '--sleep-ms': `${ANIMATION_MS.sleep}ms` }" aria-hidden="true"><i>Z</i><i>z</i><i>z</i></span>
     <StatBadge kind="attack" :value="attack ?? card.attack ?? 0" :base="card.attack ?? 0" />
     <StatBadge kind="health" :value="health ?? card.health ?? 0" :base="card.health ?? 0"
       :overlay="overlayHealth" :damaged="damaged ?? false" />

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { shown, match } from '../game/store';
+import { isSummoningSick } from '../game/mechanicView';
 import { ref } from 'vue';
 import { useBoardMotion } from '../game/useBoardMotion';
 import { characterKey } from '../game/animationQueue';
@@ -14,6 +16,11 @@ const row = ref<HTMLElement>();
 const rows = useBoardTokens(() => props.minions, () => props.player);
 useBoardMotion(row, () => rows.value.map(r => r.entry.instanceId).join(','));
 const { available, input, characterClasses, dropPosition } = useControls();
+function sleeping(instanceId: number) {
+  const minion = shown.value.players[props.player].board.find(m => m.instanceId === instanceId)
+    ?? match.value.players[props.player].board.find(m => m.instanceId === instanceId);
+  return minion ? isSummoningSick(minion, shown.value.turn) : false;
+}
 </script>
 
 <template>
@@ -28,7 +35,7 @@ const { available, input, characterClasses, dropPosition } = useControls();
           :data-preview-id="entry.card.id"
           :data-input="JSON.stringify({ kind: 'character', ref: { kind: 'minion', player, instanceId: entry.instanceId } })"
           :aria-label="entry.card.name" @click.stop="input({ kind: 'character', ref: { kind: 'minion', player, instanceId: entry.instanceId } })">
-          <MinionToken v-bind="entry"
+          <MinionToken v-bind="entry" :sleeping="!dying && !entry.frozen && sleeping(entry.instanceId)"
             :overlay-health="impactDisplay({ kind: 'minion', player, instanceId: entry.instanceId })?.health"
             :damaged="impactDisplay({ kind: 'minion', player, instanceId: entry.instanceId })?.damaged ?? entry.damaged" />
           <span v-if="dying" class="death-shade" aria-hidden="true" />

@@ -24,7 +24,7 @@ it('waits for the flag when the wall-clock deadline has passed but playback is s
   const runner = createBotRunner({ read: () => ({ state: result.state, bot: done ? null : 0 }), catalog,
     act: send, error: () => undefined, isAnimating: () => playback.busy.value, onFailure: failed });
   runner.update();
-  vi.advanceTimersByTime(499);
+  vi.advanceTimersByTime(1149);
   expect(choose).not.toHaveBeenCalled();
   vi.advanceTimersByTime(1);
   expect(playback.busy.value).toBe(false);
@@ -70,7 +70,7 @@ it('retries a busy fallback without another AI decision or failure', () => {
   runner.stop();
 });
 function humanTurn() {
-  newMatch('bot');
+  newMatch('bot'); skipAnimations(); vi.runAllTimers();
   expect(act({ type: 'mulligan', player: viewer.value, replace: [] })).toBe(true);
   vi.runAllTimers();
   expect(match.value.activePlayer).toBe(1);
@@ -100,7 +100,7 @@ it('a real AI action rejection attempts endTurn; a rejected endTurn stops the ga
     action.type === 'endTurn' && action.player === 0 ? { state, events: [], error: 'endTurn rejected' }
       : realDispatch(state, action, cards));
   expect(act({ type: 'endTurn', player: 1 })).toBe(true);
-  vi.advanceTimersByTime(700);
+  skipAnimations(); vi.advanceTimersByTime(750);
   expect(dispatch.mock.calls.some(([, action]) => action.type === 'endTurn' && action.player === 0)).toBe(true);
   expect(botFailure.value).toBe(true);
   expect(animationBusy.value).toBe(false);

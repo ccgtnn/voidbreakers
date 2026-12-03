@@ -6,7 +6,7 @@ import { getDeck, getHero } from '../../src/content/index';
 import { catalog } from '../../src/ui/game/catalog';
 import { createBotRunner } from '../../src/ui/game/botRunner';
 import { actions, act, botBusy, botPlayer, goToMenu, heroes, lastError, match,
-  mode, newMatch, viewer, shownViewer, botFailure, inputBusy } from '../../src/ui/game/store';
+  mode, skipAnimations, newMatch, viewer, shownViewer, botFailure, inputBusy } from '../../src/ui/game/store';
 import { battleSides } from '../../src/ui/game/view';
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(123456); });
@@ -14,19 +14,20 @@ afterEach(() => { goToMenu(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
 function keepHand() {
   expect(act({ type: 'mulligan', player: viewer.value, replace: [] })).toBe(true);
+  skipAnimations();
 }
 function playerTurn() {
-  newMatch('bot');
+  newMatch('bot'); skipAnimations(); vi.runAllTimers();
   keepHand();
   vi.runAllTimers();
   expect(match.value.activePlayer).toBe(viewer.value);
 }
-function pass() { expect(act({ type: 'endTurn', player: viewer.value })).toBe(true); }
+function pass() { expect(act({ type: 'endTurn', player: viewer.value })).toBe(true); skipAnimations(); vi.advanceTimersByTime(50); }
 
 describe('bot runner with the real store and engine, without DOM', () => {
-  it('automatically mulligans without a delay and leaves the human choice', () => {
+  it('mulligans after opening flights and leaves the human choice', () => {
     const choose = vi.spyOn(ai, 'chooseAction');
-    newMatch('bot');
+    newMatch('bot'); skipAnimations(); vi.runAllTimers();
     expect(mode.value).toBe('bot');
     expect(botPlayer.value).toBe(0);
     expect(viewer.value).toBe(1);
@@ -84,6 +85,7 @@ describe('bot runner with the real store and engine, without DOM', () => {
     expect(match.value.activePlayer).toBe(viewer.value);
     expect(botBusy.value).toBe(false);
     expect(lastError.value).toBeUndefined();
+    skipAnimations();
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -91,7 +93,7 @@ describe('bot runner with the real store and engine, without DOM', () => {
     playerTurn();
     pass();
     expect(vi.getTimerCount()).toBe(1);
-    newMatch(nextMode);
+    newMatch(nextMode); skipAnimations(); vi.runAllTimers();
     const fresh = match.value;
     const choose = vi.spyOn(ai, 'chooseAction');
     expect(vi.getTimerCount()).toBe(0);
@@ -107,7 +109,7 @@ describe('bot runner with the real store and engine, without DOM', () => {
     expect(mode.value).toBeNull();
     expect(vi.getTimerCount()).toBe(0);
     expect(act({ type: 'endTurn', player: 1 })).toBe(false);
-    newMatch('bot');
+    newMatch('bot'); skipAnimations(); vi.runAllTimers();
     keepHand();
     const choose = vi.spyOn(ai, 'chooseAction');
     vi.advanceTimersByTime(700);
@@ -122,6 +124,7 @@ describe('bot runner with the real store and engine, without DOM', () => {
     vi.advanceTimersByTime(700);
     expect(log).toHaveBeenCalled();
     expect(match.value.activePlayer).toBe(viewer.value);
+    skipAnimations();
     expect(vi.getTimerCount()).toBe(0);
   });
 });
@@ -222,7 +225,7 @@ it('stops the game after fallback failure, keeps the human side and resets on a 
   const reject = vi.spyOn(engine, 'dispatch').mockImplementation((state, action, cards) =>
     action.type === 'mulligan' && action.player === 0
       ? { state, events: [], error: 'rejected' } : realDispatch(state, action, cards));
-  newMatch('bot');
+  newMatch('bot'); skipAnimations(); vi.runAllTimers();
   expect(botBusy.value).toBe(false);
   expect(botFailure.value).toBe(true);
   expect(inputBusy.value).toBe(true);
@@ -234,7 +237,7 @@ it('stops the game after fallback failure, keeps the human side and resets on a 
   reject.mockRestore();
   expect(act({ type: 'mulligan', player: 0, replace: [] })).toBe(false);
   expect(act({ type: 'mulligan', player: 1, replace: [] })).toBe(false);
-  newMatch('bot');
+  newMatch('bot'); skipAnimations(); vi.runAllTimers();
   expect(botFailure.value).toBe(false);
   expect(viewer.value).toBe(1);
   keepHand();

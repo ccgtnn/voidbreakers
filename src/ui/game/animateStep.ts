@@ -1,9 +1,11 @@
+import { animateMechanics } from './animateMechanics';
 import type { EntityRef } from '../../effects/index';
 import { animationTarget, characterKey, type AnimationStep } from './animationQueue';
 
 /** DOM adapter. Only transform and opacity are animated. */
 export function animateStep(scene: HTMLElement, step: AnimationStep, reduced: boolean) {
   const animations: Animation[] = [];
+  const stopMechanics = animateMechanics(scene, step, reduced);
   const styles = getComputedStyle(scene);
   const number = (name: string) => parseFloat(styles.getPropertyValue(name));
   const windup = number('--attack-windup-distance');
@@ -35,9 +37,10 @@ export function animateStep(scene: HTMLElement, step: AnimationStep, reduced: bo
         : [{ transform: `${base} translateY(${-number('--summon-lift')}px) scale(${number('--summon-start-scale')})`, opacity: 0 },
           { transform: `${base} translateY(${number('--summon-bounce')}px) scale(${number('--summon-impact-scale')})`, opacity: 1, offset: .75 },
           { transform: `${base} translateY(0) scale(1)`, opacity: 1 }]; break;
+      default: continue;
       case 'impact': continue; // Splats and health pulses are scoped to the same step in CSS.
     }
     animations.push(element.animate(frames, { duration: step.duration, easing: 'ease-in-out', fill: 'forwards' }));
   }
-  return () => animations.forEach(animation => animation.cancel());
+  return () => { stopMechanics(); animations.forEach(animation => animation.cancel()); };
 }

@@ -1,3 +1,4 @@
+import { eventLabel } from './log';
 import { getHeroHealth } from '../../engine/index';
 import type { CardCatalog, MatchEvent, MatchState, PlayerId } from '../../engine/index';
 import type { EntityRef } from '../../effects/index';
@@ -52,23 +53,15 @@ export function buildHistory(events: readonly MatchEvent[], context: HistoryCont
       case 'armorGained': outcomes.push(`Получено ${e.amount} ед. брони`); break;
       case 'minionSummoned': outcomes.push(`Призвано: ${name(e.cardId)}`); break;
       case 'cardDrawn': outcomes.push('Взята карта'); break;
+      case 'statusGained':
+        outcomes.push(e.status === 'frozen' ? `Заморожено: ${targetName(e.target)}` : `${targetName(e.target)}: ${eventLabel(e)}`); break;
+      case 'statusLost': outcomes.push(`${targetName(e.target)}: ${eventLabel(e)}`); break;
       case 'matchEnded':
         for (const player of [0, 1] as const) {
           const hero = after.players[player].hero;
           if (getHeroHealth(hero) <= 0) outcomes.push(`${heroes[player]!.name} погибает`);
         }
         outcomes.push(e.winner === 'draw' ? 'Ничья' : `Победа: ${heroes[e.winner]!.name}`); break;
-    }
-  }
-  // Freeze has no public engine event; project only newly frozen statuses of this dispatch.
-  for (const player of [0, 1] as const) {
-    const old = before.players[player];
-    const next = after.players[player];
-    for (const entity of [next.hero, ...next.board]) {
-      const prior = 'instanceId' in entity ? old.board.find(m => m.instanceId === entity.instanceId) : old.hero;
-      if (entity.statuses.some(s => s.status === 'frozen') && !prior?.statuses.some(s => s.status === 'frozen')) {
-        outcomes.push(`Заморожено: ${'cardId' in entity ? name(entity.cardId) : heroes[player]!.name}`);
-      }
     }
   }
   const result: HistoryEntry[] = [];

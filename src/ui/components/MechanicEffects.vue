@@ -1,0 +1,29 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { animationStep, shown, shownViewer } from '../game/store';
+import { isFaceUpDraw } from '../game/handPresentation';
+import { catalog } from '../game/catalog';
+import CardView from './CardView.vue';
+import CardArt from './CardArt.vue';
+const effects = computed(() => (animationStep.value?.items ?? []).map((item, index) => ({ item, index }))
+  .filter(({ item }) => !['attack', 'impact', 'death', 'summon', 'power'].includes(item.kind)));
+</script>
+<template>
+  <template v-for="{ item, index } in effects" :key="`${animationStep?.kind}-${index}`">
+    <div :data-mechanic="index" class="mechanic-effect" :class="[`mechanic-${item.kind}`,
+      { 'side-player': 'player' in item.event && item.event.player === shownViewer,
+        'side-enemy': 'player' in item.event && item.event.player !== shownViewer }]" aria-hidden="true">
+      <template v-if="item.kind === 'draw' || item.kind === 'burn'">
+        <CardView v-if="isFaceUpDraw(item.event.player, shownViewer, shown.turn) && catalog.has(item.event.card.cardId)" :card="catalog.get(item.event.card.cardId)!" />
+        <div v-else class="card-back"><span /></div>
+      </template>
+      <span v-if="item.kind === 'burn'" class="mechanic-burn-flash" />
+      <template v-if="item.kind === 'wave'">
+        <div v-for="player in item.players" :key="player" class="mechanic-wave-half" :data-wave-player="player" />
+      </template>
+      <span v-if="item.kind === 'armor'" class="mechanic-armor-symbol">⬟</span>
+      <i v-for="shard in 6" :key="shard" class="mechanic-shard"><CardArt v-if="item.kind === 'weaponBreak'" :card-id="item.event.cardId" /></i>
+    </div>
+  </template>
+</template>
+<style src="../styles/mechanics.css" />

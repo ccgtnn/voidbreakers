@@ -3,6 +3,7 @@ import type { PlayerId } from '../../engine/index';
 import { animationCompleted, animationStep, match } from './store';
 import { catalog } from './catalog';
 import { boardMinion } from './selectors';
+import { statusPresentation } from './mechanicView';
 import { animationTarget } from './animationQueue';
 
 type Token = ReturnType<typeof boardMinion>;
@@ -30,6 +31,9 @@ export function useBoardTokens(current: () => Token[], player: () => PlayerId) {
         rows.splice(Math.min(position, rows.length), 0, { entry, position, dying: false });
       }
     }
-    return rows.map((row, position) => ({ ...row, position }));
+    return rows.map((row, position) => ({ ...row, position,
+      entry: statusPresentation(row.entry, { kind: 'minion', player: player(), instanceId: row.entry.instanceId },
+        completed, animationStep.value?.items ?? []),
+    }));
   });
 }
