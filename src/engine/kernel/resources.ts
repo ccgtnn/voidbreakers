@@ -12,7 +12,7 @@ import type { KernelContext } from './context';
 import { quantity } from './context';
 
 export function resourceOperations({ state, catalog, events, deferWinner }: KernelContext): Pick<EffectApi,
-  'random' | 'getArmor' | 'gainArmor' | 'loseArmor' | 'draw' | 'discardRandom' | 'equipWeapon' | 'transform'
+  'random' | 'getArmor' | 'gainArmor' | 'loseArmor' | 'draw' | 'gainManaCrystal' | 'discardRandom' | 'equipWeapon' | 'transform'
   | 'summon' | 'summonFromPool' | 'createCard' | 'destroyWeapon' | 'counter'> {
   const summon: EffectApi['summon'] = (player, cardId) => {
     summonMinion(state, catalog, events, player, cardId);
@@ -36,6 +36,20 @@ export function resourceOperations({ state, catalog, events, deferWinner }: Kern
     },
     draw(player, count) {
       if (state.players[player]) drawCards(state, player, quantity(count), events, !deferWinner);
+    },
+    gainManaCrystal(player, count, full) {
+      // Multi-crystal overflow awaits a design decision; reject unsupported data.
+      if (count !== 1 || full !== false) return;
+      const owner = state.players[player];
+      if (!owner || owner.hero.destroyed) return;
+      if (owner.manaCrystals >= getStat(owner.stats.maxMana)) {
+        drawCards(state, player, 1, events, !deferWinner);
+        return;
+      }
+      owner.manaCrystals += 1;
+      // Empty capacity uses the existing spent-mana offset until the next own turn.
+      owner.manaSpent += 1;
+      events.push({ type: 'manaGained', player, amount: 1, manaCrystals: owner.manaCrystals });
     },
     discardRandom(player, count) {
       const owner = state.players[player];

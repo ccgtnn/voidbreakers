@@ -15,6 +15,7 @@ export type Effect =
   | { type: 'gainArmor'; amount: Value }
   | { type: 'loseArmor'; amount: Value }
   | { type: 'draw'; count: Value }
+  | { type: 'gainManaCrystal'; count: number; full: false }
   | { type: 'discard'; count: Value; random: true }
   | { type: 'destroy'; target: TargetSpec }
   | { type: 'modifyStat'; target: TargetSpec; stat: StatName; op: StatOp;

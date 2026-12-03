@@ -1,6 +1,6 @@
 # Кирпичики, значения и EffectApi
 
-Кирпичики: damage/heal, gainArmor/loseArmor, draw, discard, destroy, modifyStat, addKeyword, addStatus/removeStatus, transform, summon, equipWeapon, createCard, destroyWeapon, if, addTrigger, discover.
+Кирпичики: damage/heal, gainArmor/loseArmor, draw, gainManaCrystal, discard, destroy, modifyStat, addKeyword, addStatus/removeStatus, transform, summon, equipWeapon, createCard, destroyWeapon, if, addTrigger, discover.
 
 Value: число, armor (multiplier → округление вниз → max), count (число уникальных целей × multiplier, затем max; multiplier по умолчанию 1, без округления), counter (имя определяет счётчик матча/хода). Значения вычисляются перед каждым кирпичиком; if проверяет chosenTarget → eventTarget → source; counterAtLeast — свой счётчик.
 
@@ -24,3 +24,5 @@ transform {target, cardId} вызывает api.transform для разрешё�
 `if { condition: { type: 'targetDied' } }` сразу следует за нераспределённым `damage` по одному выбранному или одному случайному существу (`filter.kind: 'minion'`). `validateCard` проверяет соседство внутри того же списка заклинания или боевого клича, включая ветви. Исполнитель передаёт конкретную цель и удар в `EffectContext.resolveDamageDeath`, затем выбирает ветвь по результату этого удара.
 
 `{ type: 'targetStat', stat: 'attack' }` читает атаку выбранной цели через `EffectApi.readStat`. Для `damage` сразу после `destroy` с целью `chosen` в том же списке исполнитель сохраняет атаку непосредственно перед уничтожением и передаёт её как базовый урон всем получателям. Если цель уничтожения недоступна, этот урон пропускается.
+
+`gainManaCrystal {count: 1, full: false}` → `api.gainManaCrystal`: постоянный пустой кристалл владельцу эффекта. Пока разрешена только эта пара параметров (validateCard); count > 1 и полные кристаллы требуют отдельного решения. При уже достигнутом maxMana вместо кристалла выполняется один обычный добор (переполнение/усталость — engine). Источник: «Разрастание колонии», druid-05, страница друида в Notion `42ba350036ef8109b41ae22198fef006`; упрощение при пределе согласовано в handoff.

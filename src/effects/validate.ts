@@ -39,6 +39,10 @@ export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef
       if (effect.type === 'equipWeapon' && lookup && lookup(effect.cardId)?.type !== 'weapon') {
         errors.push(`${location}: equipWeapon requires an existing weapon: ${effect.cardId}`);
       }
+      if (effect.type === 'gainManaCrystal') {
+        if (effect.count !== 1) errors.push(`${location}: gainManaCrystal currently requires count: 1`);
+        if (effect.full !== false) errors.push(`${location}: gainManaCrystal requires full: false`);
+      }
       if (effect.type === 'discard') {
         if (effect.random !== true) errors.push(`${location}: discard requires random: true`);
         if (typeof effect.count === 'number' && (!Number.isSafeInteger(effect.count) || effect.count < 0)) {
