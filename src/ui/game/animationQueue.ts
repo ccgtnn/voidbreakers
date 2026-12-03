@@ -1,3 +1,4 @@
+import { botRevealPhases } from './botCardReveal';
 import { mechanicItem, type MechanicItem } from './animationMechanics';
 import { cardShow, playedSummon, castTarget, type AnimationContext, type CastItem, type PlayedSummon } from './castSteps';
 import { splitArmor } from './armorSteps';
@@ -33,7 +34,7 @@ export function buildAnimationQueue(events: readonly MatchEvent[], reduced = fal
   let wave = false;
   function append(visual: AnimationItem) {
     const previous = steps.at(-1);
-    const duration = (visual.kind === 'summon' && visual.played
+    const duration = visual.kind === 'castShow' && visual.botReveal ? botRevealPhases(reduced).duration : (visual.kind === 'summon' && visual.played
       ? ANIMATION_MS[visual.entrance === 'legendary' ? 'legendaryLanding' : 'landing'] : ANIMATION_MS[visual.kind]) * factor;
     if (visual.kind === 'wave') wave = true;
     if (wave && previous?.kind === 'wave' && (visual.kind === 'impact' || 'status' in visual.event)) {

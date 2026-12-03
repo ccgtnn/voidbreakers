@@ -4,7 +4,7 @@ export const ANIMATION_MS = {
   transform: 300, statusFlash: 200, draw: 450, drawStagger: 120, burn: 600, fatigue: 250,
   projectile: 350, wave: 500, power: 250, armor: 250, weaponBreak: 350, sleep: 1500,
   // Cast preview precedes travel; legendary hand landings have a longer impact window.
-  castShow: 400, landing: 450, legendaryLanding: 700, armorHit: 300,
+  castShow: 400, botRevealEnter: 160, botRevealHold: 2000, botRevealExit: 160, landing: 450, legendaryLanding: 700, armorHit: 300,
   attack: 350, impact: 500, death: 450, summon: 300,
   // Match structure: deal staggering, replacement/settling, coin reveal and result sequence.
   mulliganDeal: 300, mulliganStagger: 100, mulliganReturn: 300, mulliganReplace: 300, mulliganSettle: 300,

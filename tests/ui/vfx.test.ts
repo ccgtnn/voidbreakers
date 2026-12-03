@@ -68,7 +68,7 @@ it('shows the enemy minion before landing, preserves own drop point, and keeps e
   expect(own.map(s => [s.kind, s.duration])).toEqual([['summon', 450]]);
   expect(own[0]!.items[0]).toMatchObject({ kind: 'summon', played: true, origin, entrance: 'default' });
   expect(buildAnimationQueue(result.events, false, { viewer: 1, bot: 0 }).map(s => [s.kind, s.duration]))
-    .toEqual([['castShow', 400], ['summon', 450]]);
+    .toEqual([['castShow', 2320], ['summon', 450]]);
   const legendary = [...catalog.values()].find(c => c.type === 'minion' && c.rarity === 'legendary')!;
   expect(buildAnimationQueue(play(ready(), legendary.id).events).find(s => s.kind === 'summon')?.duration).toBe(700);
   const events: MatchEvent[] = [];
