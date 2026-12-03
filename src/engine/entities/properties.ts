@@ -1,7 +1,16 @@
-import type { Keyword } from '../../effects/index';
+import type { AuraKeyword } from './types';
+import type { Keyword, KeywordName } from '../../effects/index';
 
-/** Mutable character properties may come from a card keyword or an effect status. */
-export function hasProperty(entity: { keywords?: readonly Keyword[]; statuses?: readonly { status: string }[] }, name: string): boolean {
-  return !!entity.keywords?.some((keyword) => (typeof keyword === 'string' ? keyword : keyword.type) === name)
+/** Intrinsic, granted and unconsumed aura keywords share the same property rules. */
+type Properties = {
+  keywords?: readonly Keyword[];
+  statuses?: readonly { status: string }[];
+  grantedKeywords?: readonly { keyword: KeywordName }[];
+  auraKeywords?: readonly AuraKeyword[];
+};
+export function hasProperty(entity: Properties, name: string): boolean {
+  return !!entity.grantedKeywords?.some(entry => entry.keyword === name)
+    || !!entity.auraKeywords?.some(entry => !entry.consumed && entry.keyword === name)
+    || !!entity.keywords?.some((keyword) => (typeof keyword === 'string' ? keyword : keyword.type) === name)
     || !!entity.statuses?.some((entry) => entry.status === name);
 }

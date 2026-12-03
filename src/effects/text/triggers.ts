@@ -16,13 +16,13 @@ const boardOnly = (trigger: Trigger): boolean =>
 
 export function isSourceAttack(trigger: Trigger): boolean {
   return (trigger.on === 'beforeAttack' || trigger.on === 'afterAttack') && boardOnly(trigger)
-    && !trigger.whose && (!trigger.who || trigger.who === 'source');
+    && !trigger.tribe && !trigger.whose && (!trigger.who || trigger.who === 'source');
 }
 
 export function triggerText(trigger: Trigger, sourceType?: CardType, next = false): string {
   const activeIn = trigger.activeIn ?? ['board'];
   const ordinary = boardOnly(trigger);
-  if (ordinary && !trigger.who && !trigger.targetKind) {
+  if (ordinary && !trigger.tribe && !trigger.who && !trigger.targetKind) {
     if (trigger.on === 'turnStart' || trigger.on === 'turnEnd') {
       const time = trigger.on === 'turnStart' ? 'В начале' : 'В конце';
       const side = trigger.whose === 'friendly' ? `вашего ${next ? 'следующего ' : ''}`
@@ -31,7 +31,7 @@ export function triggerText(trigger: Trigger, sourceType?: CardType, next = fals
     }
     if (trigger.on === 'afterSpell' && trigger.whose === 'friendly') return 'После того как вы разыгрываете заклинание,';
   }
-  if (ordinary && !trigger.whose) {
+  if (ordinary && !trigger.tribe && !trigger.whose) {
     if (trigger.on === 'damaged' && trigger.who === 'friendly' && trigger.targetKind === 'minion') {
       return 'Когда ваше существо получает урон,';
     }
@@ -46,6 +46,7 @@ export function triggerText(trigger: Trigger, sourceType?: CardType, next = fals
   }
   const restrictions: string[] = [];
   const sides = { source: 'источник', friendly: 'союзник', enemy: 'противник', any: 'любой' };
+  if (trigger.tribe) restrictions.push(`субъект: ${filterText({ tribe: trigger.tribe }, 'nominative')}`);
   if (trigger.who) restrictions.push(`кто: ${sides[trigger.who]}`);
   if (trigger.whose) restrictions.push(`чьё: ${sides[trigger.whose]}`);
   if (trigger.targetKind) restrictions.push(`цель: ${filterText({ kind: trigger.targetKind })}`);

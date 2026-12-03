@@ -1,7 +1,7 @@
 import type { CardPosition, DiscoverPool, Effect } from './types/effects';
 import type { Ability } from './types/cards';
 import type {
-  CardType, Duration, EntityRef, Filter, PlayerId, StatName, StatOp, StatusName,
+  KeywordName, CardType, Duration, EntityRef, Filter, PlayerId, StatName, StatOp, StatusName,
 } from './types/entities';
 
 /** Engine owns state, legality, filtering, trigger dispatch and duration expiry. */
@@ -18,6 +18,7 @@ export interface EffectApi {
   destroy(target: EntityRef): void;
   addModifier(target: EntityRef, stat: StatName, op: StatOp, value: number,
     duration: Duration, source: EntityRef): void;
+  addKeyword(target: EntityRef, keyword: KeywordName, duration: Duration, source: EntityRef): void;
   addStatus(target: EntityRef, status: StatusName, duration: Duration, source: EntityRef): void;
   removeStatus(target: EntityRef, status: StatusName): void;
   hasStatus(target: EntityRef, status: StatusName): boolean;

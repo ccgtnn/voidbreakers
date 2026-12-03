@@ -1,7 +1,8 @@
+import { keywordText } from './keywords';
 import type { Ability, CardDef } from '../types/cards';
 import type { Effect } from '../types/effects';
 import type { TargetSpec } from '../types/entities';
-import { filterText, singleSplitTarget, splitTargetText, targetText } from './targets';
+import { filterKind, filterText, singleSplitTarget, splitTargetText, targetText } from './targets';
 import { armorText, conditionText, countedText, modificationText, resourceText, setStatText, valueText } from './values';
 import { durationText, lowerFirst, sentence, signed, statusNames } from './words';
 import { summonText } from './summon';
@@ -64,6 +65,11 @@ const handlers: TextHandlers = {
     const receives = e.op === 'add' && (e.stat === 'attack' || e.stat === 'health');
     return `${buffTarget(e.target, receives, ctx)} ${modificationText(e.stat, e.op, e.value)} ${durationText(e.duration)}`.trim();
   },
+  addKeyword: (e) => {
+    const plural = typeof e.target !== 'string' && (e.target.type === 'all' || e.target.type === 'random' && e.target.count !== 1);
+    const chosen = selectedPrefix(e.target);
+    return `${chosen}${targetText(e.target, 'nominative')} ${plural ? 'получают' : 'получает'} ${keywordText(e.keyword)} ${durationText(e.duration)}`.trim();
+  },
   addStatus: (e, ctx) => e.status === 'frozen'
     ? `Заморозьте ${target(e.target, ctx, true)} ${durationText(e.duration)}`.trim()
     : `Дайте статус «${statusNames[e.status]}» цели: ${target(e.target, ctx)} ${durationText(e.duration)}`.trim(),
@@ -83,7 +89,7 @@ const handlers: TextHandlers = {
   destroyWeapon: (e) => `Уничтожьте ${e.side === 'friendly' ? 'ваше оружие' : 'оружие противника'}`,
   addTrigger: (e, ctx) => {
     const delayed = e.owner === 'player' && e.once && ['turnStart', 'turnEnd'].includes(e.ability.trigger.on)
-      && e.ability.trigger.whose === 'friendly' && !e.ability.trigger.who && !e.ability.trigger.targetKind
+      && e.ability.trigger.whose === 'friendly' && !e.ability.trigger.tribe && !e.ability.trigger.who && !e.ability.trigger.targetKind
       && (!e.ability.trigger.activeIn || sameData(e.ability.trigger.activeIn, ['board']));
     const ability = bare(describeAbility(e.ability, { ...ctx, delayed }));
     return delayed ? ability : `Дайте ${e.owner === 'source' ? 'источнику' : 'себе'} ${e.once ? 'одноразовую' : 'постоянную'} способность «${ability}»`;
@@ -109,6 +115,13 @@ export function describeAbility(ability: Ability, ctx: TextContext): string {
   const weaponHeroAttack = ctx.sourceType === 'weapon' && isSourceAttack(ability.trigger);
   const effects = describeEffects(ability.effects, { ...ctx, weaponHeroAttack });
   return prefixEffects(ability.trigger, effects, ctx.sourceType, ctx.delayed);
+}
+
+function selectedPrefix(target: TargetSpec): string {
+  if (typeof target === 'string' || target.type !== 'chosen') return '';
+  const kind = filterKind(target.filter);
+  return kind === 'card' || kind === 'heroPower' ? 'Выбранная '
+    : ['minion', 'spell', 'weapon'].includes(kind) ? 'Выбранное ' : 'Выбранный ';
 }
 
 function buffTarget(spec: TargetSpec, receives: boolean, ctx: TextContext): string {
@@ -157,8 +170,13 @@ export function describeEffects(effects: readonly Effect[], ctx: TextContext = {
         && typeof effect.value === 'number' && typeof next.value === 'number' && sameData(effect.value, next.value)
         && sameData(effect.target, next.target) && sameData(effect.duration, next.duration)
         && (typeof effect.target === 'string' || effect.target.type !== 'random')) {
-      parts.push(sentence(`${buffTarget(effect.target, true, ctx)} ${signed(effect.value)}/${signed(next.value)} ${durationText(effect.duration)}`));
-      i++;
+      const third = effects[i + 2];
+      const keyword = third?.type === 'addKeyword' && sameData(effect.target, third.target)
+        && sameData(effect.duration, third.duration) ? third : undefined;
+      const subject = keyword && typeof effect.target !== 'string' && effect.target.type === 'chosen'
+        ? `${selectedPrefix(effect.target)}${targetText(effect.target, 'nominative')} получает` : buffTarget(effect.target, true, ctx);
+      parts.push(sentence(`${subject} ${signed(effect.value)}/${signed(next.value)}${keyword ? ` и ${keywordText(keyword.keyword)}` : ''} ${durationText(effect.duration)}`));
+      i += keyword ? 2 : 1;
     } else {
       parts.push(sentence(handlers[effect.type](effect as never, ctx)));
     }

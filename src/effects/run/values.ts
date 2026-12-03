@@ -13,6 +13,7 @@ export function evaluateValue(value: Value, context: EffectContext): number {
 }
 
 export function matchesCondition(condition: Condition, context: EffectContext): boolean {
+  if (condition.type === 'countAtLeast') return uniqueEntities(queryEntities(condition.filter, context)).length >= condition.value;
   if (condition.type === 'counterAtLeast') {
     return context.api.counter(condition.name, context.player) >= condition.value;
   }

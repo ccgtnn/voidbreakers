@@ -1,4 +1,5 @@
 export type PlayerId = 0 | 1;
+export type Tribe = 'beast' | 'mech';
 export type Side = 'friendly' | 'enemy';
 export type Zone = 'hand' | 'deck' | 'graveyard' | 'board';
 export type CardType = 'minion' | 'spell' | 'weapon' | 'heroPower';
@@ -33,6 +34,7 @@ export interface Filter {
   zone?: Zone;
   cardType?: CardType;
   class?: CardClass;
+  tribe?: Tribe;
   keyword?: KeywordName;
   status?: StatusName;
   damaged?: boolean;
@@ -53,5 +55,6 @@ export type Value = number
   | { type: 'armor'; of: Side; multiplier?: number; max?: number }
   | { type: 'count'; filter: Filter; multiplier?: number; max?: number }
   | { type: 'counter'; name: string; of: Side };
-export type Condition = { type: 'targetMatches'; filter: Filter }
+export type Condition = { type: 'countAtLeast'; filter: Filter; value: number }
+  | { type: 'targetMatches'; filter: Filter }
   | { type: 'counterAtLeast'; name: string; value: number };

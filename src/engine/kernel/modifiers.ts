@@ -9,7 +9,7 @@ import { getMinionHealth } from '../entities/create';
 import type { KernelContext } from './context';
 
 export function modifierOperations({ state, catalog, events }: KernelContext): Pick<EffectApi,
-  'addModifier' | 'addStatus' | 'removeStatus' | 'hasStatus' | 'spellDamage' | 'addTrigger'> {
+  'addKeyword' | 'addModifier' | 'addStatus' | 'removeStatus' | 'hasStatus' | 'spellDamage' | 'addTrigger'> {
   return {
     addModifier(target, name, op, value, duration, source) {
       const entity = resolveEntity(state, target);
@@ -18,6 +18,14 @@ export function modifierOperations({ state, catalog, events }: KernelContext): P
       stat.modifiers.push({ id: `modifier-${state.nextModifierId++}`, op, value,
         duration: structuredClone(duration), source: structuredClone(source), ...expiryFor(state, target.player, duration) });
       if (entity.kind === 'minion' && name === 'health' && op === 'set') entity.value.damage = 0;
+    },
+    addKeyword(target, keyword, duration, source) {
+      const entity = resolveEntity(state, target);
+      if (entity?.kind !== 'minion') return;
+      const present = hasProperty(entity.value, keyword);
+      (entity.value.grantedKeywords ??= []).push({ keyword, duration: structuredClone(duration),
+        source: structuredClone(source), ...expiryFor(state, target.player, duration) });
+      if (!present && keyword !== 'spellDamage') events.push({ type: 'statusGained', target: structuredClone(target), status: keyword, source: structuredClone(source) });
     },
     addStatus(target, status, duration, source) {
       const entity = resolveEntity(state, target);
@@ -43,7 +51,9 @@ export function modifierOperations({ state, catalog, events }: KernelContext): P
       const bonus = owner.stats.spellDamage ? getStat(owner.stats.spellDamage) : 0;
       return owner.board.filter((minion) => !minion.destroyed && getMinionHealth(minion) > 0)
         .reduce((total, minion) => total + minion.keywords.reduce((amount, keyword) => amount
-          + (keyword === 'spellDamage' ? 1 : typeof keyword === 'object' ? keyword.amount : 0), 0), bonus);
+          + (keyword === 'spellDamage' ? 1 : typeof keyword === 'object' ? keyword.amount : 0), 0)
+          + (minion.grantedKeywords ?? []).filter(entry => entry.keyword === 'spellDamage').length
+          + (minion.auraKeywords ?? []).filter(entry => entry.keyword === 'spellDamage' && !entry.consumed).length, bonus);
     },
     addTrigger(owner, ability, once, source) {
       const entity = resolveEntity(state, owner);

@@ -1,6 +1,6 @@
 import type {
   CardClass, CardType, Condition, Duration, Side, StatName, StatOp, StatusName,
-  TargetSpec, Value,
+  KeywordName, TargetSpec, Value,
 } from './entities';
 import type { Ability } from './cards';
 
@@ -18,6 +18,7 @@ export type Effect =
   | { type: 'destroy'; target: TargetSpec }
   | { type: 'modifyStat'; target: TargetSpec; stat: StatName; op: StatOp;
       value: Value; duration: Duration }
+  | { type: 'addKeyword'; target: TargetSpec; keyword: KeywordName; duration: Duration }
   | { type: 'addStatus'; target: TargetSpec; status: StatusName; duration: Duration }
   | { type: 'removeStatus'; target: TargetSpec; status: StatusName }
   | { type: 'equipWeapon'; cardId: string }
