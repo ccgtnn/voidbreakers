@@ -4,6 +4,7 @@ import { destroyWeapon } from '../deaths';
 import { equipWeapon } from '../weapons';
 import { drawCards } from '../draw';
 import { createCardInstance, createMinion } from '../entities/create';
+import { summonMinion } from '../entities/summon';
 import { getStat } from '../stats';
 import { resolveEntity } from '../entities/resolve';
 import { refreshAuras } from '../auras/index';
@@ -14,13 +15,7 @@ export function resourceOperations({ state, catalog, events, deferWinner }: Kern
   'random' | 'getArmor' | 'gainArmor' | 'loseArmor' | 'draw' | 'discardRandom' | 'equipWeapon' | 'transform'
   | 'summon' | 'summonFromPool' | 'createCard' | 'destroyWeapon' | 'counter'> {
   const summon: EffectApi['summon'] = (player, cardId) => {
-    const owner = state.players[player];
-    const card = catalog.get(cardId);
-    if (!owner || card?.type !== 'minion' || owner.board.length >= getStat(owner.stats.boardSlots)) return;
-    const minion = createMinion(state.nextInstanceId++, card, player, state.turn);
-    owner.board.push(minion);
-    events.push({ type: 'minionSummoned', player,
-      target: { kind: 'minion', player, instanceId: minion.instanceId, zone: 'board' }, cardId });
+    summonMinion(state, catalog, events, player, cardId);
   };
   return {
     random: () => nextRandom(state.rng),
