@@ -1,13 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { createCatalog, getDeck, starterDecks } from '../../src/content/index';
+import { createCatalog, getDeck, getHero, starterDecks } from '../../src/content/index';
 import { BALANCE } from '../../src/shared/index';
-
-const heroClasses = { virgil: 'warrior', soladris: 'mage' } as const;
 
 describe('starter decks', () => {
   test('getDeck finds a starter deck by id and rejects an unknown id', () => {
     expect(getDeck('starter-virgil')).toBe(starterDecks[0]);
     expect(getDeck('starter-soladris')).toBe(starterDecks[1]);
+    expect(getDeck('starter-kael')).toBe(starterDecks[2]);
     expect(getDeck('unknown')).toBeUndefined();
   });
 
@@ -42,7 +41,9 @@ describe('starter decks', () => {
     });
 
     test('contains only hero-class and neutral cards', () => {
-      const allowedClasses = [heroClasses[deck.hero], 'neutral'];
+      const hero = getHero(deck.hero);
+      expect(hero).toBeDefined();
+      const allowedClasses = [hero!.class, 'neutral'];
       for (const id of deck.cards) {
         expect(allowedClasses, id).toContain(catalog.get(id)?.class);
       }

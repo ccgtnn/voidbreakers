@@ -1,7 +1,7 @@
 export type DeckDef = {
   id: string;
   name: string;
-  hero: 'virgil' | 'soladris';
+  hero: 'virgil' | 'soladris' | 'kael';
   cards: string[];
 };
 
@@ -61,6 +61,27 @@ export const starterDecks: DeckDef[] = [
       'neutral-12',
       'neutral-13',
       'neutral-16',
+    ],
+  },
+  {
+    id: 'starter-kael',
+    name: 'Клятва бастиона',
+    hero: 'kael',
+    cards: [
+      'paladin-02', 'paladin-02',
+      'paladin-05', 'paladin-05',
+      'paladin-06', 'paladin-06',
+      'paladin-07', 'paladin-07',
+      'paladin-08', 'paladin-08',
+      'paladin-09', 'paladin-09',
+      'paladin-10', 'paladin-10',
+      'paladin-11', 'paladin-11',
+      'paladin-12', 'paladin-12',
+      'paladin-13', 'paladin-13',
+      'paladin-14',
+      'neutral-01', 'neutral-02', 'neutral-03', 'neutral-05',
+      'neutral-04', 'neutral-06', 'neutral-15',
+      'neutral-10', 'neutral-13',
     ],
   },
 ];

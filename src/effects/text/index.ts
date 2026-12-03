@@ -1,8 +1,7 @@
 import type { Ability, CardDef } from '../types/cards';
-import { describeEffects } from './effects';
+import { describeAbility } from './effects';
 import { describeAuras } from './auras';
 import { keywordNames, sentence } from './words';
-import { prefixEffects } from './triggers';
 
 function freezesDamagedCharacter(ability: Ability): boolean {
   const { trigger, effects } = ability;
@@ -23,8 +22,8 @@ export function describeCard(card: CardDef, lookup?: (cardId: string) => CardDef
       parts.push('Замораживает любого персонажа, которому наносит урон.');
       continue;
     }
-    const effects = describeEffects(ability.effects, { lookup, sourceType: card.type });
-    if (effects) parts.push(prefixEffects(ability.trigger, effects, card.type));
+    const text = describeAbility(ability, { lookup, sourceType: card.type });
+    if (text) parts.push(text);
   }
   return parts.join(' ');
 }

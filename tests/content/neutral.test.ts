@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { cards, createCatalog, mageCards, neutralCards, powerCards, warriorCards } from '../../src/content/index';
-import { describeCard } from '../../src/effects/index';
+import { cards, createCatalog, mageCards, neutralCards, paladinCards, powerCards, warriorCards } from '../../src/content/index';
+import { describeCard, validateCard } from '../../src/effects/index';
 
 const expectedIds = Array.from({ length: 18 }, (_, index) => `neutral-${String(index + 1).padStart(2, '0')}`);
 const numberedCards = neutralCards.filter((card) => /^neutral-\d{2}$/.test(card.id));
@@ -45,19 +45,22 @@ describe('neutral content', () => {
     }
   });
 
-  test('catalog contains all 52 cards with globally unique ids', () => {
+  test('catalog contains all 68 cards with globally unique ids', () => {
     const catalog = createCatalog();
-    expect(cards).toEqual([...warriorCards, ...mageCards, ...neutralCards, ...powerCards]);
-    expect(cards).toHaveLength(52);
-    expect(new Set(cards.map((card) => card.id)).size).toBe(52);
-    expect(catalog.size).toBe(52);
+    expect(cards).toEqual([...warriorCards, ...mageCards, ...neutralCards, ...powerCards, ...paladinCards]);
+    expect(cards).toHaveLength(68);
+    expect(new Set(cards.map((card) => card.id)).size).toBe(68);
+    expect(catalog.size).toBe(68);
     for (const card of cards) expect(catalog.get(card.id)).toBe(card);
   });
 
-  test('summon and createCard references exist in the catalog', () => {
+  test('all cards pass validation and summon and createCard references exist in the catalog', () => {
     const catalog = createCatalog();
+    const lookup = catalog.get.bind(catalog);
+    for (const card of cards) expect(validateCard(card, lookup), card.id).toEqual([]);
+
     const referencedIds = cards.flatMap((card) => collectReferencedCardIds(card.abilities));
-    expect(referencedIds).toEqual(expect.arrayContaining(['mage-04', 'neutral-09', 'neutral-17']));
+    expect(referencedIds).toEqual(expect.arrayContaining(['mage-04', 'neutral-09', 'neutral-17', 'paladin-15']));
     for (const cardId of referencedIds) expect(catalog.has(cardId)).toBe(true);
   });
 

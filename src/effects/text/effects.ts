@@ -1,11 +1,11 @@
-import type { CardDef } from '../types/cards';
+import type { Ability, CardDef } from '../types/cards';
 import type { Effect } from '../types/effects';
 import type { TargetSpec } from '../types/entities';
 import { filterText, singleSplitTarget, splitTargetText, targetText } from './targets';
-import { armorText, conditionText, countedText, modificationText, resourceText, valueText } from './values';
+import { armorText, conditionText, countedText, modificationText, resourceText, setStatText, valueText } from './values';
 import { durationText, lowerFirst, sentence, signed, statusNames } from './words';
 import { summonText } from './summon';
-import { prefixEffects } from './triggers';
+import { isSourceAttack, prefixEffects } from './triggers';
 
 export interface TextContext {
   lookup?: ((cardId: string) => CardDef | undefined) | undefined;
@@ -13,6 +13,7 @@ export interface TextContext {
   pronoun?: boolean;
   delayed?: boolean;
   eventNoun?: 'Она' | 'Оно';
+  weaponHeroAttack?: boolean;
 }
 const damageForms = ['ед. урона', 'ед. урона', 'ед. урона'] as const;
 const bare = (text: string): string => text.replace(/\.$/, '');
@@ -35,9 +36,13 @@ const handlers: TextHandlers = {
       : ctx.pronoun && typeof e.target !== 'string' && e.target.type === 'chosen'
         ? `Нанесите ${to} ${amount}` : `Нанесите ${amount} ${to}`;
   },
-  heal: (e, ctx) => typeof e.amount === 'object' && e.amount.type === 'armor'
-    ? `Восстановите ${target(e.target, ctx)} ${resourceText(e.amount, 'здоровья')}`
-    : `Восстановите ${resourceText(e.amount, 'здоровья')} ${target(e.target, ctx)}`,
+  heal: (e, ctx) => {
+    const amount = resourceText(e.amount, 'здоровья');
+    if (ctx.weaponHeroAttack && e.target === 'friendlyHero') return `Восстановите ему ${amount}`;
+    const recipient = target(e.target, ctx);
+    return typeof e.amount === 'object' && e.amount.type === 'armor'
+      ? `Восстановите ${recipient} ${amount}` : `Восстановите ${amount} ${recipient}`;
+  },
   gainArmor: (e) => `Получите ${resourceText(e.amount, 'брони')}`,
   loseArmor: (e) => typeof e.amount === 'object' && e.amount.type === 'armor' && e.amount.of === 'friendly'
       && e.amount.multiplier === 0.5 && e.amount.max === undefined
@@ -45,6 +50,11 @@ const handlers: TextHandlers = {
   draw: (e) => e.count === 1 ? 'Возьмите карту' : `Возьмите ${countedText(e.count, ['карту', 'карты', 'карт'])}`,
   destroy: (e, ctx) => `Уничтожьте ${target(e.target, ctx, true)}`,
   modifyStat: (e, ctx) => {
+    if (e.op === 'set') {
+      const possessive = e.target === 'eventTarget';
+      const owner = possessive ? ctx.eventNoun === 'Она' ? 'её' : 'его' : targetText(e.target, 'genitive');
+      return `${setStatText(e.stat, owner, e.value, possessive)} ${durationText(e.duration)}`.trim();
+    }
     if (e.stat === 'tempMana' && e.op === 'add' && e.target === 'friendlyPlayer') {
       return `Получите ${countedText(e.value, ['кристалл', 'кристалла', 'кристаллов'])} маны ${durationText(e.duration)}`.trim();
     }
@@ -75,8 +85,7 @@ const handlers: TextHandlers = {
     const delayed = e.owner === 'player' && e.once && ['turnStart', 'turnEnd'].includes(e.ability.trigger.on)
       && e.ability.trigger.whose === 'friendly' && !e.ability.trigger.who && !e.ability.trigger.targetKind
       && (!e.ability.trigger.activeIn || sameData(e.ability.trigger.activeIn, ['board']));
-    const effects = describeEffects(e.ability.effects, { ...ctx, delayed });
-    const ability = bare(prefixEffects(e.ability.trigger, effects, ctx.sourceType, delayed));
+    const ability = bare(describeAbility(e.ability, { ...ctx, delayed }));
     return delayed ? ability : `Дайте ${e.owner === 'source' ? 'источнику' : 'себе'} ${e.once ? 'одноразовую' : 'постоянную'} способность «${ability}»`;
   },
   if: (e, ctx) => {
@@ -95,6 +104,12 @@ const handlers: TextHandlers = {
     return `Раскопайте ${noun}${followup ? `. ${bare(followup)}` : ''}`;
   },
 };
+
+export function describeAbility(ability: Ability, ctx: TextContext): string {
+  const weaponHeroAttack = ctx.sourceType === 'weapon' && isSourceAttack(ability.trigger);
+  const effects = describeEffects(ability.effects, { ...ctx, weaponHeroAttack });
+  return prefixEffects(ability.trigger, effects, ctx.sourceType, ctx.delayed);
+}
 
 function buffTarget(spec: TargetSpec, receives: boolean, ctx: TextContext): string {
   if (typeof spec !== 'string' && ['chosen', 'chosenAndAdjacent'].includes(spec.type)) {

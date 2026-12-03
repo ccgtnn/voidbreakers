@@ -18,6 +18,10 @@ export const heroes: HeroDef[] = [
     id: 'soladris', name: 'Соладрис', class: 'mage', faction: 'choir',
     powerCardId: 'power-soladris', art: 'soladris',
   },
+  {
+    id: 'kael', name: 'Командор Каэль Торн', class: 'paladin', faction: 'protectorate',
+    powerCardId: 'power-kael', art: 'kael',
+  },
 ];
 
 export function getHero(id: string): HeroDef | undefined {

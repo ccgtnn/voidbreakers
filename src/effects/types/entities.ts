@@ -2,7 +2,7 @@ export type PlayerId = 0 | 1;
 export type Side = 'friendly' | 'enemy';
 export type Zone = 'hand' | 'deck' | 'graveyard' | 'board';
 export type CardType = 'minion' | 'spell' | 'weapon' | 'heroPower';
-export type CardClass = 'warrior' | 'mage' | 'neutral';
+export type CardClass = 'warrior' | 'mage' | 'paladin' | 'neutral';
 export type EntityKind = 'minion' | 'hero' | 'weapon' | 'player' | 'card';
 
 export interface EntityRef {

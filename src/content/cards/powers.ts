@@ -15,4 +15,10 @@ export const powerCards: CardDef[] = [
       { type: 'damage', target: { type: 'chosen', filter: { side: 'any', kind: 'character' } }, amount: 1 },
     ] }],
   },
+  {
+    id: 'power-kael', name: 'Зов ополчения', type: 'heroPower', cost: 2,
+    class: 'paladin', faction: 'protectorate', rarity: 'free', token: true,
+    keywords: [], auras: [], tags: ['summon'],
+    abilities: [{ trigger: { on: 'spell' }, effects: [{ type: 'summon', cardId: 'paladin-15', count: 1 }] }],
+  },
 ];
