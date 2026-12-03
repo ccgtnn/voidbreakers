@@ -3,10 +3,11 @@ import type { Ability, CardDef } from '../types/cards';
 import type { Effect } from '../types/effects';
 import type { TargetSpec } from '../types/entities';
 import { filterText, singleSplitTarget, splitTargetText, targetText } from './targets';
-import { armorText, conditionText, countedText, modificationText, resourceText, setStatText, valueText } from './values';
+import { armorText, conditionText, countedText, resourceText } from './values';
 import { durationText, lowerFirst, sentence, signed, statusNames } from './words';
 import { poolSummonText, summonText, transformText } from './summon';
 import { isSourceAttack, prefixEffects } from './triggers';
+import { addKeywordText, buffTarget, modifyStatText } from './stats';
 
 export interface TextContext {
   lookup?: ((cardId: string) => CardDef | undefined) | undefined;
@@ -15,6 +16,7 @@ export interface TextContext {
   delayed?: boolean;
   eventNoun?: 'Она' | 'Оно';
   weaponHeroAttack?: boolean;
+  triggered?: boolean;
 }
 const damageForms = ['ед. урона', 'ед. урона', 'ед. урона'] as const;
 const bare = (text: string): string => text.replace(/\.$/, '');
@@ -50,22 +52,8 @@ const handlers: TextHandlers = {
     ? 'Потеряйте половину брони' : `Потеряйте ${resourceText(e.amount, 'брони')}`,
   draw: (e) => e.count === 1 ? 'Возьмите карту' : `Возьмите ${countedText(e.count, ['карту', 'карты', 'карт'])}`,
   destroy: (e, ctx) => `Уничтожьте ${target(e.target, ctx, true)}`,
-  modifyStat: (e, ctx) => {
-    if (e.op === 'set') {
-      const possessive = e.target === 'eventTarget';
-      const owner = possessive ? ctx.eventNoun === 'Она' ? 'её' : 'его' : targetText(e.target, 'genitive');
-      return `${setStatText(e.stat, owner, e.value, possessive)} ${durationText(e.duration)}`.trim();
-    }
-    if (e.stat === 'tempMana' && e.op === 'add' && e.target === 'friendlyPlayer') {
-      return `Получите ${countedText(e.value, ['кристалл', 'кристалла', 'кристаллов'])} маны ${durationText(e.duration)}`.trim();
-    }
-    if (e.target === 'eventTarget' && e.stat === 'cost' && e.op === 'add' && typeof e.value === 'number' && e.value < 0) {
-      return `${ctx.eventNoun ?? 'Оно'} стоит на ${Math.abs(e.value)} меньше ${durationText(e.duration)}`.trim();
-    }
-    const receives = e.op === 'add' && (e.stat === 'attack' || e.stat === 'health');
-    return `${buffTarget(e.target, receives, ctx)} ${modificationText(e.stat, e.op, e.value)} ${durationText(e.duration)}`.trim();
-  },
-  addKeyword: (e, ctx) => `${buffTarget(e.target, true, ctx, true)} ${keywordText(e.keyword)} ${durationText(e.duration)}`.trim(),
+  modifyStat: modifyStatText,
+  addKeyword: addKeywordText,
   addStatus: (e, ctx) => e.status === 'frozen'
     ? `Заморозьте ${target(e.target, ctx, true)} ${durationText(e.duration)}`.trim()
     : `Дайте ${target(e.target, ctx)} «${statusNames[e.status]}» ${durationText(e.duration)}`.trim(),
@@ -96,6 +84,14 @@ const handlers: TextHandlers = {
   },
   if: (e, ctx) => {
     const condition = conditionText(e.condition);
+    const thenEffect = e.then[0];
+    const elseEffect = e.else?.[0];
+    if (e.then.length === 1 && e.else?.length === 1 && thenEffect && elseEffect) {
+      const override = numericOverride(thenEffect, elseEffect);
+      if (override !== undefined) {
+        return `${describeEffects([elseEffect], ctx)} Если ${condition} — ${override}`;
+      }
+    }
     const pronoun = e.condition.type === 'targetMatches' && condition === 'персонаж заморожен';
     const then = bare(describeEffects(e.then, { ...ctx, pronoun }));
     const otherwise = bare(describeEffects(e.else ?? [], { ...ctx, pronoun }));
@@ -113,19 +109,33 @@ const handlers: TextHandlers = {
 
 export function describeAbility(ability: Ability, ctx: TextContext): string {
   const weaponHeroAttack = ctx.sourceType === 'weapon' && isSourceAttack(ability.trigger);
-  const effects = describeEffects(ability.effects, { ...ctx, weaponHeroAttack });
+  const effects = describeEffects(ability.effects, { ...ctx, weaponHeroAttack, triggered: ability.trigger.on !== 'spell' });
   return prefixEffects(ability.trigger, effects, ctx.sourceType, ctx.delayed);
 }
 
-function buffTarget(spec: TargetSpec, receives: boolean, ctx: TextContext, explicitChosen = false): string {
-  if (typeof spec !== 'string' && ['chosen', 'chosenAndAdjacent'].includes(spec.type)) {
-    const selected = explicitChosen && spec.type === 'chosen'
-      ? targetText(spec, 'genitive').startsWith('выбранной ') ? 'выбранной ' : 'выбранному ' : '';
-    return `Дайте ${selected}${targetText(spec)}`;
+function numericPart(effect: Effect) {
+  if ('amount' in effect) {
+    const { amount, ...operation } = effect;
+    return { number: amount, operation };
   }
-  if (spec === 'eventTarget' && ctx.eventNoun) return `${ctx.eventNoun}${receives ? ' получает' : ''}`;
-  const plural = typeof spec !== 'string' && (spec.type === 'all' || spec.type === 'random' && spec.count !== 1);
-  return `${targetText(spec, receives ? 'nominative' : 'dative')}${receives ? plural ? ' получают' : ' получает' : ''}`;
+  if ('count' in effect) {
+    const { count, ...operation } = effect;
+    return { number: count, operation };
+  }
+  if ('value' in effect) {
+    const { value, ...operation } = effect;
+    return { number: value, operation };
+  }
+}
+
+function numericOverride(thenEffect: Effect, elseEffect: Effect): number | undefined {
+  const then = numericPart(thenEffect);
+  const otherwise = numericPart(elseEffect);
+  if (typeof then?.number !== 'number' || typeof otherwise?.number !== 'number'
+      || then.number === otherwise.number || !sameData(then.operation, otherwise.operation)) return;
+  // Single-point split damage names a different recipient than distributed damage.
+  if (thenEffect.type === 'damage' && thenEffect.split && (then.number === 1 || otherwise.number === 1)) return;
+  return then.number;
 }
 
 export function sameData(a: unknown, b: unknown): boolean {
@@ -162,13 +172,13 @@ export function describeEffects(effects: readonly Effect[], ctx: TextContext = {
       i++;
     } else if (effect.type === 'modifyStat' && next?.type === 'modifyStat'
         && effect.stat === 'attack' && next.stat === 'health' && effect.op === 'add' && next.op === 'add'
-        && typeof effect.value === 'number' && typeof next.value === 'number' && sameData(effect.value, next.value)
+        && typeof effect.value === 'number' && typeof next.value === 'number'
         && sameData(effect.target, next.target) && sameData(effect.duration, next.duration)
         && (typeof effect.target === 'string' || effect.target.type !== 'random')) {
       const third = effects[i + 2];
       const keyword = third?.type === 'addKeyword' && sameData(effect.target, third.target)
         && sameData(effect.duration, third.duration) ? third : undefined;
-      const subject = buffTarget(effect.target, true, ctx, !!keyword);
+      const subject = effect.target === 'source' && ctx.triggered ? 'получает' : buffTarget(effect.target, true, ctx, !!keyword);
       parts.push(sentence(`${subject} ${signed(effect.value)}/${signed(next.value)}${keyword ? ` и ${keywordText(keyword.keyword)}` : ''} ${durationText(effect.duration)}`));
       i += keyword ? 2 : 1;
     } else {

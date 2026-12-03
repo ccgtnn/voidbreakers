@@ -1,18 +1,44 @@
 import type { CardDef } from '../types/cards';
-import type { KeywordName, Value } from '../types/entities';
-import { countedText } from './values';
+import type { Keyword, KeywordName, Value } from '../types/entities';
+import { countedText, perTargetText, plural } from './values';
 import { keywordNames, lowerFirst, signed } from './words';
+
+const instrumentalKeywords: Record<KeywordName, string> = {
+  taunt: 'Провокацией', divineShield: 'Божественным щитом', spellDamage: 'Уроном от заклинаний +1',
+  charge: 'Рывком', rush: 'Натиском', windfury: 'Неистовством ветра', lifesteal: 'Похищением жизни',
+  poisonous: 'Ядом', stealth: 'Маскировкой', reborn: 'Перерождением', elusive: 'Неуловимостью',
+};
+
+const instrumentalKeywordText = (keyword: Keyword): string => typeof keyword === 'string'
+  ? instrumentalKeywords[keyword] : `Уроном от заклинаний ${signed(keyword.amount)}`;
+
+function countedSummonName(name: string, count: number): string {
+  if (count === 1) {
+    // In «Гончая» and its compounds with agent nouns in «-щица», both parts decline.
+    const hound = /^Гончая(-[а-яё]*щиц)а$/u.exec(name);
+    if (hound) return `Гончую${hound[1]}у`;
+    if (name === 'Гончая') return 'Гончую';
+    return `существо «${name}»`;
+  }
+  return `${count} ${plural(count, ['существо', 'существа', 'существ'])} «${name}»`;
+}
 
 export function summonText(count: Value, id: string, lookup?: (id: string) => CardDef | undefined): string {
   const card = lookup?.(id);
+  const name = card?.name ?? id;
+  const stats = card?.attack !== undefined && card.health !== undefined ? ` ${card.attack}/${card.health}` : '';
+  if (typeof count === 'object' && count.type === 'count') {
+    const keywords = card?.keywords.map(instrumentalKeywordText) ?? [];
+    const withKeywords = keywords.length ? ` с ${keywords.join(' и ')}` : '';
+    return `Призовите ${countedSummonName(name, count.multiplier ?? 1)}${stats}${withKeywords} ${perTargetText(count)}`;
+  }
   const quantity = count === 1 ? 'существо' : count === 2 ? 'двух существ'
     : countedText(count, ['существо', 'существа', 'существ']);
-  const stats = card?.attack !== undefined && card.health !== undefined ? ` ${card.attack}/${card.health}` : '';
   const keywords = card?.keywords.map((keyword) => {
     if (typeof keyword !== 'string') return `уроном от заклинаний ${signed(keyword.amount)}`;
     return keyword === 'taunt' ? 'провокацией' : `свойством «${lowerFirst(keywordNames[keyword])}»`;
   }) ?? [];
-  return `Призовите ${quantity}${stats} «${card?.name ?? id}»${keywords.length ? ` с ${keywords.join(' и ')}` : ''}`;
+  return `Призовите ${quantity}${stats} «${name}»${keywords.length ? ` с ${keywords.join(' и ')}` : ''}`;
 }
 
 export function poolSummonText(pool: readonly string[], count: Value, distinct: boolean,
@@ -27,16 +53,9 @@ export function poolSummonText(pool: readonly string[], count: Value, distinct: 
   return `Призовите ${quantity}: ${options}${distinct ? `, ${missing} у вас ещё нет` : ''}`;
 }
 
-const instrumental: Record<KeywordName, string> = {
-  taunt: 'Провокацией', divineShield: 'Божественным щитом', spellDamage: 'Уроном от заклинаний +1',
-  charge: 'Рывком', rush: 'Натиском', windfury: 'Неистовством ветра', lifesteal: 'Похищением жизни',
-  poisonous: 'Ядом', stealth: 'Маскировкой', reborn: 'Перерождением', elusive: 'Неуловимостью',
-};
-
 export function transformText(target: string, id: string, lookup?: (id: string) => CardDef | undefined): string {
   const card = lookup?.(id);
   const stats = card ? ` ${card.attack ?? 0}/${card.health ?? 0}` : '';
-  const keywords = card?.keywords.map(keyword => typeof keyword === 'string' ? instrumental[keyword]
-    : `Уроном от заклинаний ${signed(keyword.amount)}`) ?? [];
+  const keywords = card?.keywords.map(instrumentalKeywordText) ?? [];
   return `Превратите ${target} в существо «${card?.name ?? id}»${stats}${keywords.length ? ` с ${keywords.join(' и ')}` : ''}`;
 }

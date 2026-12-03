@@ -42,6 +42,20 @@ test('2: summon resolves stats and keywords, including inside deathrattle', () =
   expect(describe([summon], () => undefined)).toBe(describe([summon]));
 });
 
+test('count-based summoning declines supported names and puts the filter last', () => {
+  const summon: Effect = { type: 'summon', cardId: 'token',
+    count: { type: 'count', filter: { kind: 'minion', side: 'enemy' } } };
+  const token = card({ name: 'Гончая-ищица', attack: 1, health: 2, keywords: ['rush', 'divineShield'] });
+  expect(describe([summon], () => token))
+    .toBe('Призовите Гончую-ищицу 1/2 с Натиском и Божественным щитом за каждое вражеское существо.');
+  expect(describe([{ ...summon, count: { type: 'count', filter: { kind: 'card' }, multiplier: 3, max: 5 } }],
+    () => ({ ...token, name: 'Щенок стаи', keywords: [] })))
+    .toBe('Призовите 3 существа «Щенок стаи» 1/2 за каждую карту (не больше 5).');
+  expect(describe([summon], () => ({ ...token, name: 'Щенок стаи', keywords: [] })))
+    .toBe('Призовите существо «Щенок стаи» 1/2 за каждое вражеское существо.');
+  expect(describe([summon])).toBe('Призовите существо «token» за каждое вражеское существо.');
+});
+
 test.each([
   [{ type: 'chosen', filter: { kind: 'character' } }, 'персонажу', 'персонажа', 'ему', '', 'его'],
   [adjacent, 'существу и соседним с ним существам', 'существо и соседних с ним существ', 'им', 'по ', 'их'],
@@ -74,6 +88,21 @@ test('4: buffs distinguish chosen, adjacent and random targets, also when merged
     .toBe('Дайте существу и соседним с ним существам +2/+2 до конца хода.');
   expect(describe([buff({ type: 'random', filter: { kind: 'minion', side: 'enemy' }, count: 1 })]))
     .toBe('Случайное вражеское существо получает +2 к атаке до конца хода.');
+});
+
+test('paired buffs merge unequal stats, keeping target and duration boundaries', () => {
+  const attack = buff('source');
+  const health = { ...buff('source', 'health'), value: 1 };
+  expect(describe([attack, health])).toBe('Это существо получает +2/+1 до конца хода.');
+  expect(describeCard(card({ abilities: [{ trigger: { on: 'turnEnd' }, effects: [attack, health] }] })))
+    .toBe('В конце хода получает +2/+1 до конца хода.');
+  expect(describe([attack, { ...health, duration: 'permanent' }]))
+    .toBe('Это существо получает +2 к атаке до конца хода. Это существо получает +1 к здоровью.');
+  expect(describe([attack, { ...health, target: chosen }]))
+    .toBe('Это существо получает +2 к атаке до конца хода. Дайте существу +1 к здоровью до конца хода.');
+  const random = { type: 'random', filter: { kind: 'minion' }, count: 1 } as const;
+  expect(describe([{ ...attack, target: random }, { ...health, target: random }]))
+    .toBe('Случайное существо получает +2 к атаке до конца хода. Случайное существо получает +1 к здоровью до конца хода.');
 });
 
 test('5: adjacent genitive retains animate agreement', () => {
