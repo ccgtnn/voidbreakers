@@ -4,7 +4,7 @@
 `entranceKind(card)` берёт PERSONAL_ENTRANCES[cardId], иначе legendary по редкости
 или default. Персональная таблица пока пустая; зарезервированы personal:<id>.
 `spellElement(card)` берёт SPELL_ELEMENTS, иначе mage→arcane, warrior→physical,
-paladin→arcane, neutral→arcane. Выбор стихии не меняет игровые эффекты.
+paladin→arcane, hunter→physical, neutral→arcane. Выбор стихии не меняет игровые эффекты.
 
 | cardId | Стихия |
 |---|---|
@@ -34,6 +34,12 @@ paladin→arcane, neutral→arcane. Выбор стихии не меняет и
 | paladin-09 | arcane |
 | paladin-10 | arcane |
 | paladin-12 | arcane |
+| hunter-01 | arcane |
+| hunter-02 | arcane |
+| hunter-06 | arcane |
+| hunter-07 | arcane |
+| hunter-09 | arcane |
+| hunter-11 | arcane |
 
 Стили fire и shadow пока не используются. Frost выбран для льда и бонуса по frozen,
 armor — щитовых ударов/получения брони, physical — вихря и уничтожения отрядов.

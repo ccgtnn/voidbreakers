@@ -80,7 +80,7 @@ export function filterText(filter: Filter, grammaticalCase: Case = 'dative', plu
   if (filter.keyword) words.push(`с ${filter.keyword === 'taunt' ? 'провокацией' : `свойством «${lowerFirst(keywordNames[filter.keyword])}»`}`);
   if (filter.attackAtLeast !== undefined) words.push(`с атакой ${filter.attackAtLeast} или больше`);
   if (filter.status && filter.status !== 'frozen') words.push(`со статусом «${lowerFirst(statusNames[filter.status])}»`);
-  if (filter.class) words.push(({ warrior: 'воина', mage: 'мага', paladin: 'паладина', neutral: 'нейтрального класса' })[filter.class]);
+  if (filter.class) words.push(({ warrior: 'воина', mage: 'мага', paladin: 'паладина', hunter: 'охотника', neutral: 'нейтрального класса' })[filter.class]);
   if (filter.zone && filter.zone !== 'board') {
     const place = { hand: 'руке', deck: 'колоде', graveyard: 'кладбище' }[filter.zone];
     const owner = filter.side === 'friendly' ? filter.zone === 'graveyard' ? 'вашем ' : 'вашей '

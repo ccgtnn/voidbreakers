@@ -11,7 +11,7 @@ import CardArt from './CardArt.vue';
 const props = defineProps<{ mode: MatchMode; previous: MatchPicks | undefined }>();
 const emit = defineEmits<{ start: [picks: MatchPicks]; back: [] }>();
 const classNames: Record<CardClass, string> = {
-  warrior: 'Воин', mage: 'Маг', paladin: 'Паладин', neutral: 'Нейтральный',
+  warrior: 'Воин', mage: 'Маг', paladin: 'Паладин', hunter: 'Охотник', neutral: 'Нейтральный',
 };
 const options = heroes.map(hero => {
   const power = catalog.get(hero.powerCardId)!;
