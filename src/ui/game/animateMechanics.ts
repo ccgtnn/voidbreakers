@@ -96,6 +96,10 @@ export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduce
         : [{ transform: 'translate(0,0) scale(.5)', opacity: 0 },
           { transform: `translate(${dx * .5}px,${dy * .5 - number('--mechanic-arc')}px) scale(1)`, opacity: 1, offset: .5 },
           { transform: `translate(${dx}px,${dy}px) scale(.5)`, opacity: 0 }];
+    } else if (item.kind === 'transform') {
+      frames = [{ transform: `scale(${reduced ? 1 : number('--transform-flash-start')})`, opacity: 0 },
+        { transform: 'scale(1)', opacity: number('--transform-flash-opacity'), offset: .4 },
+        { transform: `scale(${reduced ? 1 : number('--transform-flash-scale')})`, opacity: 0 }];
     } else if (item.kind === 'armor') {
       frames = [{ transform: `translateX(${-number('--mechanic-armor-travel')}px) scale(1.4)`, opacity: 0 },
         { transform: 'translate(0,0) scale(1)', opacity: 1, offset: .6 }, { transform: 'scale(.5)', opacity: 0 }];

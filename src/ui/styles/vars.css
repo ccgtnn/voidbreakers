@@ -5,6 +5,10 @@
 @import './layout-vars.css';
 
 :root {
+  --transform-flash-fill: radial-gradient(ellipse, #fff9bf 0%, #85e7ff99 55%, #85e7ff00 75%);
+  --transform-flash-scale: 1.25;
+  --transform-flash-start: .65;
+  --transform-flash-opacity: .9;
   --rotation-background: #100c1be0;
   --rotation-text: #edf2f5;
   --rotation-gap: 16px;
