@@ -9,8 +9,8 @@ export function watchingPlayer(state: MatchState): PlayerId {
 export function manaCrystals(player: PlayerState) {
   const available = player.manaCrystals + getStat(player.stats.tempMana) - player.manaSpent;
   const total = Math.min(10, Math.max(0, player.manaCrystals, available));
-  const locked = Math.min(total, Math.max(0, player.manaLocked ?? 0));
-  const lit = Math.min(total - locked, Math.max(0, available - (player.manaLocked ?? 0)));
+  const lit = Math.min(10, Math.max(0, available - (player.manaLocked ?? 0)));
+  const locked = Math.min(total - lit, Math.max(0, player.manaLocked ?? 0));
   return { lit, dim: total - lit - locked, locked };
 }
 

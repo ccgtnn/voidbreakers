@@ -15,7 +15,12 @@ const cases = [
   { name: 'missing fields', count: 5, spent: 2, locked: undefined, pending: undefined, lit: 3, dim: 2, locks: 0 },
   { name: 'current and pending locks', count: 5, spent: 1, locked: 2, pending: 4, lit: 2, dim: 1, locks: 2 },
   { name: 'temporary mana', count: 5, spent: 0, temp: 2, locked: 2, pending: 0, lit: 5, dim: 0, locks: 2 },
-  { name: 'maximum scale', count: 10, spent: 0, temp: 3, locked: 2, pending: 0, lit: 8, dim: 0, locks: 2 },
+  { name: 'Coin with Overload at 10 crystals', count: 10, spent: 0, temp: 1, locked: 2, pending: 0, lit: 9, dim: 0, locks: 1 },
+  { name: 'maximum scale', count: 10, spent: 0, temp: 3, locked: 2, pending: 0, lit: 10, dim: 0, locks: 0 },
+  { name: 'Coin mana spent', count: 10, spent: 1, temp: 1, locked: 2, pending: 0, lit: 8, dim: 0, locks: 2 },
+  { name: 'spending beyond Coin', count: 10, spent: 2, temp: 1, locked: 2, pending: 0, lit: 7, dim: 1, locks: 2 },
+  { name: 'temporary overflow spent', count: 10, spent: 1, temp: 3, locked: 2, pending: 0, lit: 10, dim: 0, locks: 0 },
+  { name: 'temporary mana exhausted', count: 10, spent: 3, temp: 3, locked: 2, pending: 0, lit: 8, dim: 0, locks: 2 },
 ];
 
 for (const side of ['player', 'enemy'] as const) {
@@ -27,6 +32,7 @@ for (const side of ['player', 'enemy'] as const) {
     if (row.locked !== undefined) player.manaLocked = row.locked;
     if (row.pending !== undefined) player.overloadPending = row.pending;
     const crystals = manaCrystals(player);
+    expect(crystals.lit + crystals.dim + crystals.locked).toBeLessThanOrEqual(10);
     expect(crystals).toEqual({ lit: row.lit, dim: row.dim, locked: row.locks });
     const html = await renderToString(createSSRApp(ManaColumn, { side, crystals }));
     expect(html).toContain(`aria-label="Мана: ${row.lit}"`);
