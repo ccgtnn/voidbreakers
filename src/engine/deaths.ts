@@ -24,7 +24,8 @@ export function destroyWeapon(state: MatchState, player: PlayerId, events: Match
 /** Remove the whole wave, execute its deathrattles, drain triggers, then repeat. */
 export function processDeaths(state: MatchState, events: MatchEvent[], catalog: CardCatalog,
   execute: (ability: Ability, context: Omit<EffectContext, 'api'>, cause: MatchEvent) => boolean, drain: () => void,
-  weaponDeathrattle: (event: WeaponDestroyed) => void, deferWinner = false): void {
+  weaponDeathrattle: (event: WeaponDestroyed) => void, deferWinner = false,
+  refresh = () => refreshAuras(state, catalog, events)): void {
   while (true) {
     drain();
     const dead = state.players.flatMap((owner, player) => owner.board
@@ -50,7 +51,7 @@ export function processDeaths(state: MatchState, events: MatchEvent[], catalog: 
         removed = true;
       }
     }
-    if (removed) refreshAuras(state, catalog, events);
+    if (removed) refresh();
     const rattles = dead.map(({ minion, event }) => ({ instanceId: minion.instanceId, run: () => {
       const { player } = event;
       if (minion.statuses.some((entry) => entry.status === 'silenced')) return;

@@ -16,6 +16,11 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
   let cursor = 0, count = 0, limited = false;
   const used = new Set<object>();
   let damageDeath: ReturnType<typeof trackDamageDeath> | undefined;
+  const updateAuras = () => refreshAuras(state, catalog, events);
+  const refresh = (related = false) => {
+    if (damageDeath) damageDeath.refresh(updateAuras, related);
+    else updateAuras();
+  };
   const execute = (ability: Ability, context: Omit<EffectContext, 'api'>, cause: MatchEvent): boolean => {
     if (limited) return false;
     if (count === 200) {
@@ -30,8 +35,8 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
     const related = damageDeath?.relatedToHit(cause) ?? false;
     damageDeath?.record(start, false);
     runEffects(ability.effects, { ...context, api });
-    refreshAuras(state, catalog, events);
     damageDeath?.record(start, related);
+    refresh(related);
     return true;
   };
   const handledWeapons = new Set<WeaponDestroyed>();
@@ -51,9 +56,7 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
     }
   };
   const drain = (cause?: MatchEvent) => {
-    const start = events.length;
-    refreshAuras(state, catalog, events);
-    damageDeath?.record(start, cause ? damageDeath.relatedToHit(cause) : false);
+    refresh(cause !== undefined && damageDeath?.relatedToHit(cause));
     while (cursor < events.length && !limited) {
       const event = events[cursor++]!;
       if (event.type === 'weaponDestroyed') weaponDeathrattle(event);
@@ -71,7 +74,7 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
         }
       }
     }
-    refreshAuras(state, catalog, events);
+    refresh();
   };
   const settle = () => {
     drain();
@@ -91,7 +94,7 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
       processDeaths(state, events, catalog, execute, () => {
         drain(cause);
         cause = undefined;
-      }, weaponDeathrattle, true);
+      }, weaponDeathrattle, true, refresh);
       return resolution.killed(target, start + 1);
     } finally {
       damageDeath = undefined;
