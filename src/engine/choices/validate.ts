@@ -13,6 +13,7 @@ export function mulliganError(state: MatchState, player: PlayerId, replace: numb
       || !state.pendingChoices.some((choice) => choice.kind === 'mulligan' && choice.player === player)) {
     return 'No mulligan for this player';
   }
+  if (replace.length > state.players[player].deck.length) return 'Not enough cards for mulligan replacements';
   if (new Set(replace).size !== replace.length
       || replace.some((id) => !state.players[player].hand.some((card) => card.instanceId === id))) {
     return 'Invalid mulligan replacement';
