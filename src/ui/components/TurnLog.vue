@@ -24,6 +24,7 @@ const title = (e: HistoryEntry) => `${historyLabel(e)}: ${definition(e.cardId)?.
 const symbol = (e: HistoryEntry) => e.kind === 'attack' ? '⚔' : e.kind === 'heroPower' ? '✦'
   : e.kind === 'discover' ? e.auto ? '🎲' : '✧' : '';
 function hover(event: PointerEvent, id: number) { if (event.pointerType === 'mouse') selected.value = id; }
+function leave(event: PointerEvent) { if (event.pointerType === 'mouse') selected.value = undefined; }
 function measure() {
   if (!panel.value) return;
   const style = getComputedStyle(panel.value);
@@ -53,9 +54,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <aside ref="panel" @dragstart.prevent class="turn-log" aria-label="История ходов" @pointerleave="selected = undefined">
+  <aside ref="panel" @dragstart.prevent class="turn-log" aria-label="История ходов" @pointerleave="leave">
     <button v-for="item in visible" :key="item.id" class="history-icon" type="button"
-      :data-preview-id="item.cardId" :data-input="JSON.stringify({ kind: 'cancel' })" :class="{ mine: item.player === viewer }" :aria-label="title(item)" :aria-expanded="selected === item.id"
+      :class="{ mine: item.player === viewer }" :aria-label="title(item)" :aria-expanded="selected === item.id"
       @pointerenter="hover($event, item.id)"
       @focus="($event.currentTarget as HTMLElement).matches(':focus-visible') && (selected = item.id)" @blur="selected = undefined" @click="selected = item.id">
       <CardArt :card-id="item.cardId" />
