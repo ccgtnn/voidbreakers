@@ -18,7 +18,7 @@ export function structureStep(kind: StructureKind, structure: StructureScene, re
 }
 export function choiceScene(state: MatchState, player: PlayerId, faceUp = true): StructureScene | undefined {
   const choice = state.pendingChoices.find(c => c.player === player);
-  if (!choice) return;
+  if (!choice || choice.kind === 'chooseOne') return;
   return { player, faceUp, choice: choice.kind, selected: [], cards: choice.kind === 'mulligan'
     ? state.players[player].hand : choice.options.map(cardId => ({ cardId })) };
 }

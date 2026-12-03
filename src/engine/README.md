@@ -18,6 +18,7 @@ CardCatalog = ReadonlyMap<string, CardDef> из effects, вне MatchState. crea
 ## Темы
 
 - [Матч и сила героя](docs/match-and-hero-power.md) — старт матча, права действий, стоимость и активация силы героя.
+- [Выберите эффект](docs/choose-one.md) — контракт choose с целью, RNG и продолжение розыгрыша.
 - [Ходы, легальные действия и выборы](docs/turn-and-choices.md) — муллиган, Раскопка, pendingChoices и границы хода.
 - [Сущности, характеристики и модификаторы](docs/stats-and-modifiers.md) — stats, getStat, порядок модификаторов и счётчики.
 - [Запросы, цели и операции](docs/queries-and-targets.md) — query, EntityRef, урон, лечение, призыв и создание карт.

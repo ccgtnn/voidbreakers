@@ -1,4 +1,5 @@
 import type { DamageOptions } from './context';
+import { chooseOneOperation } from '../choices/effect-choice';
 import { discoverOperation } from '../choices/discover';
 import { readEntityStat, resolveEntity } from '../entities/resolve';
 import type { EffectApi } from '../../effects/index';
@@ -16,6 +17,7 @@ export function createEffectApi(state: MatchState, catalog: CardCatalog, events:
   return {
     ...combatOperations(context), ...modifierOperations(context), ...resourceOperations(context),
     discover: discoverOperation(context),
+    chooseOne: chooseOneOperation(context),
     query: (filter, effectContext) => query(state, catalog, filter, effectContext),
     readStat: (target, stat) => {
       const entity = resolveEntity(state, target);

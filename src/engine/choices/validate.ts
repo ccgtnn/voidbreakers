@@ -1,11 +1,16 @@
+import { effectChoiceError } from './effect-choice';
+import type { CardCatalog } from '../entities/types';
+import type { EntityRef } from '../../effects/index';
 import type { Action } from '../dispatch';
 import type { MatchState } from '../state';
 import type { PlayerId } from '../state';
 
-export function chooseError(state: MatchState, player: PlayerId, index: number): string | undefined {
+export function chooseError(state: MatchState, player: PlayerId, index: number, catalog: CardCatalog, target?: EntityRef): string | undefined {
   const choice = state.pendingChoices[0];
-  if (choice?.kind !== 'discover' || choice.player !== player) return 'No discover choice for this player';
+  if (!choice || choice.kind === 'mulligan' || choice.player !== player) return 'No choice for this player';
   if (!Number.isInteger(index) || index < 0 || index >= choice.options.length) return 'Invalid choice index';
+  if (choice.kind === 'chooseOne') return effectChoiceError(state, choice, index, catalog, target);
+  if (target) return 'Discover does not accept a target';
 }
 
 export function mulliganError(state: MatchState, player: PlayerId, replace: number[]): string | undefined {
@@ -30,6 +35,6 @@ export function choiceError(state: MatchState, action: Action): string | undefin
   }
   if (action.type === 'mulligan' && first.kind === 'mulligan'
     && state.pendingChoices.some((choice) => choice.kind === 'mulligan' && choice.player === action.player)) return;
-  if (action.type === 'choose' && first.kind === 'discover' && first.player === action.player) return;
+  if (action.type === 'choose' && first.kind !== 'mulligan' && first.player === action.player) return;
   return 'Waiting for a player choice';
 }

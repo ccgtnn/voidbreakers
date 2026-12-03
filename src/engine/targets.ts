@@ -4,7 +4,7 @@ import type { MatchState } from './state';
 import { resolveEntity, sameEntity } from './entities/resolve';
 import { hasProperty } from './entities/properties';
 
-export function actionTargets(state: MatchState, definition: CardDef, effect: EffectContext): EntityRef[] {
+export function actionTargets(state: MatchState, definition: Pick<CardDef, 'abilities'>, effect: EffectContext): EntityRef[] {
   return validTargets(definition, effect).filter((target) => {
     const entity = resolveEntity(state, target);
     return target.player === effect.player || !entity || (entity.kind !== 'hero' && entity.kind !== 'minion')
@@ -13,7 +13,7 @@ export function actionTargets(state: MatchState, definition: CardDef, effect: Ef
 }
 
 /** Play/activation share stealth, identity and required-target rules. */
-export function targetError(state: MatchState, definition: CardDef, effect: EffectContext,
+export function targetError(state: MatchState, definition: Pick<CardDef, 'abilities'>, effect: EffectContext,
   selected: EntityRef | undefined, allowEmpty: boolean): string | undefined {
   const targets = actionTargets(state, definition, effect);
   if (requiresTarget(definition)) {

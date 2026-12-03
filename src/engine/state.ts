@@ -55,6 +55,7 @@ export function availableMana(player: PlayerState): number {
 export interface MatchState {
   pendingChoices: PendingChoice[];
   turnContinuation?: TurnContinuation;
+  playContinuation?: { player: PlayerId; card: CardInstance };
   players: [PlayerState, PlayerState];
   activePlayer: PlayerId;
   turn: number;

@@ -15,6 +15,7 @@
 
 ## Темы
 
+- [Выберите эффект](docs/choose-one.md) — варианты, цели и продолжения исполнения.
 - [Кирпичики, значения и EffectApi](docs/bricks.md) — эффекты, Value, пулы, Раскопка и временная мана.
 - [Цели и фильтры](docs/targets-and-filters.md) — target, query, requiresTarget и validTargets.
 - [Статусы, триггеры и ауры](docs/triggers-and-auras.md) — длительности, addTrigger и resolveAuraTargets.

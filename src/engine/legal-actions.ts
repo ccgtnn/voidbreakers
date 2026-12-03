@@ -1,3 +1,4 @@
+import { effectChoiceActions } from './choices/effect-choice';
 import { validate } from './play/validate';
 import type { Action } from './dispatch';
 import type { MatchState, PlayerId } from './state';
@@ -13,6 +14,8 @@ export function legalActions(state: MatchState, catalog: CardCatalog, player: Pl
   if (state.winner !== null || (player !== 0 && player !== 1)) return [];
   const first = state.pendingChoices[0];
   if (first) {
+    if (first.kind === 'chooseOne') return effectChoiceActions(state, first, catalog, player)
+      .filter(action => !actionError(state, action, catalog));
     const candidates: Action[] = first.kind === 'mulligan'
       ? [{ type: 'mulligan', player, replace: [] }]
       : first.options.map((_, index) => ({ type: 'choose', player, index }));

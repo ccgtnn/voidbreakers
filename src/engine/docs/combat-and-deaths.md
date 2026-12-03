@@ -6,7 +6,7 @@ playCard { player, instanceId, target?, position? }: известная карт
 validate не мутирует state; выбранная цель входит в validTargets без вражеских stealth; zone по умолчанию board.
 При обязательной цели без кандидатов spell запрещено, battlecry идёт без chosenTarget; эффекты с выбранной целью пропускаются.
 Существо/оружие сохраняет instanceId/stats карты; source клича — board. Source spell — карта из руки для атрибуции после move.
-resolve выполняет spell/battlecry через runEffects; после эффектов spell даёт spellResolved и уходит в graveyard, затем drain/deaths.
+resolve выполняет spell/battlecry через runEffects; chooseOne сохраняет хвосты и откладывает завершение заклинания (см. [контракт](choose-one.md)); после эффектов spell даёт spellResolved и уходит в graveyard, затем drain/deaths.
 attack { player, attacker, defender }: своё живое существо/герой против вражеского живого существа/героя board; проверки до изменений.
 frozen/dormant запрещают атаку; stealth запрещает выбор защитника и снимается с атакующего. Видимые живые taunt обязательны.
 Существо атакует один раз (windfury — два), герой — один; в ход появления charge разрешает любые цели, rush — только существ.
