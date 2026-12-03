@@ -116,6 +116,29 @@ describe('dispatch history with real engine and catalog', () => {
     fatigue.players[1].stats.drawsPerTurn.base = 1;
     expect(run(fatigue, { type: 'endTurn', player: 0 }).entries).toHaveLength(1);
   });
+  it('keeps the match result after a crowded end-turn damage wave', () => {
+    const state = fixture();
+    summon(state, 0, 'neutral-18');
+    for (const id of ['neutral-01', 'neutral-03', 'neutral-09', 'neutral-13']) summon(state, 1, id);
+    state.players[1].hero.damage = 29;
+    const { entries, events } = run(state, { type: 'endTurn', player: 0 });
+    expect(events.filter(e => e.type === 'minionDamaged' || e.type === 'heroDamaged').length)
+      .toBeGreaterThanOrEqual(6);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]!.outcomes).toHaveLength(5);
+    expect(entries[0]!.outcomes.slice(-2)).toEqual([
+      `${heroes[1]!.name} погибает`, `Победа: ${heroes[0]!.name}`,
+    ]);
+  });
+  it('uses the attacking hero weapon even when it breaks in the dispatch', () => {
+    const armed = play(fixture(), 'warrior-07').state;
+    armed.players[0].weapon!.stats.durability.base = 1;
+    const { entries, state } = run(armed, { type: 'attack', player: 0,
+      attacker: { kind: 'hero', player: 0 }, defender: { kind: 'hero', player: 1 } });
+    expect(state.players[0].weapon).toBeNull();
+    expect(entries[0]).toMatchObject({ kind: 'attack', player: 0,
+      cardId: 'warrior-07', targetCardId: heroes[1]!.id });
+  });
   it('limits and deduplicates consequences to five', () => {
     const state = fixture();
     for (const id of ['neutral-01', 'neutral-03', 'mage-05', 'mage-12', 'mage-16', 'neutral-18']) summon(state, 1, id);

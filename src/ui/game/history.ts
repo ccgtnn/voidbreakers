@@ -44,6 +44,7 @@ export function buildHistory(events: readonly MatchEvent[], context: HistoryCont
   const name = (id: string) => catalog.get(id)?.name ?? heroes.find(h => h.id === id)?.name ?? 'Персонаж';
   const targetName = (ref: EntityRef) => name(cardId(ref));
   const outcomes: string[] = [];
+  const ending: string[] = [];
   for (const e of events) {
     switch (e.type) {
       case 'heroDamaged': outcomes.push(`${heroes[e.player]!.name}: −${e.amount}`); break;
@@ -59,16 +60,20 @@ export function buildHistory(events: readonly MatchEvent[], context: HistoryCont
       case 'matchEnded':
         for (const player of [0, 1] as const) {
           const hero = after.players[player].hero;
-          if (getHeroHealth(hero) <= 0) outcomes.push(`${heroes[player]!.name} погибает`);
+          if (getHeroHealth(hero) <= 0) ending.push(`${heroes[player]!.name} погибает`);
         }
-        outcomes.push(e.winner === 'draw' ? 'Ничья' : `Победа: ${heroes[e.winner]!.name}`); break;
+        ending.push(e.winner === 'draw' ? 'Ничья' : `Победа: ${heroes[e.winner]!.name}`); break;
     }
   }
+  // Keep the result of the match visible even after a large combat/deathrattle chain.
+  const finalOutcomes = [...new Set(ending)];
+  const actionOutcomes = [...new Set(outcomes)].filter(line => !finalOutcomes.includes(line))
+    .slice(0, 5 - finalOutcomes.length).concat(finalOutcomes);
   const result: HistoryEntry[] = [];
   function add(player: PlayerId, kind: HistoryEntry['kind'], id: string, target?: EntityRef) {
     const targetId = target && cardId(target);
     const entry: HistoryEntry = { id: firstId + result.length, player, kind, cardId: id,
-      outcomes: [...new Set(outcomes)].slice(0, 5) };
+      outcomes: [...actionOutcomes] };
     if (targetId) entry.targetCardId = targetId;
     result.push(entry);
     return entry;
