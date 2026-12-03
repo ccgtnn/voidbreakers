@@ -1,3 +1,4 @@
+import { removeProperty } from '../entities/statuses';
 import type { EntityRef } from '../../effects/index';
 import type { MatchState } from '../state';
 import type { CardCatalog } from '../entities/types';
@@ -21,8 +22,7 @@ export function attack(state: MatchState, action: AttackAction, catalog: CardCat
   const outgoing = attackValue(state, from, attacker.player);
   const incoming = to.kind === 'minion' ? attackValue(state, to, defender.player) : 0;
   events.push({ type: 'attackDeclared', attacker: structuredClone(attacker), defender: structuredClone(defender) });
-  from.value.statuses = from.value.statuses.filter((entry) => entry.status !== 'stealth');
-  if (from.kind === 'minion') from.value.keywords = from.value.keywords.filter((entry) => entry !== 'stealth');
+  removeProperty(from.value, attacker, 'stealth', 'consumed', events);
   // Capture both attack amounts before either hit; dead defenders still retaliate.
   api.damage(attacker, defender, outgoing);
   api.damage(defender, attacker, incoming);

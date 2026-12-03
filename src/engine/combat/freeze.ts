@@ -11,6 +11,7 @@ export function thawCharacters(state: MatchState, events: MatchEvent[]): void {
     if (wasFrozen && !entity.statuses.some((entry) => entry.status === 'frozen')) {
       const target: EntityRef = 'instanceId' in entity
         ? { kind: 'minion', player, instanceId: entity.instanceId } : { kind: 'hero', player };
+      events.push({ type: 'statusLost', target: structuredClone(target), status: 'frozen', reason: 'expired' });
       events.push({ type: 'unfrozen', target });
     }
   }

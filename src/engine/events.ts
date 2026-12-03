@@ -1,7 +1,11 @@
 import type { CardInstance, PlayerId, Winner } from './state';
-import type { CardType, EntityRef } from '../effects/index';
+import type { CardType, EntityRef, KeywordName, StatusName } from '../effects/index';
+
+export type StatusProperty = StatusName | Exclude<KeywordName, 'spellDamage'>;
 
 export type MatchEvent =
+  | { type: 'statusGained'; target: EntityRef; status: StatusProperty; source?: EntityRef }
+  | { type: 'statusLost'; target: EntityRef; status: StatusProperty; reason: 'expired' | 'removed' | 'consumed' | 'silenced' }
   | { type: 'heroPowerUsed'; player: PlayerId; cardId: string; target?: EntityRef }
   | { type: 'discoverOffered'; player: PlayerId; options: string[] }
   | { type: 'discoverChosen'; player: PlayerId; index: number; cardId: string; auto?: boolean }

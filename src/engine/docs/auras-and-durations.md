@@ -16,3 +16,6 @@ whileSourceAlive снимается после ухода источника с 
 Проверяются статы hero/player/minion/weapon и карт hand/deck/graveyard, статусы hero/minion; перемещение карты не продлевает срок.
 addStatus сохраняет appliedOnTurn; removeStatus удаляет статусы; hasStatus проверяет hasProperty. frozen исключена из всех общих правил истечения.
 frozen запрещает атаку и снимается в конце хода владельца при appliedOnTurn < state.turn независимо от duration. Повторное наложение продлевает заморозку; полное снятие создаёт unfrozen { target }.
+
+statusGained/statusLost отражают только изменение наличия свойства (включая keywords); причины потери: expired/removed/consumed/silenced. shieldPopped/unfrozen сохранены для совместимости, врождённые свойства при призыве не дают statusGained.
+Ауры меняют только числовые статы: aura-модификаторы не испускают события статусов; пересчёт сообщает лишь об истечении обычных whileSourceAlive-статусов.

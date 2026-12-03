@@ -12,7 +12,8 @@ test('frost from catalog damages then freezes a chosen character through real Ef
   runEffects(frost.abilities[0]!.effects, { ...context, chosenTarget: enemy });
   expect(state.players[1].board[0]!.damage).toBe(3);
   expect(api.hasStatus(enemy, 'frozen')).toBe(true);
-  expect(events).toEqual([{ type: 'minionDamaged', source: hero, target: enemy, amount: 3 }]);
+  expect(events).toEqual([{ type: 'minionDamaged', source: hero, target: enemy, amount: 3 },
+    { type: 'statusGained', target: enemy, status: 'frozen', source: hero }]);
 });
 
 test('wave from catalog damages frozen enemy for 2 and other enemy for 1, each exactly once', () => {

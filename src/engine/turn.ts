@@ -48,7 +48,7 @@ export function resumeTurn(state: MatchState, events: MatchEvent[], settle: () =
       case 'endCleanup':
         state.turnContinuation = { phase: 'switchPlayer' };
         thawCharacters(state, events);
-        expireTurn(state);
+        expireTurn(state, events);
         break;
       case 'switchPlayer':
         for (const entry of state.players) entry.manaCrystals = Math.min(entry.manaCrystals, getStat(entry.stats.maxMana));

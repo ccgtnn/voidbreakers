@@ -1,3 +1,4 @@
+import { removeProperty, silenceStatuses } from '../entities/statuses';
 import { hasProperty } from '../entities/properties';
 import { expiryFor } from '../entities/expiry';
 import { sourceType } from '../entities/source';
@@ -7,7 +8,7 @@ import { getStat } from '../stats';
 import { getMinionHealth } from '../entities/create';
 import type { KernelContext } from './context';
 
-export function modifierOperations({ state, catalog }: KernelContext): Pick<EffectApi,
+export function modifierOperations({ state, catalog, events }: KernelContext): Pick<EffectApi,
   'addModifier' | 'addStatus' | 'removeStatus' | 'hasStatus' | 'spellDamage' | 'addTrigger'> {
   return {
     addModifier(target, name, op, value, duration, source) {
@@ -20,12 +21,15 @@ export function modifierOperations({ state, catalog }: KernelContext): Pick<Effe
     addStatus(target, status, duration, source) {
       const entity = resolveEntity(state, target);
       if (entity?.kind !== 'hero' && entity?.kind !== 'minion') return;
+      const present = hasProperty(entity.value, status);
+      if (status === 'silenced') silenceStatuses(entity.value, target, events);
       entity.value.statuses.push({ status, appliedOnTurn: state.turn, duration: structuredClone(duration), source: structuredClone(source), ...expiryFor(state, target.player, duration) });
+      if (!present) events.push({ type: 'statusGained', target: structuredClone(target), status, source: structuredClone(source) });
     },
     removeStatus(target, status) {
       const entity = resolveEntity(state, target);
       if (entity?.kind !== 'hero' && entity?.kind !== 'minion') return;
-      entity.value.statuses = entity.value.statuses.filter((entry) => entry.status !== status);
+      removeProperty(entity.value, target, status, 'removed', events);
     },
     hasStatus(target, status) {
       const entity = resolveEntity(state, target);

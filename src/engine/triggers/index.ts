@@ -24,11 +24,11 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
     const api = createEffectApi(state, catalog, events, true,
       context.sourceType === 'heroPower' ? { sourceType: 'heroPower' } : {});
     runEffects(ability.effects, { ...context, api });
-    refreshAuras(state, catalog);
+    refreshAuras(state, catalog, events);
     return true;
   };
   const drain = () => {
-    refreshAuras(state, catalog);
+    refreshAuras(state, catalog, events);
     while (cursor < events.length && !limited) {
       const event = events[cursor++]!;
       const matches = triggerSources(state, catalog).flatMap((entry) => {
@@ -45,7 +45,7 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
         }
       }
     }
-    refreshAuras(state, catalog);
+    refreshAuras(state, catalog, events);
   };
   const settle = () => {
     drain();
