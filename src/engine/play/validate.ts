@@ -1,3 +1,4 @@
+import { choicePlayError } from '../choices/effect-choice';
 import { readEntityStat } from '../entities/resolve';
 import { targetError } from '../targets';
 import { getStat } from '../stats';
@@ -17,5 +18,7 @@ export const validate: PlayStage = (context) => {
     const position = action.position ?? owner.board.length;
     if (!Number.isInteger(position) || position < 0 || position > owner.board.length) return 'Invalid position';
   }
-  return targetError(state, definition, effect, action.target, definition.type !== 'spell');
+  const choiceError = choicePlayError(state, definition.abilities.filter(ability =>
+    ['spell', 'battlecry'].includes(ability.trigger.on)).flatMap(ability => ability.effects), effect);
+  return choiceError ?? targetError(state, definition, effect, action.target, definition.type !== 'spell');
 };

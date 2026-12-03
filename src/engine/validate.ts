@@ -22,7 +22,7 @@ export function actionError(state: MatchState, action: Action, catalog: CardCata
   switch (action.type) {
     case 'concede': return;
     case 'endTurn': return action.player !== state.activePlayer ? 'Only the active player can end the turn' : undefined;
-    case 'choose': return chooseError(state, action.player, action.index);
+    case 'choose': return chooseError(state, action.player, action.index, catalog, action.target);
     case 'mulligan': return mulliganError(state, action.player, action.replace);
     case 'attack': return validateAttack(state, action);
     case 'heroPower': return heroPowerError(state, action, catalog);

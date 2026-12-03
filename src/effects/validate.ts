@@ -56,7 +56,15 @@ export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef
           errors.push(`${location}: ${effect.type} requires an existing minion: ${id}`);
         }
       }
-      if (effect.type === 'discover') {
+      if (effect.type === 'chooseOne') {
+        if (context.attackTrigger) errors.push(`${location}: chooseOne недоступен в ${context.attackTrigger}`);
+        if (effect.options.length < 2) errors.push(`${location}: chooseOne requires at least two options`);
+        effect.options.forEach((option, optionIndex) => {
+          if (!option.label.trim()) errors.push(`${location}: chooseOne requires non-empty labels`);
+          if (!option.effects.length) errors.push(`${location}: chooseOne requires non-empty effects`);
+          visit(option.effects, `${location}.options[${optionIndex}].effects`, context);
+        });
+      } else if (effect.type === 'discover') {
         if (context.attackTrigger) {
           errors.push(`${card.id}: discover недоступна в ${context.attackTrigger}; используйте способность вне атаки`);
         }

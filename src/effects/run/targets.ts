@@ -53,13 +53,13 @@ function chosenFilters(effects: readonly Effect[]): Filter[] {
   });
 }
 
-function playFilters(card: CardDef): Filter[] {
+function playFilters(card: Pick<CardDef, 'abilities'>): Filter[] {
   return card.abilities.filter(({ trigger }) => ['spell', 'battlecry'].includes(trigger.on))
     .flatMap(({ effects }) => chosenFilters(effects));
 }
 
 /** Chosen effects of play abilities share a target: intersect all their filters. */
-export function validTargets(card: CardDef, context: EffectContext): EntityRef[] {
+export function validTargets(card: Pick<CardDef, 'abilities'>, context: EffectContext): EntityRef[] {
   const filters = playFilters(card);
   if (!filters.length) return [];
   let candidates = uniqueEntities(queryEntities(filters[0]!, context));
@@ -70,7 +70,7 @@ export function validTargets(card: CardDef, context: EffectContext): EntityRef[]
   return candidates;
 }
 
-export function requiresTarget(card: CardDef): boolean {
+export function requiresTarget(card: Pick<CardDef, 'abilities'>): boolean {
   return playFilters(card).length > 0;
 }
 

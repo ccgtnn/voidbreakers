@@ -1,4 +1,5 @@
-import { runEffects } from '../effects/index';
+import { choicePlayError } from './choices/effect-choice';
+import { runPlayEffects } from './play/effects';
 import type { EffectContext, EntityRef } from '../effects/index';
 import { availableMana, type MatchState, type PlayerId } from './state';
 import type { CardCatalog } from './entities/types';
@@ -27,7 +28,9 @@ export function heroPowerError(state: MatchState, action: HeroPowerAction, catal
   if (getStat(owner.stats.heroPowerCost) > availableMana(owner)) {
     return 'Not enough mana';
   }
-  return targetError(state, definition, powerContext(state, action, catalog), action.target, false);
+  const context = powerContext(state, action, catalog);
+  return choicePlayError(state, definition.abilities.filter(ability => ability.trigger.on === 'spell')
+    .flatMap(ability => ability.effects), context) ?? targetError(state, definition, context, action.target, false);
 }
 
 /** Called only after the common action validator accepts the action. */
@@ -39,9 +42,7 @@ export function useHeroPower(state: MatchState, action: HeroPowerAction, catalog
   owner.counters.manaSpentThisTurn = (owner.counters.manaSpentThisTurn ?? 0) + cost;
   const context = powerContext(state, action, catalog, events);
   context.resolveDamageDeath = triggers.resolveDamageDeath;
-  for (const ability of catalog.get(power.cardId)!.abilities) {
-    if (ability.trigger.on === 'spell') runEffects(ability.effects, context);
-  }
+  runPlayEffects(state, catalog.get(power.cardId)!.abilities.filter(ability => ability.trigger.on === 'spell'), context);
   power.usedThisTurn = true;
   events.push({ type: 'heroPowerUsed', player: action.player, cardId: power.cardId,
     ...(action.target ? { target: { ...action.target } } : {}) });

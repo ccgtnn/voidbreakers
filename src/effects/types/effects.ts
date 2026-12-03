@@ -1,8 +1,12 @@
 import type {
   CardClass, CardType, Condition, Duration, Side, StatName, StatOp, StatusName,
-  KeywordName, TargetSpec, Value,
+  EntityRef, KeywordName, TargetSpec, Value,
 } from './entities';
 import type { Ability } from './cards';
+
+export interface ChooseOption { label: string; effects: Effect[] }
+export interface EffectContinuation { effects: Effect[]; chosenTarget?: EntityRef;
+  eventTarget?: EntityRef }
 
 export interface DiscoverPool { class?: CardClass; cardType?: CardType }
 export type CardPosition = 'top' | 'bottom' | 'random';
@@ -31,4 +35,5 @@ export type Effect =
   | { type: 'destroyWeapon'; side: Side }
   | { type: 'addTrigger'; ability: Ability; owner: 'source' | 'player'; once: boolean }
   | { type: 'if'; condition: Condition; then: Effect[]; else?: Effect[] }
+  | { type: 'chooseOne'; options: ChooseOption[] }
   | { type: 'discover'; pool: DiscoverPool; then?: Effect[] };

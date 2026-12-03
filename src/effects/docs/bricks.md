@@ -1,6 +1,6 @@
 # Кирпичики, значения и EffectApi
 
-Кирпичики: damage/heal, gainArmor/loseArmor, draw, gainManaCrystal, discard, destroy, modifyStat, addKeyword, addStatus/removeStatus, transform, summon, equipWeapon, createCard, destroyWeapon, if, addTrigger, discover.
+Кирпичики: damage/heal, gainArmor/loseArmor, draw, gainManaCrystal, discard, destroy, modifyStat, addKeyword, addStatus/removeStatus, transform, summon, equipWeapon, createCard, destroyWeapon, if, addTrigger, discover, chooseOne (см. [контракт](choose-one.md)).
 
 Value: число, armor (multiplier → округление вниз → max), count (число уникальных целей × multiplier, затем max; multiplier по умолчанию 1, без округления), counter (имя определяет счётчик матча/хода). Значения вычисляются перед каждым кирпичиком; if проверяет chosenTarget → eventTarget → source; counterAtLeast — свой счётчик.
 

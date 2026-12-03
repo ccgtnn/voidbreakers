@@ -1,4 +1,5 @@
 import { cloneState } from './clone';
+import { resolveEffectChoice, resumeEmptyEffectChoice, finishPlay } from './choices/effect-choice';
 import { choose } from './choices/discover';
 import { mulligan } from './choices/mulligan';
 import { actionError } from './validate';
@@ -41,7 +42,9 @@ export function dispatch(state: MatchState, action: Action, catalog: CardCatalog
     events.push({ type: 'matchEnded', winner: next.winner });
   }
   else if (action.type === 'choose' || action.type === 'mulligan') {
-    const error = action.type === 'choose' ? choose(next, action.player, action.index, catalog, events)
+    const error = action.type === 'choose' ? (next.pendingChoices[0]?.kind === 'chooseOne'
+      ? resolveEffectChoice(next, action, catalog, events, triggers)
+      : choose(next, action.player, action.index, catalog, events, triggers))
       : mulligan(next, action.player, action.replace, events, triggers.settle);
     if (error) return { state, events: [], error };
   }
@@ -56,8 +59,11 @@ export function dispatch(state: MatchState, action: Action, catalog: CardCatalog
   }
   else if (!checkWinner(next, events)) endTurn(next, events, triggers.settle);
   if (action.type !== 'concede') {
-    triggers.settle();
-    resumeTurn(next, events, triggers.settle);
+    do {
+      finishPlay(next, events);
+      triggers.settle();
+      resumeTurn(next, events, triggers.settle);
+    } while (resumeEmptyEffectChoice(next, catalog, events, triggers));
   }
   refreshAuras(next, catalog, events);
   return { state: next, events };

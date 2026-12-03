@@ -107,6 +107,8 @@ const handlers: TextHandlers = {
     if (!then && !otherwise) return '';
     return `Если ${condition}, ${lowerFirst(then)}${otherwise ? `, иначе ${lowerFirst(otherwise)}` : ''}`;
   },
+  chooseOne: (e, ctx) => `Выберите эффект: ${e.options.map(option =>
+    bare(describeEffects(option.effects, ctx))).join('; или ')}`,
   discover: (e, ctx) => {
     const kind = e.pool.cardType ?? 'card';
     const noun = filterText({ kind: 'card', ...e.pool }, 'accusative');

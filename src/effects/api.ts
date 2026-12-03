@@ -1,4 +1,4 @@
-import type { CardPosition, DiscoverPool, Effect } from './types/effects';
+import type { CardPosition, ChooseOption, DiscoverPool, Effect, EffectContinuation } from './types/effects';
 import type { Ability } from './types/cards';
 import type {
   KeywordName, CardType, Duration, EntityRef, Filter, PlayerId, StatName, StatOp, StatusName,
@@ -16,7 +16,8 @@ export interface EffectApi {
   draw(player: PlayerId, count: number): void;
   gainManaCrystal(player: PlayerId, count: number, full: false): void;
   discardRandom(player: PlayerId, count: number): void;
-  discover?(player: PlayerId, pool: DiscoverPool, then: Effect[], context: EffectContext): void;
+  chooseOne?(options: ChooseOption[], then: EffectContinuation[], context: EffectContext): boolean;
+  discover?(player: PlayerId, pool: DiscoverPool, then: Effect[], context: EffectContext, continuation?: EffectContinuation[]): boolean | void;
   destroy(target: EntityRef): void;
   readStat(target: EntityRef, stat: StatName): number;
   addModifier(target: EntityRef, stat: StatName, op: StatOp, value: number,

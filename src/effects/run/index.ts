@@ -1,4 +1,4 @@
-import type { Effect } from '../types/effects';
+import type { Effect, EffectContinuation } from '../types/effects';
 import type { EffectContext } from '../api';
 import type { EffectHandlers } from './handlers';
 import { damage, destroy, heal } from './combat';
@@ -29,18 +29,40 @@ export const effectHandlers: EffectHandlers = Object.freeze({
   if: (effect, context, run) => {
     run(matchesCondition(effect.condition, context) ? effect.then : effect.else ?? [], context);
   },
+  chooseOne: (effect, context) => {
+    if (!context.api.chooseOne) throw new UnsupportedEffectError('chooseOne');
+    context.api.chooseOne(effect.options, [], context);
+  },
   discover: (effect, context) => {
     if (!context.api.discover) throw new UnsupportedEffectError('discover');
     context.api.discover(context.player, effect.pool, effect.then ?? [], context);
   },
 });
 
-export function runEffects(effects: readonly Effect[], context: EffectContext): void {
+export function runEffects(effects: readonly Effect[], context: EffectContext,
+  continuation: EffectContinuation[] = []): boolean {
+  const tail = (index: number): EffectContinuation[] => [
+    { effects: effects.slice(index), ...(context.chosenTarget ? { chosenTarget: context.chosenTarget } : {}),
+      ...(context.eventTarget ? { eventTarget: context.eventTarget } : {}) },
+    ...continuation,
+  ];
   let pendingDamage: Extract<Effect, { type: 'damage' }> | undefined;
   for (let index = 0; index < effects.length; index++) {
     const effect = pendingDamage ?? effects[index]!;
     pendingDamage = undefined;
     const next = effects[index + 1];
+    if (effect.type === 'discover' && continuation.some(step => step.effects.length)) {
+      if (!context.api.discover) throw new UnsupportedEffectError('discover');
+      return context.api.discover(context.player, effect.pool, effect.then ?? [], context, tail(index + 1)) === true;
+    }
+    if (effect.type === 'chooseOne') {
+      if (!context.api.chooseOne) throw new UnsupportedEffectError('chooseOne');
+      return context.api.chooseOne(effect.options, tail(index + 1), context);
+    }
+    if (effect.type === 'if' && effect.condition.type !== 'targetDied') {
+      return runEffects(matchesCondition(effect.condition, context) ? effect.then : effect.else ?? [],
+        context, tail(index + 1));
+    }
     if (effect.type === 'destroy' && typeof effect.target !== 'string' && effect.target.type === 'chosen'
         && next?.type === 'damage' && typeof next.amount === 'object' && next.amount.type === 'targetStat') {
       const [target] = resolveTargets(effect.target, context);
@@ -56,11 +78,19 @@ export function runEffects(effects: readonly Effect[], context: EffectContext): 
       const resolveDeath = context.resolveDamageDeath;
       if (!resolveDeath) throw new UnsupportedEffectError('if');
       const died = damage(effect, context, resolveDeath);
-      runEffects(died ? next.then : next.else ?? [], context);
-      index++;
-      continue;
+      return runEffects(died ? next.then : next.else ?? [], context, tail(index + 2));
     }
     // Registry keys and discriminants are coupled by EffectHandlers above.
     effectHandlers[effect.type](effect as never, context, runEffects);
   }
+  const [next, ...rest] = continuation;
+  if (next) {
+    const resumed = { ...context };
+    delete resumed.chosenTarget;
+    delete resumed.eventTarget;
+    if (next.eventTarget) resumed.eventTarget = next.eventTarget;
+    if (next.chosenTarget) resumed.chosenTarget = next.chosenTarget;
+    return runEffects(next.effects, resumed, rest);
+  }
+  return false;
 }

@@ -1,5 +1,6 @@
+import { finishPlay } from '../choices/effect-choice';
 import { refreshAuras } from '../auras/index';
-import { runEffects } from '../../effects/index';
+import { runPlayEffects } from './effects';
 import { createMinion } from '../entities/create';
 import { equipWeapon } from '../weapons';
 import type { PlayStage } from './context';
@@ -42,13 +43,16 @@ export const resolve: PlayStage = ({ state, action, card, definition, effect, ev
   refreshAuras(state, catalog, events);
   const trigger = definition.type === 'spell' ? 'spell' : 'battlecry';
   effect.resolveDamageDeath = triggers.resolveDamageDeath;
-  for (const ability of definition.abilities) {
-    if (ability.trigger.on === trigger) runEffects(ability.effects, effect);
-  }
+  const abilities = definition.abilities.filter(ability => ability.trigger.on === trigger);
+  const suspended = runPlayEffects(state, abilities, effect);
   if (definition.type === 'spell') {
-    events.push({ type: 'spellResolved', player: action.player, card: structuredClone(card) });
-    state.players[action.player].graveyard.push(card);
+    if (suspended) state.playContinuation = { player: action.player, card };
+    else {
+      events.push({ type: 'spellResolved', player: action.player, card: structuredClone(card) });
+      state.players[action.player].graveyard.push(card);
+    }
   }
+  finishPlay(state, events);
   triggers.drain();
 };
 export const aftermath: PlayStage = ({ triggers }) => triggers.settle();
