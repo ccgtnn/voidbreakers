@@ -6,6 +6,7 @@ import { signed, statNames } from './words';
 
 export function valueText(value: Value): string {
   if (typeof value === 'number') return String(value);
+  if (value.type === 'targetStat') return 'атака выбранной цели';
   if (value.type === 'counter') return `счётчик «${value.name}» (${value.of === 'friendly' ? 'ваш' : 'противника'})`;
   const base = value.type === 'armor'
     ? `броня ${value.of === 'friendly' ? 'вашего героя' : 'героя противника'}${value.multiplier === undefined ? '' : ` × ${value.multiplier}`} (округление вниз)`

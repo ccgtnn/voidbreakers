@@ -17,6 +17,7 @@ export interface EffectApi {
   discardRandom(player: PlayerId, count: number): void;
   discover?(player: PlayerId, pool: DiscoverPool, then: Effect[], context: EffectContext): void;
   destroy(target: EntityRef): void;
+  readStat(target: EntityRef, stat: StatName): number;
   addModifier(target: EntityRef, stat: StatName, op: StatOp, value: number,
     duration: Duration, source: EntityRef): void;
   addKeyword(target: EntityRef, keyword: KeywordName, duration: Duration, source: EntityRef): void;

@@ -71,6 +71,7 @@ export class FakeApi implements EffectApi {
   discardRandom(...args: Parameters<EffectApi['discardRandom']>): void { this.calls.push(['discardRandom', ...args]); }
   discover(...args: Parameters<NonNullable<EffectApi['discover']>>): void { this.calls.push(['discover', ...args]); }
   destroy(...args: Parameters<EffectApi['destroy']>): void { this.calls.push(['destroy', ...args]); }
+  readStat(): number { return 0; }
   addModifier(...args: Parameters<EffectApi['addModifier']>): void { this.calls.push(['addModifier', ...args]); }
   addKeyword(...args: Parameters<EffectApi['addKeyword']>): void { this.calls.push(['addKeyword', ...args]); }
   addStatus(...args: Parameters<EffectApi['addStatus']>): void { this.calls.push(['addStatus', ...args]); }

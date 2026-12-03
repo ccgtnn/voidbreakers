@@ -28,13 +28,16 @@ type TextHandlers = { [K in Effect['type']]: (effect: Extract<Effect, { type: K 
 const handlers: TextHandlers = {
   damage: (e, ctx) => {
     const armor = typeof e.amount === 'object' && e.amount.type === 'armor' ? e.amount : undefined;
-    const amount = armor ? `урон, равный ${armorText(armor)}` : countedText(e.amount, damageForms);
+    const targetStat = typeof e.amount === 'object' && e.amount.type === 'targetStat';
+    const amount = armor ? `урон, равный ${armorText(armor)}`
+      : targetStat ? 'урон, равный его атаке' : countedText(e.amount, damageForms);
     if (e.split && e.amount === 1) return `Нанесите ${amount} ${singleSplitTarget(e.target)}`;
-    if (e.split) return `Нанесите ${amount}, ${armor ? 'распределённый' : 'распределённые'} случайным образом между ${splitTargetText(e.target)}${armor?.max === undefined ? '' : ` (не больше ${armor.max})`}`;
+    if (e.split) return `Нанесите ${amount}, ${armor || targetStat ? 'распределённый' : 'распределённые'} случайным образом между ${splitTargetText(e.target)}${armor?.max === undefined ? '' : ` (не больше ${armor.max})`}`;
     let to = target(e.target, ctx);
     if (ctx.delayed && typeof e.target !== 'string' && e.target.type === 'all' && e.target.filter.kind === 'character'
         && e.target.filter.side === 'enemy' && e.target.filter.status === 'frozen'
         && Object.keys(e.target.filter).length === 3) to = 'каждому замороженному врагу';
+    if (targetStat) return `Нанесите ${amount}, ${to}`;
     return armor ? `Нанесите ${to} ${amount}${armor.max === undefined ? '' : ` (не больше ${armor.max})`}`
       : ctx.pronoun && typeof e.target !== 'string' && e.target.type === 'chosen'
         ? `Нанесите ${to} ${amount}` : `Нанесите ${amount} ${to}`;
