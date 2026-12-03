@@ -20,7 +20,8 @@ export function planTurn(state: MatchState, catalog: CardCatalog, player: Player
   let best: Node | undefined;
   let calls = 0;
   // Discover keeps v1's one-step comparison of every option, without planning beyond it.
-  const choosing = actions.every((action) => action.type === 'choose');
+  const choosing = state.pendingChoices[0]?.kind === 'discover'
+    && actions.every((action) => action.type === 'choose');
   for (let depth = 0; depth < (choosing ? 1 : maxDepth); depth++) {
     const next: Node[] = [];
     for (const node of beam) {
@@ -34,8 +35,11 @@ export function planTurn(state: MatchState, catalog: CardCatalog, player: Player
         const child: Node = { state: result.state, first: node.first ?? action, score: score(result.state) };
         if (!best || child.score > best.score) best = child;
         if (child.score === Infinity) return child.first!;
-        if (action.type !== 'endTurn' && result.state.winner === null
-          && result.state.activePlayer === player) next.push(child);
+        // endTurn may pause on chooseOne before the engine completes the turn.
+        const pending = result.state.pendingChoices[0];
+        if (result.state.winner === null && result.state.activePlayer === player
+          && (action.type !== 'endTurn' || pending?.kind === 'chooseOne')
+          && (!pending || pending.player === player)) next.push(child);
       }
     }
     // Stable sort preserves candidate order for equal scores (including infinities).
