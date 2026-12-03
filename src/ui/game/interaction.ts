@@ -47,7 +47,8 @@ function selectOrAct(selection: Selection, actions: readonly Action[]): Interact
   }
   return { selection };
 }
-export function click(selection: Selection, input: Click, actions: readonly Action[]): InteractionResult {
+export function click(selection: Selection, input: Click, actions: readonly Action[], button = 0): InteractionResult {
+  if (button !== 0) return { selection };
   if (input.kind === 'cancel') return { selection: idle };
   if (input.kind === 'card') {
     if (selection.kind === 'card' && selection.instanceId === input.instanceId) return { selection: idle };

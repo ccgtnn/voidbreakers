@@ -47,6 +47,15 @@ export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduce
           : [{ transform: 'scaleY(0)', opacity: 0 }, { transform: 'scaleY(1)', opacity: .8, offset: .5 },
             { transform: 'scaleY(1.1)', opacity: 0 }], duration);
       }
+      effect.querySelectorAll<HTMLElement>('.mechanic-shard').forEach((particle, i) => {
+        const half = effect.querySelector<HTMLElement>('[data-wave-player]');
+        if (!half) return;
+        place(particle, parseFloat(half.style.left) + (i + 1) * parseFloat(half.style.width) / 7,
+          parseFloat(half.style.top) + parseFloat(half.style.height) / 2, number('--mechanic-projectile-size'), number('--mechanic-projectile-size'));
+        const lift = item.element === 'heal' ? -number('--mechanic-shard-travel') : number('--mechanic-shard-travel');
+        play(particle, [{ transform: 'translateY(0) scale(.4)', opacity: 0 }, { opacity: 1, offset: .4 },
+          { transform: `translateY(${reduced ? 0 : lift}px) scale(1.5)`, opacity: 0 }], duration);
+      });
       continue;
     }
     const ref = animationTarget(item);
@@ -100,14 +109,14 @@ export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduce
       const flash = effect.querySelector<HTMLElement>('.mechanic-burn-flash');
       if (flash) play(flash, [{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1, offset: .65 }, { opacity: 0 }], duration, delay);
     }
-    if (['thaw', 'shieldPop', 'weaponBreak', 'burn', 'smoke'].includes(item.kind)) {
+    if (['thaw', 'shieldPop', 'weaponBreak', 'burn', 'smoke', 'projectile'].includes(item.kind)) {
       const shards = effect.querySelectorAll<HTMLElement>('.mechanic-shard');
       shards.forEach((shard, shardIndex) => {
         const angle = shardIndex / shards.length * Math.PI * 2;
         const distance = reduced ? 0 : number('--mechanic-shard-travel');
         play(shard, [{ transform: 'translate(0,0) rotate(0deg)', opacity: 0 },
           { transform: `translate(${Math.cos(angle) * distance * .5}px,${Math.sin(angle) * distance * .5}px) rotate(30deg)`, opacity: 1, offset: .35 },
-          { transform: `translate(${Math.cos(angle) * distance}px,${Math.sin(angle) * distance + distance}px) rotate(70deg)`, opacity: 0 }], duration, delay);
+          { transform: `translate(${Math.cos(angle) * distance}px,${item.kind === 'projectile' && item.element === 'heal' ? -distance : Math.sin(angle) * distance + distance}px) rotate(70deg)`, opacity: 0 }], duration, delay);
       });
     }
   }

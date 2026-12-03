@@ -36,7 +36,7 @@ const powerAvailable = computed(() => props.side === 'player' && available.value
       </template>
     </Slot>
     <button class="hero-character character-button" :class="[characterClasses(character), impactClasses(character)]" :data-character="characterKey(character)" :data-input="JSON.stringify({ kind: 'character', ref: character })" :aria-label="hero.name"
-      @click.stop="input({ kind: 'character', ref: character })">
+      @click.left.stop="input({ kind: 'character', ref: character })">
       <img class="hero-portrait" v-bind="{ src: artUrl(hero.id) }" :alt="hero.name">
       <span v-if="statuses.frozen" class="token-ice" aria-hidden="true" />
       <span v-if="statuses.divineShield" class="token-shield" aria-hidden="true" />
@@ -50,7 +50,7 @@ const powerAvailable = computed(() => props.side === 'player' && available.value
     <Slot kind="power" :data-power="playerId" :class="{ 'power-dim': !powerAvailable, 'power-ready': powerAvailable,
       'selected-power': side === 'player' && selection.kind === 'heroPower' }">
       <button v-if="details.power" class="power-button" :disabled="!powerAvailable"
-        :data-input="JSON.stringify({ kind: 'heroPower' })" :aria-label="`${details.power.name}, стоимость ${details.cost}`" @click.stop="input({ kind: 'heroPower' })">
+        :data-input="JSON.stringify({ kind: 'heroPower' })" :aria-label="`${details.power.name}, стоимость ${details.cost}`" @click.left.stop="input({ kind: 'heroPower' })">
         <CardArt :card-id="details.power.id" :symbol="'✦'" />
         <strong class="power-cost">{{ details.cost }}</strong>
       </button>

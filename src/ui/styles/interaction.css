@@ -44,15 +44,20 @@
   content: '';
   position: absolute;
   inset: var(--zero) calc((var(--control-gap-hit) - var(--control-gap-width)) / 2);
-  background: var(--control-friendly);
-  box-shadow: var(--control-ready-glow);
+  background: var(--control-gap-fill);
+  box-shadow: var(--control-gap-glow);
+  filter: blur(var(--control-gap-blur));
+  animation: gap-pulse var(--control-gap-time) ease-in-out infinite alternate;
   border-radius: var(--card-radius);
 }
 .final-gap { left: calc(var(--full-size) + var(--token-gap) / 2 - var(--control-gap-hit) / 2); }
 .board-row.empty { min-width: var(--control-gap-hit); min-height: var(--token-height); }
 .board-row.empty .final-gap { left: calc(var(--half-size) - var(--control-gap-hit) / 2); }
 .character-numbers { position: absolute; inset: var(--zero); pointer-events: none; z-index: var(--control-number-layer); }
+@keyframes gap-pulse { to { opacity: var(--control-gap-opacity); } }
 @keyframes target-pulse { to { opacity: var(--control-pulse-opacity); } }
 @media (prefers-reduced-motion: reduce) {
-  .legal-target::after { animation: none; }
+  .legal-target::after, .position-gap::after { animation: none; }
 }
+
+@media (hover: hover) { .hand-row .hand-card:not(.selected):hover { transform: translateY(var(--control-card-lift)); } }

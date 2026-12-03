@@ -1,3 +1,4 @@
+import type { AnimationContext } from './castSteps';
 import { computed, shallowReadonly, shallowRef } from 'vue';
 import type { MatchEvent, MatchState } from '../../engine/index';
 import { buildAnimationQueue, type AnimationItem, type AnimationStep } from './animationQueue';
@@ -24,11 +25,11 @@ export function createAnimationPlayback(initial: MatchState) {
     if (!step.value) { finish(); return; }
     timer = setTimeout(advance, step.value.duration);
   }
-  function start(before: MatchState, next: MatchState, events: readonly MatchEvent[], reduced = false) {
+  function start(before: MatchState, next: MatchState, events: readonly MatchEvent[], reduced = false, context: AnimationContext = {}) {
     clearTimeout(timer); clearTimeout(endTimer);
     after = next;
     shown.value = before; step.value = undefined; completed.value = [];
-    queue = buildAnimationQueue(events, reduced); index = 0;
+    queue = buildAnimationQueue(events, reduced, { ...context, before, after: next }); index = 0;
     deadline = Date.now() + queue.reduce((sum, s) => sum + s.duration, 0);
     if (queue.length) endTimer = setTimeout(finish, deadline - Date.now());
     advance();

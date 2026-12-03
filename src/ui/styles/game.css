@@ -24,7 +24,7 @@
 .game-overlay h1 { margin: var(--zero); font-size: var(--choice-heading-size); }
 .choice-overlay {
   gap: var(--choice-stack-gap);
-  padding: var(--choice-padding);
+  padding: var(--choice-padding) var(--choice-edge-inset);
 }
 .choice-overlay h1 {
   flex: none;

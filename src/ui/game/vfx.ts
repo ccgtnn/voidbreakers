@@ -1,0 +1,18 @@
+import type { CardDef } from '../../effects/index';
+
+export type SpellElement = 'frost' | 'arcane' | 'fire' | 'heal' | 'armor' | 'physical' | 'shadow';
+export type EntranceKind = 'default' | 'legendary' | `personal:${string}`;
+/** Reserved for authored card entrances; no per-card entrance overrides yet. */
+export const PERSONAL_ENTRANCES: Readonly<Partial<Record<string, EntranceKind>>> = {};
+export const SPELL_ELEMENTS: Readonly<Partial<Record<string, SpellElement>>> = {
+  'warrior-01': 'armor', 'warrior-02': 'armor', 'warrior-03': 'physical',
+  'warrior-05': 'physical', 'warrior-06': 'armor', 'warrior-08': 'armor', 'warrior-12': 'physical',
+  'mage-01': 'arcane', 'mage-02': 'frost', 'mage-03': 'arcane', 'mage-06': 'frost',
+  'mage-07': 'frost', 'mage-08': 'arcane', 'mage-09': 'arcane', 'mage-10': 'frost',
+  'mage-11': 'frost', 'mage-13': 'arcane', 'mage-14': 'frost', coin: 'arcane',
+};
+export const CLASS_ELEMENTS = { mage: 'arcane', warrior: 'physical', neutral: 'arcane' } as const;
+export const entranceKind = (card: Pick<CardDef, 'id' | 'rarity'>): EntranceKind =>
+  PERSONAL_ENTRANCES[card.id] ?? (card.rarity === 'legendary' ? 'legendary' : 'default');
+export const spellElement = (card: Pick<CardDef, 'id' | 'class'>): SpellElement =>
+  SPELL_ELEMENTS[card.id] ?? CLASS_ELEMENTS[card.class];

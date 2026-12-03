@@ -1,6 +1,6 @@
 :root {
-  --game-overlay-layer: 80;
-  --game-toast-layer: 90;
+  --game-overlay-layer: 200;
+  --game-toast-layer: 210;
   --game-overlay-fill: #100c1b;
   --game-text: #edf2f5;
   --bot-turn-label-gap: 52px;
@@ -17,6 +17,8 @@
   --game-armor-color: #a3a8b1;
   --game-replace-color: #ff6565;
   --choice-padding: 40px;
+  --choice-edge-ratio: 0;
+  --choice-height-ratio: 1;
   --choice-stack-gap: 24px;
   --choice-heading-height: 52px;
   --choice-button-height: 56px;
@@ -46,8 +48,13 @@
   --control-pulse-time: .6s;
   --control-pulse-opacity: .35;
   --control-gap-top: 10%;
-  --control-gap-hit: 28px;
-  --control-gap-width: 6px;
+  --control-gap-hit: 84px;
+  --control-gap-width: 18px;
+  --control-gap-fill: #b6ff3b55;
+  --control-gap-glow: 0 0 18px 8px #b6ff3b33;
+  --control-gap-blur: 4px;
+  --control-gap-opacity: .45;
+  --control-gap-time: 1.4s;
   --control-gap-height: calc(var(--token-height) * .8);
   --control-number-layer: 6;
   --hero-badge-size: 46px;
@@ -76,7 +83,10 @@
 }
 
 [data-layout='desktop'] {
-  --choice-heading-size: 36px;
+  --choice-height-ratio: .52;
+  --choice-edge-ratio: .06;
+  --choice-heading-height: 80px;
+  --choice-heading-size: 56px;
   --choice-gap: 20px;
 }
 [data-layout='phone'] {
@@ -91,9 +101,10 @@
 
 /* Resolve here so the overlay's card count and optional footer are included. */
 .choice-overlay {
+  --choice-edge-inset: max(var(--choice-padding), calc(var(--scene-width) * var(--choice-edge-ratio)));
   --choice-available-height: calc(var(--scene-height) - var(--choice-padding) * 2 - var(--choice-heading-height) - var(--choice-button-height) - var(--choice-stack-gap) * var(--choice-stack-gaps));
-  --choice-available-width: calc(var(--scene-width) - var(--choice-padding) * 2 - var(--choice-gap) * (var(--choice-count) - 1));
-  --choice-card-scale: min(calc(var(--choice-available-height) / var(--card-height-logical)), calc(var(--choice-available-width) / (var(--card-width-logical) * var(--choice-count))));
+  --choice-available-width: calc(var(--scene-width) - var(--choice-edge-inset) * 2 - var(--choice-gap) * (var(--choice-count) - 1));
+  --choice-card-scale: min(calc(var(--scene-height) * var(--choice-height-ratio) / var(--card-height-logical)), calc(var(--choice-available-height) / var(--card-height-logical)), calc(var(--choice-available-width) / (var(--card-width-logical) * var(--choice-count))));
   --choice-card-height: calc(var(--card-height-logical) * var(--choice-card-scale));
   --choice-card-width: calc(var(--card-width-logical) * var(--choice-card-scale));
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CastEffects from './CastEffects.vue';
 import MechanicEffects from './MechanicEffects.vue';
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { animationStep, reducedMotion } from '../game/store';
@@ -20,5 +21,5 @@ watch(animationStep, step => {
 }, { flush: 'post' });
 onBeforeUnmount(() => { generation++; stop(); });
 </script>
-<template><div ref="layer" class="animation-layer" aria-hidden="true"><MechanicEffects /></div></template>
+<template><div ref="layer" class="animation-layer" aria-hidden="true"><MechanicEffects /><CastEffects /></div></template>
 <style src="../styles/animations.css" />

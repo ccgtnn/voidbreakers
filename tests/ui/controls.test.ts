@@ -24,3 +24,20 @@ it.each(['handoff', 'bot'])('ignores card and character input during %s without 
   expect(act).not.toHaveBeenCalled();
   scope.stop();
 });
+
+it('secondary clicks preserve idle, while a dragged card retains its landing point through target selection', () => {
+  const target = { kind: 'hero' as const, player: 1 as const };
+  const action = { type: 'playCard' as const, player: 0 as const, instanceId: 8, position: 0, target };
+  vi.spyOn(store.actions, 'value', 'get').mockReturnValue([action]);
+  const act = vi.spyOn(store, 'act').mockReturnValue(true);
+  const scope = effectScope(), controls = scope.run(() => createControls(ref(false)))!;
+  controls.input({ kind: 'card', instanceId: 8 }, 2);
+  expect(controls.selection.value).toEqual({ kind: 'idle' });
+  expect(controls.available.value.positions).toEqual([]);
+  expect(act).not.toHaveBeenCalled();
+  controls.input({ kind: 'card', instanceId: 8 });
+  controls.apply({ selection: { kind: 'card', instanceId: 8, position: 0 } }, { x: 620, y: 570 });
+  controls.input({ kind: 'character', ref: target });
+  expect(act).toHaveBeenCalledWith(action, 'player', { instanceId: 8, x: 620, y: 570 });
+  scope.stop();
+});

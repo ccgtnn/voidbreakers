@@ -29,12 +29,12 @@ function sleeping(instanceId: number) {
       <div v-for="{ entry, position, dying } in rows" :key="entry.instanceId" class="board-character" :data-token="entry.instanceId" :class="{ 'death-playing': dying, 'drag-before': side === 'player' && dropPosition !== undefined && position < dropPosition,
           'drag-after': side === 'player' && dropPosition !== undefined && position >= dropPosition }">
         <button v-if="!dying && side === 'player' && available.positions.includes(position)" class="position-gap"
-          :data-input="JSON.stringify({ kind: 'position', position })" :data-position="position" :aria-label="`Позиция ${position + 1}`" @click.stop="input({ kind: 'position', position })" />
+          :data-input="JSON.stringify({ kind: 'position', position })" :data-position="position" :aria-label="`Позиция ${position + 1}`" @click.left.stop="input({ kind: 'position', position })" />
         <button class="character-button" :disabled="dying" :class="[characterClasses({ kind: 'minion', player, instanceId: entry.instanceId }), impactClasses({ kind: 'minion', player, instanceId: entry.instanceId })]"
           :data-character="characterKey({ kind: 'minion', player, instanceId: entry.instanceId })"
           :data-preview-id="entry.card.id"
           :data-input="JSON.stringify({ kind: 'character', ref: { kind: 'minion', player, instanceId: entry.instanceId } })"
-          :aria-label="entry.card.name" @click.stop="input({ kind: 'character', ref: { kind: 'minion', player, instanceId: entry.instanceId } })">
+          :aria-label="entry.card.name" @click.left.stop="input({ kind: 'character', ref: { kind: 'minion', player, instanceId: entry.instanceId } })">
           <MinionToken v-bind="entry" :sleeping="!dying && !entry.frozen && sleeping(entry.instanceId)"
             :overlay-health="impactDisplay({ kind: 'minion', player, instanceId: entry.instanceId })?.health"
             :damaged="impactDisplay({ kind: 'minion', player, instanceId: entry.instanceId })?.damaged ?? entry.damaged" />
@@ -43,7 +43,7 @@ function sleeping(instanceId: number) {
         </button>
       </div>
     <button v-if="side === 'player' && available.positions.includes(minions.length)" class="position-gap final-gap"
-      :data-input="JSON.stringify({ kind: 'position', position: minions.length })" :data-position="minions.length" :aria-label="`Позиция ${minions.length + 1}`" @click.stop="input({ kind: 'position', position: minions.length })" />
+      :data-input="JSON.stringify({ kind: 'position', position: minions.length })" :data-position="minions.length" :aria-label="`Позиция ${minions.length + 1}`" @click.left.stop="input({ kind: 'position', position: minions.length })" />
   </section>
 </template>
 

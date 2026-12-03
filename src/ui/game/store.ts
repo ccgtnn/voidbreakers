@@ -1,3 +1,4 @@
+import type { PlayOrigin } from './castSteps';
 import { computed, shallowReadonly, shallowRef } from 'vue';
 import { getDeck, getHero } from '../../content/index';
 import { createMatchState, dispatch, legalActions, type Action, type MatchEvent,
@@ -51,12 +52,12 @@ const runner = createBotRunner({
 });
 
 export function act(action: Action, source: 'bot'): BotActResult;
-export function act(action: Action, source?: 'player'): boolean;
-export function act(action: Action, source: 'player' | 'bot' = 'player'): boolean | BotActResult {
-  const result = attempt(action, source);
+export function act(action: Action, source?: 'player', origin?: PlayOrigin): boolean;
+export function act(action: Action, source: 'player' | 'bot' = 'player', origin?: PlayOrigin): boolean | BotActResult {
+  const result = attempt(action, source, origin);
   return source === 'bot' ? result : result === 'applied';
 }
-function attempt(action: Action, source: 'player' | 'bot'): BotActResult {
+function attempt(action: Action, source: 'player' | 'bot', origin?: PlayOrigin): BotActResult {
   if (selectedMode.value === null || failedBot.value) return 'inactive';
   if (animationBusy.value) return 'busy';
   if (botSide.value !== null) {
@@ -64,10 +65,10 @@ function attempt(action: Action, source: 'player' | 'bot'): BotActResult {
     if (source === 'bot' && (!needsBot(current.value, botSide.value) || !('player' in action)
       || action.player !== botSide.value)) return 'inactive';
   }
-  return apply(action) ? 'applied' : 'rejected';
+  return apply(action, origin) ? 'applied' : 'rejected';
 }
 
-function apply(action: Action): boolean {
+function apply(action: Action, origin?: PlayOrigin): boolean {
   const result = dispatch(current.value, action, catalog);
   clearTimeout(errorTimer);
   error.value = result.error;
@@ -75,7 +76,7 @@ function apply(action: Action): boolean {
     errorTimer = setTimeout(() => { error.value = undefined; }, 2000);
     return false;
   }
-  playback.start(current.value, result.state, result.events, reducedMotion());
+  playback.start(current.value, result.state, result.events, reducedMotion(), { viewer: viewer.value, bot: botSide.value, ...(origin ? { origin } : {}) });
   current.value = result.state;
   events.value = result.events;
   recent.value = [...recent.value, ...result.events].slice(-5);
