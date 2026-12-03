@@ -14,6 +14,7 @@ export interface EffectApi {
   gainArmor(player: PlayerId, amount: number): void;
   loseArmor(player: PlayerId, amount: number): void;
   draw(player: PlayerId, count: number): void;
+  discardRandom(player: PlayerId, count: number): void;
   discover?(player: PlayerId, pool: DiscoverPool, then: Effect[], context: EffectContext): void;
   destroy(target: EntityRef): void;
   addModifier(target: EntityRef, stat: StatName, op: StatOp, value: number,

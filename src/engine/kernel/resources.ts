@@ -11,7 +11,7 @@ import type { KernelContext } from './context';
 import { quantity } from './context';
 
 export function resourceOperations({ state, catalog, events, deferWinner }: KernelContext): Pick<EffectApi,
-  'random' | 'getArmor' | 'gainArmor' | 'loseArmor' | 'draw' | 'equipWeapon' | 'transform'
+  'random' | 'getArmor' | 'gainArmor' | 'loseArmor' | 'draw' | 'discardRandom' | 'equipWeapon' | 'transform'
   | 'summon' | 'summonFromPool' | 'createCard' | 'destroyWeapon' | 'counter'> {
   const summon: EffectApi['summon'] = (player, cardId) => {
     const owner = state.players[player];
@@ -41,6 +41,17 @@ export function resourceOperations({ state, catalog, events, deferWinner }: Kern
     },
     draw(player, count) {
       if (state.players[player]) drawCards(state, player, quantity(count), events, !deferWinner);
+    },
+    discardRandom(player, count) {
+      const owner = state.players[player];
+      if (!owner) return;
+      const total = Math.min(quantity(count), owner.hand.length);
+      for (let discarded = 0; discarded < total; discarded++) {
+        const index = Math.floor(nextRandom(state.rng) * owner.hand.length);
+        const card = owner.hand.splice(index, 1)[0]!;
+        owner.graveyard.push(card);
+        events.push({ type: 'cardDiscarded', player, card: structuredClone(card) });
+      }
     },
     equipWeapon(player, cardId) {
       const card = catalog.get(cardId);

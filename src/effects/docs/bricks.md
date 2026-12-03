@@ -1,6 +1,6 @@
 # Кирпичики, значения и EffectApi
 
-Кирпичики: damage/heal, gainArmor/loseArmor, draw, destroy, modifyStat, addKeyword, addStatus/removeStatus, transform, summon, equipWeapon, createCard, destroyWeapon, if, addTrigger, discover.
+Кирпичики: damage/heal, gainArmor/loseArmor, draw, discard, destroy, modifyStat, addKeyword, addStatus/removeStatus, transform, summon, equipWeapon, createCard, destroyWeapon, if, addTrigger, discover.
 
 Value: число, armor (multiplier → округление вниз → max), count (число уникальных целей × multiplier, затем max; multiplier по умолчанию 1, без округления), counter (имя определяет счётчик матча/хода). Значения вычисляются перед каждым кирпичиком; if проверяет chosenTarget → eventTarget → source; counterAtLeast — свой счётчик.
 
@@ -18,3 +18,5 @@ Condition countAtLeast {filter, value} считает уникальные су�
 
 CardDef.overload — целое неотрицательное число кристаллов на следующий ход владельца. Накопление и блокировка — engine.
 transform {target, cardId} вызывает api.transform для разрешённых целей. summon {pool, count?, distinct?} вызывает api.summonFromPool для каждого призыва; count по умолчанию 1, случайность и проверка стола — engine. С lookup validateCard требует существующий minion для transform.cardId и каждого id summon.pool, в том числе во вложенных списках.
+
+03.12.2026 — сброс выбирает случайные карты из руки владельца эффекта. `discard {count: Value, random: true}` вычисляет количество один раз и вызывает `api.discardRandom`. Для 1 и 2 текст — «Сбросьте случайную карту.» и «Сбросьте две случайные карты.».
