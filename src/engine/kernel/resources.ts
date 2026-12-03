@@ -1,6 +1,7 @@
 import type { EffectApi } from '../../effects/index';
 import { nextRandom } from '../../shared/index';
 import { destroyWeapon } from '../deaths';
+import { equipWeapon } from '../weapons';
 import { drawCards } from '../draw';
 import { createCardInstance, createMinion } from '../entities/create';
 import { getStat } from '../stats';
@@ -8,7 +9,7 @@ import type { KernelContext } from './context';
 import { quantity } from './context';
 
 export function resourceOperations({ state, catalog, events, deferWinner }: KernelContext): Pick<EffectApi,
-  'random' | 'getArmor' | 'gainArmor' | 'loseArmor' | 'draw' | 'summon' | 'createCard' | 'destroyWeapon' | 'counter'> {
+  'random' | 'getArmor' | 'gainArmor' | 'loseArmor' | 'draw' | 'equipWeapon' | 'summon' | 'createCard' | 'destroyWeapon' | 'counter'> {
   return {
     random: () => nextRandom(state.rng),
     getArmor: (player) => state.players[player]?.hero.armor ?? 0,
@@ -28,6 +29,11 @@ export function resourceOperations({ state, catalog, events, deferWinner }: Kern
     },
     draw(player, count) {
       if (state.players[player]) drawCards(state, player, quantity(count), events, !deferWinner);
+    },
+    equipWeapon(player, cardId) {
+      const card = catalog.get(cardId);
+      if (!state.players[player] || card?.type !== 'weapon') return;
+      equipWeapon(state, player, card, createCardInstance(state.nextInstanceId++, cardId), events);
     },
     summon(player, cardId) {
       const owner = state.players[player];

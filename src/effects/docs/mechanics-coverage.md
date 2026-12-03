@@ -23,7 +23,7 @@
 | Бешенство | Новый TriggerEvent frenzy (однократно, выжил после урона); engine |
 | Резонанс | Новый TriggerEvent spellburst (одно заклинание); engine |
 | Броня | gainArmor/loseArmor; Value armor |
-| Оружие | CardType weapon, attack/durability, destroyWeapon; экипировка — engine |
+| Оружие | CardType weapon, attack/durability, equipWeapon/destroyWeapon; beforeAttack/afterAttack героя; экипировка и хрипы замены — engine |
 | Сила героя | CardType/sourceType heroPower, trigger { on: 'spell' }; requiresTarget/validTargets и текст как у заклинания, без бонуса spellDamage; Stat heroPowerCost, активация — engine |
 | Монета | modifyStat friendlyPlayer/tempMana/add/1/thisTurn |
 | Временная мана | StatName tempMana + modifyStat thisTurn; ресурс/границы — engine |

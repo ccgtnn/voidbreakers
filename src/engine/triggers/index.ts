@@ -31,6 +31,19 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
     refreshAuras(state, catalog, events);
     while (cursor < events.length && !limited) {
       const event = events[cursor++]!;
+      if (event.type === 'weaponDestroyed') {
+        const card = state.players[event.player].graveyard.find((entry) => entry.instanceId === event.instanceId);
+        const source = { kind: 'weapon' as const, player: event.player, instanceId: event.instanceId, zone: 'board' as const };
+        const abilities = [
+          ...(catalog.get(event.cardId)?.abilities ?? []).map((ability) => ({ ability, source, sourceType: 'weapon' as const })),
+          ...(card?.triggers ?? []),
+        ];
+        for (const entry of abilities) {
+          if (entry.ability.trigger.on === 'deathrattle') execute(entry.ability, {
+            player: event.player, source: entry.source, sourceType: entry.sourceType,
+          });
+        }
+      }
       const matches = triggerSources(state, catalog).flatMap((entry) => {
         const match = matchTrigger(entry, event);
         return match ? [{ entry, match }] : [];

@@ -4,6 +4,7 @@ import { filterText } from './targets';
 
 const triggerNames: Record<TriggerEvent, string> = {
   battlecry: 'Боевой клич', spell: '', deathrattle: 'Предсмертный хрип',
+  beforeAttack: 'Перед атакой',
   damaged: 'При получении урона', dealtDamage: 'После нанесения урона', afterAttack: 'После атаки',
   turnStart: 'В начале хода', turnEnd: 'В конце хода', afterSpell: 'После заклинания',
   cardDrawn: 'При взятии карты', cardPlayed: 'После розыгрыша карты',
@@ -29,6 +30,10 @@ export function triggerText(trigger: Trigger, sourceType?: CardType, next = fals
     if (trigger.on === 'damaged' && (trigger.who === 'source' || !trigger.who) && !trigger.targetKind) {
       return 'Когда это существо получает урон,';
     }
+    if (trigger.on === 'beforeAttack' && (trigger.who === 'source' || !trigger.who)) {
+      const attacker = sourceType === 'weapon' ? ' вашего героя' : '';
+      return `Перед атакой${attacker}${trigger.targetKind ? ` по ${filterText({ kind: trigger.targetKind })}` : ''}`;
+    }
     if (trigger.on === 'afterAttack' && (trigger.who === 'source' || !trigger.who)) {
       const attacker = sourceType === 'weapon' ? 'вашего героя' : 'этого существа';
       return `После атаки ${attacker}${trigger.targetKind ? ` по ${filterText({ kind: trigger.targetKind })}` : ''}`;
@@ -50,6 +55,6 @@ export function prefixEffects(trigger: Trigger, effects: string, sourceType?: Ca
   if (!effects) return '';
   const prefix = triggerText(trigger, sourceType, next);
   if (!prefix) return effects;
-  const punctuation = ['battlecry', 'deathrattle'].includes(trigger.on) || prefix.includes(' (') ? ':' : '';
+  const punctuation = (['battlecry', 'deathrattle'].includes(trigger.on) || trigger.on === 'beforeAttack' && sourceType !== 'weapon') || prefix.includes(' (') ? ':' : '';
   return `${prefix}${punctuation} ${effects.charAt(0).toLocaleLowerCase('ru')}${effects.slice(1)}`;
 }

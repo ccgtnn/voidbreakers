@@ -1,8 +1,7 @@
 import { refreshAuras } from '../auras/index';
 import { runEffects } from '../../effects/index';
 import { createMinion } from '../entities/create';
-import { createStat } from '../stats';
-import { destroyWeapon } from '../deaths';
+import { equipWeapon } from '../weapons';
 import type { PlayStage } from './context';
 
 export const announce: PlayStage = ({ state, action, card, definition, events }) => {
@@ -30,11 +29,8 @@ export const move: PlayStage = ({ state, action, card, definition, events, effec
     effect.source = { kind: 'minion', player: action.player, instanceId: card.instanceId, zone: 'board' };
     events.push({ type: 'minionSummoned', player: action.player, target: { ...effect.source }, cardId: card.cardId });
   } else if (definition.type === 'weapon') {
-    destroyWeapon(state, action.player, events);
-    owner.weapon = { ...card, stats: { attack: createStat(definition.attack ?? 0),
-      durability: createStat(definition.durability ?? 0), ...card.stats } };
+    equipWeapon(state, action.player, definition, card, events);
     effect.source = { kind: 'weapon', player: action.player, instanceId: card.instanceId, zone: 'board' };
-    events.push({ type: 'weaponEquipped', player: action.player, instanceId: card.instanceId, cardId: card.cardId });
   }
 };
 export const resolve: PlayStage = ({ state, action, card, definition, effect, events, triggers, catalog }) => {

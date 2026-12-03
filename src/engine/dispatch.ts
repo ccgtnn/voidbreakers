@@ -47,7 +47,7 @@ export function dispatch(state: MatchState, action: Action, catalog: CardCatalog
   }
   else if (action.type === 'heroPower') useHeroPower(next, action, catalog, events);
   else if (action.type === 'attack') {
-    const error = attack(next, action, catalog, events);
+    const error = attack(next, action, catalog, events, triggers);
     if (error) return { state, events: [], error };
   }
   else if (action.type === 'playCard') {

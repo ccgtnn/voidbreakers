@@ -21,6 +21,7 @@ export interface EffectApi {
   addStatus(target: EntityRef, status: StatusName, duration: Duration, source: EntityRef): void;
   removeStatus(target: EntityRef, status: StatusName): void;
   hasStatus(target: EntityRef, status: StatusName): boolean;
+  equipWeapon(player: PlayerId, cardId: string): void;
   summon(player: PlayerId, cardId: string): void;
   createCard(player: PlayerId, cardId: string, zone: 'hand' | 'deck',
     position?: CardPosition): void;
