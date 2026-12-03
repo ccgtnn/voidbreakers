@@ -15,7 +15,7 @@ thisTurn снимается в конце текущего хода у обеи�
 whileSourceAlive снимается после ухода источника с board, немота его не снимает; permanent не истекает.
 Проверяются статы hero/player/minion/weapon и карт hand/deck/graveyard, статусы hero/minion; перемещение карты не продлевает срок.
 addStatus сохраняет appliedOnTurn; removeStatus удаляет статусы; hasStatus проверяет hasProperty. frozen исключена из всех общих правил истечения.
-frozen запрещает атаку и снимается в конце хода владельца при appliedOnTurn < state.turn независимо от duration. Повторное наложение продлевает заморозку; полное снятие создаёт unfrozen { target }.
+frozen запрещает атаку и снимается независимо от duration в конце хода владельца после пропуска атаки: правила остатка атак, болезни призыва, charge/rush и событий — в [бое](combat-and-deaths.md). appliedOnTurn отличает заморозку текущего хода от прошлых; повторное наложение не отменяет пропуск текущей доступной атаки.
 
 statusGained/statusLost отражают только изменение наличия свойства (включая keywords); причины потери: expired/removed/consumed/silenced. shieldPopped/unfrozen сохранены для совместимости, врождённые свойства при призыве не дают statusGained.
 Числовые и ауровые keyword-модификаторы не испускают события статусов; пересчёт сообщает лишь об истечении обычных whileSourceAlive-статусов.

@@ -103,10 +103,11 @@ test('timing survives serialization and follows a card moving hand to board to g
   expect(state.players[0].graveyard[0]!.stats.attack!.modifiers).toEqual([]);
 });
 
-test('frozen ignores generic duration expiration and retains its existing thaw rule', () => {
+test('frozen after a spent attack ignores generic duration expiration', () => {
   for (const duration of ['thisTurn', 'nextTurn', { turns: 1 }, 'whileSourceAlive', 'permanent'] as Duration[]) {
     const f = fixture();
     const source = f.summon();
+    f.state.players[0].hero.attacksThisTurn = 1;
     f.api.addStatus(hero(), 'frozen', duration, source);
     f.api.destroy(source);
     const first = end(f.state);
