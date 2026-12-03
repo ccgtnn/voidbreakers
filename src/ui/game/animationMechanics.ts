@@ -7,6 +7,7 @@ export type StatusKind = 'freeze' | 'thaw' | 'shieldPop' | 'shieldGain' | 'smoke
 export type MechanicItem =
   | { kind: StatusKind; event: StatusEvent }
   | { kind: 'draw' | 'burn'; event: Extract<MatchEvent, { type: 'cardDrawn' | 'cardBurned' }>; delay: number }
+  | { kind: 'transform'; event: Extract<MatchEvent, { type: 'minionTransformed' }> }
   | { kind: 'fatigue'; event: Extract<MatchEvent, { type: 'fatigueDamage' }> }
   | { kind: 'projectile'; element: SpellElement; event: Extract<MatchEvent, { type: 'cardPlayed' }> }
   | { kind: 'wave'; element: SpellElement; event: Extract<MatchEvent, { type: 'cardPlayed' }>; players: number[] }
@@ -37,6 +38,7 @@ export function mechanicItem(event: MatchEvent, following: readonly MatchEvent[]
     case 'statusGained': case 'statusLost': return { kind: statusKind(event), event };
     case 'cardDrawn': return { kind: 'draw', event, delay: 0 };
     case 'cardBurned': return { kind: 'burn', event, delay: 0 };
+    case 'minionTransformed': return { kind: 'transform', event };
     case 'fatigueDamage': return { kind: 'fatigue', event };
     case 'heroPowerUsed': return { kind: 'power', event };
     case 'armorGained': return event.amount > 0 ? { kind: 'armor', event } : undefined;

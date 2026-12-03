@@ -42,7 +42,7 @@ export function buildAnimationQueue(events: readonly MatchEvent[], reduced = fal
     const flight = visual.kind === 'draw' || visual.kind === 'burn';
     const landing = visual.kind === 'summon' && (visual.played || previous?.items.some(i => i.kind === 'summon' && i.played));
     const repeatedArmor = visual.kind === 'armorHit' && previous?.items.some(i => i.kind === 'armorHit' && i.event.player === visual.event.player);
-    if (previous && !landing && !repeatedArmor && visual.kind !== 'castShow'
+    if (previous && !landing && !repeatedArmor && visual.kind !== 'castShow' && visual.kind !== 'transform'
       && (previous.kind === visual.kind || (flight && ['draw', 'burn'].includes(previous.kind)))) {
       if (visual.kind === 'draw' || visual.kind === 'burn') visual.delay = previous.items.length * ANIMATION_MS.drawStagger * factor;
       previous.duration = Math.max(previous.duration, duration + ('delay' in visual ? visual.delay : 0));
@@ -72,7 +72,7 @@ export function animationTarget(item: AnimationItem): EntityRef {
     case 'attack': return item.event.attacker;
     case 'impact': return item.event.type === 'heroDamaged' ? { kind: 'hero', player: item.event.player } : item.event.target;
     case 'death': return { kind: 'minion', player: item.event.player, instanceId: item.event.instanceId };
-    case 'summon': return item.event.target;
+    case 'summon': case 'transform': return item.event.target;
     case 'armorHit': case 'castShow': return castTarget(item);
     default:
       if ('status' in item.event) return item.event.target;

@@ -1,7 +1,7 @@
 // Milliseconds: mechanics, flight staggering and idle sleep share the same motion factor.
 export const ANIMATION_MS = {
   freeze: 300, thaw: 250, shieldPop: 300, shieldGain: 250, smoke: 250, taunt: 250,
-  statusFlash: 200, draw: 450, drawStagger: 120, burn: 600, fatigue: 250,
+  transform: 300, statusFlash: 200, draw: 450, drawStagger: 120, burn: 600, fatigue: 250,
   projectile: 350, wave: 500, power: 250, armor: 250, weaponBreak: 350, sleep: 1500,
   // Cast preview precedes travel; legendary hand landings have a longer impact window.
   castShow: 400, landing: 450, legendaryLanding: 700, armorHit: 300,

@@ -76,3 +76,5 @@
 
 .mechanic-burn-flash { position: absolute; inset: var(--zero); background: var(--mechanic-fire); }
 .token-sleep { z-index: var(--token-layer); }
+
+.mechanic-transform { background: var(--transform-flash-fill); }
