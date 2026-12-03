@@ -45,7 +45,15 @@
   background: var(--hero-armor-fill);
   clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%);
 }
-.power-button { width: var(--full-size); height: var(--full-size); }
+.hero-slot.power { overflow: visible; }
+.power-button {
+  width: var(--full-size);
+  height: var(--full-size);
+  border-radius: var(--oval-radius);
+}
+.power-button .card-art, .power-button .card-art img { border-radius: var(--oval-radius); }
+.power-button .card-art img { object-position: center; }
+.power-dim .card-art { filter: var(--power-art-dim); }
 .power-cost {
   position: absolute;
   right: var(--zero);
