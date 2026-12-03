@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { artUrl, statColor } from '../../src/ui/cards/presentation';
+import { getHero, heroes, powerCards } from '../../src/content/index';
+import { artUrl, faction, statColor } from '../../src/ui/cards/presentation';
 
 const base = import.meta.env.BASE_URL;
 describe('art URLs respect the deployment base', () => {
@@ -7,8 +8,8 @@ describe('art URLs respect the deployment base', () => {
     const [faction, number] = id.split('-');
     expect(artUrl(id)).toBe(`${base}art/cards/${faction}/${number}.webp`);
   });
-  it.each(['virgil', 'soladris'])('maps hero %s', (id) => {
-    expect(artUrl(id)).toBe(`${base}art/heroes/${id}.webp`);
+  it.each(heroes)('maps hero $id to its public art path', ({ id, art }) => {
+    expect(artUrl(id)).toBe(`${base}art/heroes/${art}.webp`);
   });
   it.each(['power-virgil', 'power-soladris', 'power-unknown', 'power-future-hero'])('maps hero power %s', (id) => {
     expect(artUrl(id)).toBe(`${base}art/powers/${id}.webp`);
@@ -25,4 +26,10 @@ describe('stat colors compare displayed values with the base', () => {
   ] as const)('%i compared with %i is %s', (value, baseValue, color) => {
     expect(statColor(value, baseValue)).toBe(color);
   });
+});
+
+it('uses the Protectorate palette for Kael and paladin cards', () => {
+  const kael = getHero('kael')!;
+  expect(faction(kael)).toBe('protectorate');
+  expect(faction(powerCards.find(card => card.id === kael.powerCardId)!)).toBe('protectorate');
 });

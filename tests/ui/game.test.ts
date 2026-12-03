@@ -97,7 +97,8 @@ describe('minion and hand projections', () => {
   it('uses class instead of ID prefix, including service cards', () => {
     const card = catalog.get('warrior-01')!;
     expect(faction({ ...card, id: 'mage-01', class: 'warrior' })).toBe('warrior');
-    expect(faction({ ...card, id: 'warrior-service', class: 'neutral' })).toBe('neutral');
+    const neutral = catalog.get('neutral-01')!;
+    expect(faction({ ...neutral, id: 'warrior-service' })).toBe('neutral');
     expect(faction({ ...card, id: 'service', class: 'mage' })).toBe('mage');
   });
 });

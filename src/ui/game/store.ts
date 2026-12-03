@@ -1,7 +1,8 @@
 import { turnExpired } from './turnTimerState';
 import type { PlayOrigin } from './castSteps';
-import { computed, shallowReadonly, shallowRef } from 'vue';
-import { getDeck, getHero } from '../../content/index';
+import { computed, shallowReactive, shallowReadonly, shallowRef } from 'vue';
+import { getHero, heroes as contentHeroes, type HeroDef } from '../../content/index';
+import { getStarterDeck, type MatchPicks } from './heroSelection';
 import { createMatchState, dispatch, legalActions, type Action, type MatchEvent,
   type MatchState, type PlayerId } from '../../engine/index';
 import { catalog } from './catalog';
@@ -10,8 +11,9 @@ import { createAnimationPlayback } from './animationPlayback';
 import { choiceEntrance, choiceKey } from './structureSteps';
 import { createBotRunner, needsBot, type BotActResult } from './botRunner';
 
-export const decks = [getDeck('starter-virgil')!, getDeck('starter-soladris')!] as const;
-export const heroes = decks.map(deck => getHero(deck.hero)!);
+const defaultHeroes = [getHero('virgil')!, getHero('soladris')!] as const;
+const activeHeroes = shallowReactive<[HeroDef, HeroDef]>([...defaultHeroes]);
+export const heroes = shallowReadonly(activeHeroes);
 export type MatchMode = 'bot' | 'hot-seat';
 const selectedMode = shallowRef<MatchMode | null>(null);
 const botSide = shallowRef<PlayerId | null>(null);
@@ -124,13 +126,34 @@ function reset() {
   presentedChoices.clear();
 }
 
-export function newMatch(nextMode: MatchMode) {
+export function newMatch(nextMode: MatchMode, picks?: MatchPicks, random = Math.random) {
+  if (!picks) {
+    startMatch(nextMode, defaultHeroes);
+    return;
+  }
+  const player = getHero(picks.player);
+  const opponent = picks.opponent === null && nextMode === 'bot'
+    ? contentHeroes[Math.floor(random() * contentHeroes.length)]
+    : getHero(picks.opponent ?? '');
+  if (!player || !opponent) throw new Error('Не удалось определить героев матча');
+  startMatch(nextMode, nextMode === 'bot' ? [opponent, player] : [player, opponent]);
+}
+
+export function restartMatch() {
+  if (selectedMode.value !== null) startMatch(selectedMode.value, heroes);
+}
+
+function startMatch(nextMode: MatchMode, [first, second]: readonly [HeroDef, HeroDef]) {
+  const firstDeck = getStarterDeck(first.id);
+  const secondDeck = getStarterDeck(second.id);
+  if (!firstDeck || !secondDeck) throw new Error('Не найдена стартовая колода героя');
   selectedMode.value = nextMode;
   botSide.value = null;
   reset();
   botSide.value = nextMode === 'bot' ? 0 : null;
-  apply({ type: 'startMatch', seed: Date.now(), decks: [decks[0].cards, decks[1].cards],
-    heroPowers: [heroes[0]!.powerCardId, heroes[1]!.powerCardId] });
+  activeHeroes.splice(0, 2, first, second);
+  apply({ type: 'startMatch', seed: Date.now(), decks: [firstDeck.cards, secondDeck.cards],
+    heroPowers: [first.powerCardId, second.powerCardId] });
   if (nextMode === 'bot' && current.value.pendingChoices[0]?.player === viewer.value) {
     presentedChoices.add(choiceKey(current.value, viewer.value));
   }

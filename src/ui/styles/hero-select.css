@@ -1,0 +1,85 @@
+.hero-select {
+  --choice-heading-size: clamp(20px, 4vh, 32px);
+  --game-button-padding: 8px 18px;
+  --hero-select-gap: clamp(6px, 2vh, 16px);
+  --hero-select-padding: clamp(8px, 2.5vw, 24px);
+  --hero-select-card-width: clamp(184px, 25vw, 240px);
+  --hero-select-art-height: clamp(48px, 18vh, 160px);
+  --hero-select-font: 15px / 1.25 system-ui, sans-serif;
+  gap: var(--hero-select-gap);
+  padding: var(--hero-select-padding);
+  justify-content: safe center;
+  overflow: auto;
+}
+
+.hero-select-roster {
+  display: flex;
+  flex: none;
+  gap: var(--hero-select-gap);
+  width: max-content;
+  max-width: var(--full-size);
+  padding: var(--hero-select-gap);
+  overflow-x: auto;
+}
+
+.hero-select .hero-select-card {
+  display: flex;
+  flex: 0 0 var(--hero-select-card-width);
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--hero-select-gap);
+  padding: var(--hero-select-gap);
+  border-color: var(--faction-color, var(--faction-neutral));
+  background: var(--card-fill);
+  color: inherit;
+  text-align: start;
+  font: var(--hero-select-font);
+}
+
+.hero-select-card .hero-select-art {
+  --art-fallback-font: clamp(24px, 8vh, 64px);
+  flex: none;
+  height: var(--hero-select-art-height);
+  border-radius: var(--card-radius);
+  --art-position: var(--hero-art-position);
+}
+
+.hero-select-class {
+  color: color-mix(in srgb, var(--faction-color, var(--faction-neutral)), var(--game-text));
+}
+
+.hero-select-card[aria-pressed='true'] {
+  border-color: var(--gold-edge);
+  box-shadow: var(--gold-glow);
+}
+
+.hero-select-deck { margin-top: auto; }
+
+.hero-select-controls {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hero-select-gap);
+}
+
+.hero-select select {
+  max-width: var(--full-size);
+  padding-inline: var(--hero-select-gap);
+  border: var(--line-width) solid var(--steel-edge);
+  border-radius: var(--card-radius);
+  background: var(--scene-background);
+  color: inherit;
+  font: var(--hero-select-font);
+}
+
+.hero-select button, .hero-select select, .main-menu button {
+  min-width: var(--settings-touch-size);
+  min-height: var(--settings-touch-size);
+}
+
+.hero-select button:disabled {
+  opacity: var(--game-dim);
+  cursor: default;
+}

@@ -2,6 +2,7 @@
   --faction-warrior: #2563bf;
   --faction-mage: #27d8cb;
   --faction-neutral: #d9e6f2;
+  --faction-color: var(--faction-neutral);
   --art-position: 50% 35%;
   --art-fallback-fill: radial-gradient(ellipse at 50% 35%, #263449, #080c15 80%);
   --art-fallback-ink: #9cbbc9;
@@ -122,8 +123,8 @@
   --preview-shadow: 0 14px 35px #000c;
   --hero-art-position: 50% 35%;
 }
-.faction-warrior { --faction-color: var(--faction-warrior); }
-.faction-mage { --faction-color: var(--faction-mage); }
+.faction-warrior, .faction-protectorate { --faction-color: var(--faction-warrior); }
+.faction-mage, .faction-choir { --faction-color: var(--faction-mage); }
 .faction-neutral { --faction-color: var(--faction-neutral); }
 .stat-base { --stat-color: var(--stat-base); }
 .stat-increased { --stat-color: var(--stat-increased); }

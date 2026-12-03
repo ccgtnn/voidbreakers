@@ -8,7 +8,7 @@ import Hero from './Hero.vue';
 import PointerLayer from './PointerLayer.vue';
 import BoardRow from './BoardRow.vue';
 import MatchOverlays from './MatchOverlays.vue';
-import { shown as match, shownViewer as viewer, animationBusy, inputBusy, skipAnimations, actions, lastError, heroes, act, newMatch, mode, botBusy, goToMenu } from '../game/store';
+import { shown as match, shownViewer as viewer, animationBusy, inputBusy, skipAnimations, actions, lastError, heroes, act, restartMatch, mode, botBusy, goToMenu } from '../game/store';
 import { provideControls } from '../game/controls';
 import { battleSides, canEndTurn } from '../game/view';
 import HandRow from './HandRow.vue';
@@ -25,7 +25,10 @@ import { handCard } from '../game/selectors';
 const handoff = ref(mode.value === 'hot-seat');
 const { input, cancelSelection } = provideControls(handoff);
 const turnTimer = useBattleTimer(cancelSelection);
-function restart() { if (mode.value) { handoff.value = mode.value === 'hot-seat'; newMatch(mode.value); } }
+function restart() {
+  handoff.value = mode.value === 'hot-seat';
+  restartMatch();
+}
 watch(viewer, () => { handoff.value = mode.value === 'hot-seat' && match.value.winner === null; }, { flush: 'sync' });
 const sides = computed(() => battleSides(match.value, actions.value, heroes, viewer.value).map(entry => {
   const hand = structureHand(match.value, logical.value, entry.id, animationCompletedSteps.value);

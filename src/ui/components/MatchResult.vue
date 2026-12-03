@@ -14,7 +14,7 @@ const result = computed(() => resultPresentation(props.winner, shownViewer.value
     </div>
     <h1 class="result-title" role="status">{{ result.title }}</h1>
     <div v-if="buttons" class="result-buttons">
-      <button type="button" @click="$emit('restart')">Новая партия</button>
+      <button type="button" @click="$emit('restart')">Сыграть ещё</button>
       <button type="button" @click="$emit('menu')">В меню</button>
     </div>
   </div>
