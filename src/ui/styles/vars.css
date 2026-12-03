@@ -24,6 +24,16 @@
   --mana-edge: #9affee;
   --mana-off-border: #29504e;
   --mana-off: #142d30;
+  --mana-locked-edge: #ff8b91;
+  --mana-locked-fill: linear-gradient(135deg, #ae3949, #681a2a);
+  --mana-lock-color: #fff1e8;
+  --mana-lock-width: 8px;
+  --mana-lock-height: 6px;
+  --mana-lock-radius: 1px;
+  --mana-lock-shackle-width: 4px;
+  --mana-lock-shackle-height: 4px;
+  --mana-lock-stroke: 1px;
+  --mana-lock-shackle-radius: 4px 4px 0 0;
   --table-fill: linear-gradient(155deg, #30343e, #20232d 47%, #181c26 52%, #2b2d36);
   --portrait-fill: radial-gradient(ellipse at 40% 28%, #40414c, #181921 70%);
   --slot-fill: linear-gradient(135deg, #34333d, #171922);
