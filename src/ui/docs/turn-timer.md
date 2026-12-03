@@ -39,3 +39,6 @@ SettingsPanel находится в App вне масштабируемой сц
 
 Тесты tests/ui/turnTimer, turnTimeout, battleTimer, playerSettings.test.ts
 используют явное now или fake timers, без ожиданий реального времени и DOM.
+
+Стык со структурой матча проверяет battleTimerStructure.test.ts: на раздаче муллигана
+часов нет; timeout-choose проходит apply и удаляет choiceKey из presentedChoices.

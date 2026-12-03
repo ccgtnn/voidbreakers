@@ -10,10 +10,10 @@ describe('art URLs respect the deployment base', () => {
   it.each(['virgil', 'soladris'])('maps hero %s', (id) => {
     expect(artUrl(id)).toBe(`${base}art/heroes/${id}.webp`);
   });
-  it.each(['power-virgil', 'power-soladris'])('maps hero power %s', (id) => {
+  it.each(['power-virgil', 'power-soladris', 'power-unknown', 'power-future-hero'])('maps hero power %s', (id) => {
     expect(artUrl(id)).toBe(`${base}art/powers/${id}.webp`);
   });
-  it.each(['power-unknown', 'coin', '', 'warrior-1', 'other-01', '../mage-06', 'mage-06/extra'])('%s uses a fallback', (id) => {
+  it.each(['unknown', 'power-', 'power-../virgil', 'power-virgil/extra', 'coin', '', 'warrior-1', 'other-01', '../mage-06', 'mage-06/extra'])('%s uses a fallback', (id) => {
     expect(artUrl(id)).toBeUndefined();
   });
 });

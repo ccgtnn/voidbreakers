@@ -1,0 +1,89 @@
+.structure-choice { background: var(--structure-choice-fill); }
+.structure-choice .mulligan-card {
+  transform: rotate(calc(var(--choice-fan) * var(--structure-fan-angle)));
+}
+.structure-choice .mulligan-card:disabled { cursor: default; }
+.structure-choice .mulligan-confirm:disabled { opacity: var(--game-dim); cursor: default; }
+.discover-overlay .mulligan-card:not(:disabled) { transition: transform var(--structure-hover-ms) ease-out; }
+.discover-overlay .mulligan-card:not(:disabled):is(:hover, :focus-visible) {
+  transform: translateY(var(--structure-hover-lift)) rotate(calc(var(--choice-fan) * var(--structure-fan-angle)));
+}
+.structure-choice .card-back { width: var(--full-size); height: var(--full-size); }
+.structure-flight, .hero-fracture {
+  position: absolute;
+  z-index: var(--structure-flight-layer);
+  pointer-events: none;
+}
+.structure-flight { --card-scale: 1; }
+.structure-flight-card, .structure-flight .card-back { width: var(--full-size); height: var(--full-size); }
+.structure-coin {
+  position: absolute;
+  left: calc((var(--full-size) - var(--structure-coin-size)) / 2);
+  top: calc((var(--full-size) - var(--structure-coin-size)) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--structure-coin-size);
+  height: var(--structure-coin-size);
+  border: var(--structure-coin-edge) solid var(--gold-edge);
+  border-radius: var(--oval-radius);
+  background: var(--gold-fill);
+  color: var(--seam-color);
+  font-size: var(--structure-coin-font);
+  box-shadow: var(--structure-coin-shadow);
+  backface-visibility: visible;
+}
+.structure-auto-flash .structure-flight-card { opacity: var(--game-dim); }
+.structure-auto-flash { filter: drop-shadow(var(--structure-ray-glow)); }
+.hero-fracture { border-radius: var(--oval-radius); }
+.hero-crack-ray {
+  position: absolute;
+  left: var(--half-size);
+  top: var(--zero);
+  width: var(--structure-ray-width);
+  height: var(--half-size);
+  transform-origin: bottom center;
+  background: var(--structure-ray-light);
+  box-shadow: var(--structure-ray-glow);
+  clip-path: polygon(40% 0, 100% 20%, 50% 48%, 90% 70%, 50% 100%, 0 65%, 30% 40%);
+}
+.hero-fragment { position: absolute; inset: var(--zero); }
+.hero-fragment img {
+  width: var(--full-size);
+  height: var(--full-size);
+  object-fit: cover;
+  object-position: var(--hero-art-position);
+  border-radius: var(--oval-radius);
+}
+.hero-fragment:nth-child(1) { clip-path: polygon(50% 50%, 0 0, 50% 0); }
+.hero-fragment:nth-child(2) { clip-path: polygon(50% 50%, 50% 0, 100% 0); }
+.hero-fragment:nth-child(3) { clip-path: polygon(50% 50%, 100% 0, 100% 50%); }
+.hero-fragment:nth-child(4) { clip-path: polygon(50% 50%, 100% 50%, 100% 100%); }
+.hero-fragment:nth-child(5) { clip-path: polygon(50% 50%, 100% 100%, 50% 100%); }
+.hero-fragment:nth-child(6) { clip-path: polygon(50% 50%, 50% 100%, 0 100%); }
+.hero-fragment:nth-child(7) { clip-path: polygon(50% 50%, 0 100%, 0 50%); }
+.hero-fragment:nth-child(8) { clip-path: polygon(50% 50%, 0 50%, 0 0); }
+.match-result { background: var(--structure-result-fill); }
+.match-result .result-title { font-size: var(--structure-result-title); }
+.result-victory .result-title { color: var(--gold-edge); text-shadow: var(--structure-result-shadow); }
+.result-defeat .result-title { color: var(--structure-shield-edge); }
+.result-emblem { position: relative; width: var(--structure-emblem-size); height: var(--structure-emblem-size); }
+.result-victory .result-emblem { border-radius: var(--oval-radius); background: var(--gold-fill); box-shadow: var(--structure-result-shadow); }
+.result-victory .result-emblem::before {
+  content: '✦'; position: absolute; inset: var(--zero); display: grid; place-items: center;
+  font-size: var(--structure-coin-font); color: var(--gold-edge);
+}
+.result-draw .result-emblem { display: none; }
+.result-shield { position: absolute; inset: var(--zero); background: var(--structure-shield-fill); clip-path: var(--structure-shield-shape); }
+.result-shield::after { content: ''; position: absolute; inset: var(--zero); background: var(--seam-color); clip-path: var(--structure-shield-crack); }
+.result-spark {
+  position: absolute; left: var(--half-size); top: var(--half-size);
+  width: var(--structure-spark-size); height: var(--structure-spark-size);
+  background: var(--gold-edge); box-shadow: var(--structure-ray-glow); opacity: var(--control-hidden);
+}
+.result-defeat .result-spark, .result-draw .result-spark { display: none; }
+.result-buttons { display: flex; gap: var(--structure-result-gap); }
+@media (prefers-reduced-motion: reduce) {
+  .discover-overlay .mulligan-card:not(:disabled):is(:hover, :focus-visible) {
+    transform: rotate(calc(var(--choice-fan) * var(--structure-fan-angle)));
+  }
+}

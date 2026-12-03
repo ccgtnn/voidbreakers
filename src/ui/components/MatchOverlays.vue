@@ -1,68 +1,62 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { shown as match, shownViewer as viewer, animationBusy, botFailure, heroes, actions, act } from '../game/store';
+import { shown as match, shownViewer as viewer, animationBusy, animationStep, botFailure, heroes, act, reducedMotion } from '../game/store';
+import { ANIMATION_MS, motionFactor } from '../game/animationQueue';
 import { catalog } from '../game/catalog';
-import { handCard } from '../game/selectors';
 import { mulliganLabel, toggleReplacement } from '../game/mulligan';
+import { useChoicePresentation } from '../game/useChoicePresentation';
+import MatchResult from './MatchResult.vue';
 import CardView from './CardView.vue';
-defineProps<{ handoff: boolean }>();
+const props = defineProps<{ handoff: boolean }>();
 defineEmits<{ ready: []; restart: []; menu: [] }>();
 const replace = ref<number[]>([]);
 watch(viewer, () => { replace.value = []; }, { flush: 'sync' });
-const choice = computed(() => {
-  const pending = match.value.pendingChoices[0];
-  return pending?.player === viewer.value ? pending : undefined;
-});
-const hand = computed(() => match.value.players[viewer.value].hand.map(c => handCard(c, actions.value)));
-const discover = computed(() => {
-  const pending = choice.value;
-  if (pending?.kind !== 'discover') return [];
-  return actions.value.flatMap(action => action.type === 'choose'
-    ? [{ action, card: catalog.get(pending.options[action.index]!)! }] : []);
-});
+const { scene, interactive, chooseAction } = useChoicePresentation(() => props.handoff);
+const result = computed(() => animationStep.value?.kind === 'resultBanner' || animationStep.value?.kind === 'resultButtons'
+  ? animationStep.value.structure?.winner : match.value.winner);
 function finishMulligan() {
-  if (act({ type: 'mulligan', player: viewer.value, replace: replace.value })) replace.value = [];
+  if (interactive.value && act({ type: 'mulligan', player: viewer.value, replace: replace.value })) replace.value = [];
+}
+function choose(index: number, instanceId?: number) {
+  if (!interactive.value) return;
+  if (scene.value?.choice === 'mulligan' && instanceId !== undefined) replace.value = toggleReplacement(replace.value, instanceId);
+  else {
+    const action = chooseAction(index);
+    if (action) act(action);
+  }
 }
 </script>
 
 <template>
-  <template v-if="!animationBusy">
-  <div v-if="botFailure" class="game-overlay" role="dialog" aria-modal="true" aria-label="Ошибка бота">
+  <div v-if="!animationBusy && botFailure" class="game-overlay" role="dialog" aria-modal="true" aria-label="Ошибка бота">
     <h1>Бот не смог сделать ход</h1>
     <button type="button" @click="$emit('restart')">Новая партия</button>
     <button type="button" @click="$emit('menu')">В меню</button>
   </div>
-  <div v-else-if="match.winner !== null" class="game-overlay" role="dialog" aria-modal="true" aria-label="Конец матча">
-    <h1>{{ match.winner === 'draw' ? 'Ничья' : `Победа: ${heroes[match.winner]!.name}` }}</h1>
-    <button type="button" @click="$emit('restart')">Новая партия</button>
-    <button type="button" @click="$emit('menu')">В меню</button>
-  </div>
+  <MatchResult v-else-if="result !== null && result !== undefined" :winner="result"
+    :buttons="!animationBusy || animationStep?.kind === 'resultButtons'" @restart="$emit('restart')" @menu="$emit('menu')" />
   <div v-else-if="handoff" class="game-overlay" role="dialog" aria-modal="true" aria-label="Передача устройства">
     <h1>Ход: {{ heroes[viewer]!.name }}</h1>
     <button type="button" autofocus @click="$emit('ready')">Я готов</button>
   </div>
-  <div v-else-if="choice?.kind === 'mulligan'" class="game-overlay choice-overlay" role="dialog"
-    :style="{ '--choice-count': Math.max(1, hand.length) }" aria-modal="true" aria-label="Муллиган">
-    <h1>Выберите карты на замену</h1>
+  <div v-else-if="scene" class="game-overlay choice-overlay structure-choice" :class="{ 'discover-overlay': scene.choice === 'discover' }"
+    role="dialog" :style="{ '--choice-count': Math.max(1, scene.cards.length), '--structure-hover-ms': ANIMATION_MS.discoverEnter * motionFactor(reducedMotion()) + 'ms' }" aria-modal="true"
+    :aria-label="scene.choice === 'mulligan' ? 'Муллиган' : 'Раскопка'">
+    <h1>{{ scene.choice === 'mulligan' ? (scene.faceUp ? 'Выберите карты на замену' : 'Соперник выбирает стартовую руку') : 'Раскопка: выберите карту' }}</h1>
     <div class="mulligan-hand">
-      <button v-for="entry in hand" :key="entry.instanceId" type="button" class="mulligan-card"
-        :aria-label="entry.card.name" :aria-pressed="replace.includes(entry.instanceId)"
-        @click="replace = toggleReplacement(replace, entry.instanceId)">
-        <CardView :card="entry.card" :cost="entry.cost" />
-        <span v-if="replace.includes(entry.instanceId)" class="replacement-mark" aria-hidden="true">✕</span>
+      <button v-for="(entry, index) in scene.cards" :key="index" :data-choice-card="index" :style="{ '--choice-fan': index - (scene.cards.length - 1) / 2 }" type="button" class="mulligan-card"
+        :disabled="!interactive" :aria-label="scene.faceUp ? catalog.get(entry.cardId)?.name : 'Карта соперника'"
+        :aria-pressed="scene.choice === 'mulligan' && entry.instanceId !== undefined && replace.includes(entry.instanceId)"
+        @click="choose(index, entry.instanceId)">
+        <CardView v-if="scene.faceUp && catalog.has(entry.cardId)" :card="catalog.get(entry.cardId)!" />
+        <div v-else class="card-back"><span /></div>
+        <span v-if="entry.instanceId !== undefined && replace.includes(entry.instanceId)" class="replacement-mark" aria-hidden="true">✕</span>
       </button>
     </div>
-    <button type="button" class="mulligan-confirm" @click="finishMulligan">{{ mulliganLabel(replace.length) }}</button>
+    <button v-if="scene.choice === 'mulligan' && scene.faceUp" type="button" class="mulligan-confirm" :disabled="!interactive"
+      @click="finishMulligan">{{ mulliganLabel(replace.length) }}</button>
   </div>
-  <div v-else-if="choice?.kind === 'discover'" class="game-overlay choice-overlay discover-overlay" role="dialog"
-    :style="{ '--choice-count': Math.max(1, discover.length) }" aria-modal="true" aria-label="Раскопка">
-    <h1>Раскопка: выберите карту</h1>
-    <div class="mulligan-hand">
-      <button v-for="entry in discover" :key="entry.action.index" type="button" class="mulligan-card"
-        :aria-label="entry.card.name" @click="act(entry.action)"><CardView :card="entry.card" /></button>
-    </div>
-  </div>
-  </template>
 </template>
 
 <style src="../styles/game.css" />
+<style src="../styles/structure.css" />

@@ -7,6 +7,7 @@ import { createMatchState, dispatch, legalActions, type Action, type MatchEvent,
 import { catalog } from './catalog';
 import { watchingPlayer } from './selectors';
 import { createAnimationPlayback } from './animationPlayback';
+import { choiceEntrance, choiceKey } from './structureSteps';
 import { createBotRunner, needsBot, type BotActResult } from './botRunner';
 
 export const decks = [getDeck('starter-virgil')!, getDeck('starter-soladris')!] as const;
@@ -25,11 +26,23 @@ const error = shallowRef<string>();
 let errorTimer: ReturnType<typeof setTimeout> | undefined;
 export const match = shallowReadonly(current);
 const playback = createAnimationPlayback(current.value);
+const presentedChoices = new Set<string>();
 export const shown = playback.shown;
 export const animationStep = playback.step;
 export const animationCompleted = playback.completed;
+export const animationCompletedSteps = playback.completedSteps;
 export const animationBusy = playback.busy;
 export const skipAnimations = playback.skip;
+/** Enter choices only after privacy handoff; replay uses the existing queue without dispatch. */
+export function presentChoice() {
+  if (animationBusy.value || botBusy.value || selectedMode.value === null) return;
+  const state = shown.value, pending = state.pendingChoices[0];
+  if (!pending || pending.player !== viewer.value || pending.kind === 'discover' && state.activePlayer !== pending.player) return;
+  const key = choiceKey(state, pending.player);
+  if (presentedChoices.has(key)) return;
+  presentedChoices.add(key);
+  playback.startSteps(state, state, choiceEntrance(state, pending.player, reducedMotion()));
+}
 export function reducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 }
@@ -82,7 +95,15 @@ function apply(action: Action, origin?: PlayOrigin): boolean {
     errorTimer = setTimeout(() => { error.value = undefined; }, 2000);
     return false;
   }
-  playback.start(current.value, result.state, result.events, reducedMotion(), { viewer: viewer.value, bot: botSide.value, ...(origin ? { origin } : {}) });
+  if (action.type === 'choose') presentedChoices.delete(choiceKey(current.value, action.player));
+  // Hot-seat opening is presented after "Я готов", never behind the privacy curtain.
+  if (action.type === 'startMatch' && botSide.value === null) playback.reset(result.state);
+  else playback.start(current.value, result.state, result.events, reducedMotion(), { viewer: viewer.value, bot: botSide.value, ...(origin ? { origin } : {}) });
+  const pending = result.state.pendingChoices[0];
+  if (pending?.kind === 'discover' && pending.player === viewer.value && pending.player === result.state.activePlayer
+    && result.events.some(e => e.type === 'discoverOffered' && e.player === pending.player)) {
+    presentedChoices.add(choiceKey(result.state, pending.player));
+  }
   current.value = result.state;
   events.value = result.events;
   recent.value = [...recent.value, ...result.events].slice(-5);
@@ -100,15 +121,19 @@ function reset() {
   playback.reset(current.value);
   events.value = [];
   recent.value = [];
+  presentedChoices.clear();
 }
 
 export function newMatch(nextMode: MatchMode) {
   selectedMode.value = nextMode;
   botSide.value = null;
   reset();
+  botSide.value = nextMode === 'bot' ? 0 : null;
   apply({ type: 'startMatch', seed: Date.now(), decks: [decks[0].cards, decks[1].cards],
     heroPowers: [heroes[0]!.powerCardId, heroes[1]!.powerCardId] });
-  botSide.value = nextMode === 'bot' ? 0 : null;
+  if (nextMode === 'bot' && current.value.pendingChoices[0]?.player === viewer.value) {
+    presentedChoices.add(choiceKey(current.value, viewer.value));
+  }
   runner.update();
 }
 

@@ -1,0 +1,30 @@
+:root {
+  --structure-choice-fill: #100c1bd9;
+  --structure-result-fill: #100c1bed;
+  --structure-flight-layer: 85;
+  --structure-fan-angle: 4deg;
+  --structure-hover-lift: -24px;
+  --structure-enter-shift: 70;
+  --structure-deal-rotation: -20;
+  --structure-coin-lift: 170;
+  --structure-coin-size: 170px;
+  --structure-coin-edge: 7px;
+  --structure-coin-font: 96px;
+  --structure-coin-shadow: 0 0 35px #ffe2a188;
+  --structure-ray-angle: 45;
+  --structure-ray-width: 3px;
+  --structure-ray-light: #fff4cf;
+  --structure-ray-glow: 0 0 18px #ffe2a1;
+  --structure-shard-travel: 160;
+  --structure-shard-rotation: 18;
+  --structure-emblem-size: 220px;
+  --structure-shield-edge: #a3a8b1;
+  --structure-shield-fill: linear-gradient(140deg, #8a909b, #373d48 55%, #171a23);
+  --structure-spark-size: 8px;
+  --structure-spark-travel: 180;
+  --structure-result-gap: 24px;
+  --structure-result-title: 76px;
+  --structure-result-shadow: 0 0 24px #dfb44f77;
+  --structure-shield-shape: polygon(5% 5%, 95% 5%, 90% 60%, 50% 100%, 10% 60%);
+  --structure-shield-crack: polygon(46% 0, 54% 0, 43% 32%, 64% 45%, 49% 66%, 57% 100%, 45% 100%, 40% 65%, 52% 47%, 31% 34%);
+}

@@ -5,23 +5,16 @@ import { catalog } from './catalog';
 import type { MatchEvent } from '../../engine/index';
 import type { EntityRef } from '../../effects/index';
 
-// Milliseconds: mechanics, flight staggering and idle sleep share the same motion factor.
-export const ANIMATION_MS = {
-  freeze: 300, thaw: 250, shieldPop: 300, shieldGain: 250, smoke: 250, taunt: 250,
-  statusFlash: 200, draw: 450, drawStagger: 120, burn: 600, fatigue: 250,
-  projectile: 350, wave: 500, power: 250, armor: 250, weaponBreak: 350, sleep: 1500,
-// Cast preview precedes travel; legendary hand landings have a longer impact window.
-  castShow: 400, landing: 450, legendaryLanding: 700, armorHit: 300,
-  attack: 350, impact: 500, death: 450, summon: 300,
-  move: 150, banner: 800, botPause: 700 } as const;
-export const motionFactor = (reduced: boolean) => reduced ? .2 : 1;
+import { ANIMATION_MS, motionFactor } from './animationTiming';
+export { ANIMATION_MS, motionFactor } from './animationTiming';
+import { structurePlan, type StructureKind, type StructureScene } from './structureSteps';
 export type AnimationItem =
   | { kind: 'attack'; event: Extract<MatchEvent, { type: 'attackDeclared' | 'attackCompleted' }> }
   | { kind: 'impact'; event: Extract<MatchEvent, { type: 'heroDamaged' | 'minionDamaged' | 'healed' }> }
   | { kind: 'death'; event: Extract<MatchEvent, { type: 'minionDied' }> }
   | ({ kind: 'summon'; event: Extract<MatchEvent, { type: 'minionSummoned' }> } & PlayedSummon)
   | MechanicItem | CastItem;
-export interface AnimationStep { kind: AnimationItem['kind'] | 'move'; items: AnimationItem[]; duration: number }
+export interface AnimationStep { kind: AnimationItem['kind'] | 'move' | StructureKind; items: AnimationItem[]; duration: number; structure?: StructureScene }
 function item(event: MatchEvent): AnimationItem | undefined {
   switch (event.type) {
     case 'attackDeclared': return { kind: 'attack', event };
@@ -35,6 +28,7 @@ function item(event: MatchEvent): AnimationItem | undefined {
 /** Bookkeeping is zero-duration. Adjacent visual phases run their events in parallel. */
 export function buildAnimationQueue(events: readonly MatchEvent[], reduced = false, context: AnimationContext = {}): AnimationStep[] {
   const steps: AnimationStep[] = [];
+  const structure = structurePlan(events, context, reduced);
   const factor = motionFactor(reduced);
   let wave = false;
   function append(visual: AnimationItem) {
@@ -59,6 +53,8 @@ export function buildAnimationQueue(events: readonly MatchEvent[], reduced = fal
     if (part.armor) append(part.armor);
     const event = part.event;
     if (!event) continue;
+    steps.push(...(structure.steps.get(event) ?? []));
+    if (structure.consumed.has(event)) continue;
     if (event.type === 'spellResolved' || event.type === 'minionDied' || event.type === 'minionSummoned') wave = false;
     const show = cardShow(event, context);
     if (show) append(show);
@@ -68,6 +64,7 @@ export function buildAnimationQueue(events: readonly MatchEvent[], reduced = fal
     append(visual);
   }
   if (steps.at(-1)?.kind === 'death') steps.push({ kind: 'move', items: [], duration: ANIMATION_MS.move * factor });
+  steps.push(...structure.tail);
   return steps;
 }
 export function animationTarget(item: AnimationItem): EntityRef {
