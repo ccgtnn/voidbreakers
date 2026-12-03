@@ -12,7 +12,8 @@ import { getStat } from '../stats';
 
 /** Rebuild, never incrementally stack. Stable IDs do not consume the ordinary modifier sequence. */
 export function refreshAuras(state: MatchState, catalog: CardCatalog, events: MatchEvent[] = []): void {
-  expireSources(state, events);
+  const collections = statCollections(state);
+  expireSources(state, events, collections);
   const apply: (() => void)[] = [];
   const sources = state.players.flatMap((owner, player) => [
     ...owner.board.filter((minion) => !minion.destroyed && getMinionHealth(minion) > 0
@@ -21,10 +22,11 @@ export function refreshAuras(state: MatchState, catalog: CardCatalog, events: Ma
     ...(owner.weapon && !owner.weapon.destroyed && getStat(owner.weapon.stats.durability) > 0
       ? [{ value: owner.weapon, source: { kind: 'weapon', player, instanceId: owner.weapon.instanceId, zone: 'board' } as EntityRef }] : []),
   ]).sort((a, b) => a.value.instanceId - b.value.instanceId);
-  const api = createEffectApi(state, catalog, [], true);
+  let api: ReturnType<typeof createEffectApi> | undefined;
   for (const { value, source } of sources) {
     const definition = catalog.get(value.cardId);
-    if (!definition) continue;
+    if (!definition?.auras.length) continue;
+    api ??= createEffectApi(state, catalog, [], true);
     const context: EffectContext = { api, player: source.player, source, sourceType: definition.type };
     definition.auras.forEach((aura, index) => {
       if (aura.condition === 'whileDamaged' && (!('damage' in value) || value.damage <= 0)) return;
@@ -42,8 +44,8 @@ export function refreshAuras(state: MatchState, catalog: CardCatalog, events: Ma
     });
   }
   // Select sources, targets and values with the old auras still intact, then replace atomically.
-  for (const { stats } of statCollections(state)) {
-    for (const stat of stats) stat.modifiers = stat.modifiers.filter((entry) => !entry.aura);
+  for (const { stats } of collections) {
+    for (const stat of stats) if (stat.modifiers.length) stat.modifiers = stat.modifiers.filter((entry) => !entry.aura);
   }
   for (const add of apply) add();
 }

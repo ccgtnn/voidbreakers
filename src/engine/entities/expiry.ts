@@ -27,11 +27,12 @@ function onBoard(state: MatchState, source: EntityRef): boolean {
 }
 
 /** whileSourceAlive follows physical board presence; lethal entities leave during the death phase. */
-export function expireSources(state: MatchState, events: MatchEvent[] = []): void {
+export function expireSources(state: MatchState, events: MatchEvent[] = [],
+  collections = statCollections(state)): void {
   const keep = (entry: { duration: Duration; source: EntityRef }) =>
     entry.duration !== 'whileSourceAlive' || onBoard(state, entry.source);
-  for (const { player, stats, characters } of statCollections(state)) {
-    for (const stat of stats) stat.modifiers = stat.modifiers.filter(keep);
+  for (const { player, stats, characters } of collections) {
+    for (const stat of stats) if (stat.modifiers.length) stat.modifiers = stat.modifiers.filter(keep);
     expireStatuses(characters, player, keep, events);
   }
 }
