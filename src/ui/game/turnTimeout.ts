@@ -7,6 +7,7 @@ type Options = {
   isCurrent: () => boolean;
   cancelSelection: () => void;
   act: (action: Action) => boolean;
+  onFailure: (reason: 'no action' | 'action rejected') => void;
   random: () => number;
 };
 
@@ -25,8 +26,12 @@ export function createTurnTimeout(options: Options) {
     const action = offered.length
       ? offered[Math.min(offered.length - 1, Math.max(0, Math.floor(options.random() * offered.length)))]
       : choices.find(action => action.type === 'endTurn');
-    if (!action || !options.act(action)) { stop(); return; }
-    if (action.type === 'choose') timer = setTimeout(step, 50);
+    if (!action || !options.act(action)) {
+      stop();
+      options.onFailure(action ? 'action rejected' : 'no action');
+      return;
+    }
+    if (action.type === 'choose' && !stopped) timer = setTimeout(step, 50);
     else stop();
   }
   function start() {

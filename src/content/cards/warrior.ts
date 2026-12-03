@@ -45,7 +45,7 @@ export const warriorCards: CardDef[] = [
     tags: ['removal'],
   },
   {
-    id: 'warrior-06', name: 'Сомкнуть щиты', type: 'spell', cost: 2,
+    id: 'warrior-06', name: 'Сомкнуть щиты', type: 'spell', cost: 3,
     class: 'warrior', faction: 'protectorate', rarity: 'common', keywords: [], auras: [],
     abilities: [{ trigger: { on: 'spell' }, effects: [
       { type: 'gainArmor', amount: 5 }, { type: 'draw', count: 1 },
