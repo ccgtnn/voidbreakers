@@ -36,9 +36,22 @@ export const effectHandlers: EffectHandlers = Object.freeze({
 });
 
 export function runEffects(effects: readonly Effect[], context: EffectContext): void {
+  let pendingDamage: Extract<Effect, { type: 'damage' }> | undefined;
   for (let index = 0; index < effects.length; index++) {
-    const effect = effects[index]!;
+    const effect = pendingDamage ?? effects[index]!;
+    pendingDamage = undefined;
     const next = effects[index + 1];
+    if (effect.type === 'destroy' && typeof effect.target !== 'string' && effect.target.type === 'chosen'
+        && next?.type === 'damage' && typeof next.amount === 'object' && next.amount.type === 'targetStat') {
+      const [target] = resolveTargets(effect.target, context);
+      if (target) {
+        const amount = context.api.readStat(target, next.amount.stat);
+        context.api.destroy(target);
+        // The next effect still uses the ordinary damage path and its checkpoint.
+        pendingDamage = { ...next, amount };
+      } else index++;
+      continue;
+    }
     if (next?.type === 'if' && next.condition.type === 'targetDied' && isSingleMinionDamage(effect)) {
       const resolveDeath = context.resolveDamageDeath;
       if (!resolveDeath) throw new UnsupportedEffectError('if');

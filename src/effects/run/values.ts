@@ -5,6 +5,9 @@ import { queryEntities } from './filters';
 
 export function evaluateValue(value: Value, context: EffectContext): number {
   if (typeof value === 'number') return value;
+  if (value.type === 'targetStat') {
+    return context.chosenTarget ? context.api.readStat(context.chosenTarget, value.stat) : 0;
+  }
   if (value.type === 'counter') return context.api.counter(value.name, playerFor(value.of, context));
   const amount = value.type === 'armor'
     ? Math.floor(context.api.getArmor(playerFor(value.of, context)) * (value.multiplier ?? 1))

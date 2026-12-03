@@ -53,6 +53,7 @@ export type TargetSpec = 'source' | 'friendlyHero' | 'enemyHero'
   | { type: 'chosenAndAdjacent'; filter: Filter };
 
 export type Value = number
+  | { type: 'targetStat'; stat: 'attack' }
   | { type: 'armor'; of: Side; multiplier?: number; max?: number }
   | { type: 'count'; filter: Filter; multiplier?: number; max?: number }
   | { type: 'counter'; name: string; of: Side };
