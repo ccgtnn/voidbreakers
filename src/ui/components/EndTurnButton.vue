@@ -5,7 +5,6 @@ defineEmits<{ end: [] }>();
 
 <template>
   <div v-if="botBusy" class="bot-turn-label" role="status">Ход соперника…</div>
-  <div class="turn-timer" aria-hidden="true" />
   <button class="end-turn" :class="{ 'only-end': onlyEnd && enabled }" type="button" :disabled="!enabled" @click="$emit('end')">Конец хода</button>
 </template>
 
@@ -18,16 +17,6 @@ defineEmits<{ end: [] }>();
   color: var(--game-text);
   font: var(--game-small-font);
   text-align: center;
-}
-.turn-timer {
-  position: absolute;
-  left: var(--end-turn-x);
-  top: var(--timer-y);
-  width: var(--end-turn-width);
-  height: var(--timer-height);
-  border-radius: var(--oval-radius);
-  background: var(--timer-fill);
-  box-shadow: var(--gold-glow);
 }
 .end-turn {
   position: absolute;

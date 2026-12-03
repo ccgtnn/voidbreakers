@@ -27,6 +27,9 @@ export function createControls(blocked: Readonly<Ref<boolean>> = inputBusy) {
     }
     if (result.selection.kind === 'idle') playPoint = undefined;
   }
+  function cancelSelection() {
+    selection.value = idle; playPoint = undefined; dropPosition.value = undefined; gesturing.value = false;
+  }
   function characterClasses(ref: EntityRef) {
     return {
       'attack-ready': available.value.attackers.some(r => sameRef(r, ref)),
@@ -34,7 +37,7 @@ export function createControls(blocked: Readonly<Ref<boolean>> = inputBusy) {
       'legal-target': available.value.targets.some(r => sameRef(r, ref)),
     };
   }
-  return { selection, available, input, apply, isBlocked, dropPosition, gesturing, characterClasses };
+  return { selection, available, input, apply, cancelSelection, isBlocked, dropPosition, gesturing, characterClasses };
 }
 const key: InjectionKey<ReturnType<typeof createControls>> = Symbol('controls');
 export function provideControls(blocked: Readonly<Ref<boolean>>) {

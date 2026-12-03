@@ -4,6 +4,7 @@ import './styles/battle.css';
 import { mode, newMatch } from './game/store';
 import './styles/game.css';
 import BattleScreen from './components/BattleScreen.vue';
+import SettingsPanel from './components/SettingsPanel.vue';
 </script>
 
 <template>
@@ -13,4 +14,5 @@ import BattleScreen from './components/BattleScreen.vue';
     <button type="button" @click="newMatch('hot-seat')">Сам с собой</button>
   </main>
   <BattleScreen v-else />
+  <SettingsPanel />
 </template>

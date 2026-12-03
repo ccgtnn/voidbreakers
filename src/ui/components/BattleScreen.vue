@@ -16,9 +16,12 @@ import ManaColumn from './ManaColumn.vue';
 import Deck from './Deck.vue';
 import EndTurnButton from './EndTurnButton.vue';
 import TurnLog from './TurnLog.vue';
+import RopeFuse from './RopeFuse.vue';
+import { useBattleTimer } from '../game/useBattleTimer';
 
 const handoff = ref(mode.value === 'hot-seat');
-const { input } = provideControls(handoff);
+const { input, cancelSelection } = provideControls(handoff);
+const turnTimer = useBattleTimer(cancelSelection);
 function restart() { if (mode.value) { handoff.value = mode.value === 'hot-seat'; newMatch(mode.value); } }
 watch(viewer, () => { handoff.value = mode.value === 'hot-seat' && match.value.winner === null; }, { flush: 'sync' });
 const sides = computed(() => battleSides(match.value, actions.value, heroes, viewer.value));
@@ -91,6 +94,7 @@ onBeforeUnmount(() => {
           <ManaColumn :side="entry.side" :crystals="entry.mana" />
           <BoardRow :side="entry.side" :player="entry.id" :minions="entry.board" />
         </template>
+        <RopeFuse :phase="turnTimer.phase" :fraction="turnTimer.fraction" />
         <EndTurnButton :enabled="canEnd && !handoff && !inputBusy" :bot-busy="botBusy" :only-end="actions.length === 1 && canEnd" @end="endTurn" />
       </div>
       <AnimationLayer />
