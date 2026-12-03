@@ -134,3 +134,66 @@ test('a targeted hero power resolves targetDied in its dispatch', () => {
   const { events } = f.run(action!);
   expect(events.map(({ type }) => type)).toEqual(['minionDamaged', 'minionDied', 'cardDrawn', 'heroPowerUsed']);
 });
+
+test.each(['damaged', 'cardPlayed'] as const)('same-instance death from %s attributes the draw to the hit only', (on) => {
+  const unit = definition('self-destructing', { health: 2, abilities: [
+    { trigger: on === 'damaged' ? { on } : { on, who: 'enemy' },
+      effects: [{ type: 'gainArmor', amount: 1 }, { type: 'destroy', target: 'source' }] },
+    { trigger: { on: 'deathrattle' }, effects: [{ type: 'gainArmor', amount: 2 }] },
+  ] });
+  const f = fixture([coil, unit]);
+  const target = f.summon(unit.id, 1);
+  const drawnId = f.put('unit', 0, 'deck');
+  const { state, events } = playFromLegalActions(f, target);
+  const drawEvents = on === 'damaged' ? ['cardDrawn'] : [];
+
+  expect(events.map(({ type }) => type)).toEqual([
+    'cardPlayed', 'minionDamaged', 'armorGained', 'minionDied', 'armorGained', ...drawEvents, 'spellResolved',
+  ]);
+  expect(events[3]).toMatchObject({ player: target.player, instanceId: target.instanceId });
+  expect(state.players[0].hand.map(({ instanceId }) => instanceId)).toEqual(on === 'damaged' ? [drawnId] : []);
+  expect(state.players[1].hero.armor).toBe(3);
+});
+
+test('a lethal deathrattle still allows the conditional draw before matchEnded', () => {
+  const unit = definition('lethal-rattle', { health: 1, abilities: [{
+    trigger: { on: 'deathrattle' }, effects: [{ type: 'damage', amount: 1, target: 'enemyHero' }],
+  }] });
+  const f = fixture([coil, unit]);
+  const target = f.summon(unit.id, 1);
+  const drawnId = f.put('unit', 0, 'deck');
+  f.state.players[0].hero.damage = f.state.players[0].hero.maxHealth.base - 1;
+  const { state, events } = playFromLegalActions(f, target);
+
+  expect(events.map(({ type }) => type)).toEqual([
+    'cardPlayed', 'minionDamaged', 'minionDied', 'heroDamaged', 'cardDrawn', 'spellResolved', 'matchEnded',
+  ]);
+  expect(state.players[0].hand.map(({ instanceId }) => instanceId)).toEqual([drawnId]);
+  expect(state.winner).toBe(1);
+});
+
+test.each(['damaged', 'cardPlayed'] as const)('a queued reaction inherits the cause of %s', (on) => {
+  const victim = definition('victim', { health: 2, abilities: [
+    { trigger: on === 'damaged' ? { on } : { on, who: 'enemy' },
+      effects: [{ type: 'damage', amount: 1, target: { type: 'all',
+        filter: { kind: 'minion', side: 'friendly', excludeSource: true } } }] },
+  ] });
+  const relay = definition('relay', { health: 2, abilities: [
+    { trigger: { on: 'damaged' }, effects: [{ type: 'destroy', target: { type: 'all',
+      filter: { kind: 'minion', side: 'friendly', damaged: true, excludeSource: true } } }] },
+  ] });
+  const f = fixture([coil, victim, relay]);
+  const target = f.summon(victim.id, 1);
+  const triggerSource = f.summon(relay.id, 1);
+  f.put('unit', 0, 'deck');
+  const { state, events } = playFromLegalActions(f, target);
+  const drawEvents = on === 'damaged' ? ['cardDrawn'] : [];
+
+  expect(events.map(({ type }) => type)).toEqual([
+    'cardPlayed', 'minionDamaged', 'minionDamaged', 'minionDied', ...drawEvents, 'spellResolved',
+  ]);
+  expect(events[1]).toMatchObject({ target });
+  expect(events[2]).toMatchObject({ target: triggerSource });
+  expect(events[3]).toMatchObject({ instanceId: target.instanceId });
+  expect(state.players[0].deck).toHaveLength(on === 'damaged' ? 0 : 1);
+});
