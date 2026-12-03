@@ -6,7 +6,7 @@ import { catalog } from '../../src/ui/game/catalog';
 import { watchingPlayer, manaCrystals, minionFlags, canPlay, handCard,
   boardMinion } from '../../src/ui/game/selectors';
 import { act, match, lastError, lastEvents, recentEvents, newHotSeatMatch, heroes } from '../../src/ui/game/store';
-import { toggleReplacement } from '../../src/ui/game/mulligan';
+import { mulliganLabel, toggleReplacement } from '../../src/ui/game/mulligan';
 import { faction } from '../../src/ui/cards/presentation';
 import { eventLabel } from '../../src/ui/game/log';
 
@@ -130,6 +130,16 @@ describe('store and mulligan input', () => {
     expect(toggleReplacement(selected, 11)).toEqual([10, 11]);
     expect(toggleReplacement(selected, 10)).toEqual([]);
     expect(selected).toEqual([10]);
+  });
+  it('updates the mulligan label when cards are marked and unmarked', () => {
+    let selected: number[] = [];
+    expect(mulliganLabel(selected.length)).toBe('Оставить все');
+    for (let id = 1; id <= 5; id++) {
+      selected = toggleReplacement(selected, id);
+      expect(mulliganLabel(selected.length)).toBe(`Заменить (${id})`);
+    }
+    for (let id = 5; id >= 1; id--) selected = toggleReplacement(selected, id);
+    expect(mulliganLabel(selected.length)).toBe('Оставить все');
   });
   it('keeps private card names out of draw event labels', () => {
     const card = start().players[0].hand[0]!;
