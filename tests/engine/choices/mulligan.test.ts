@@ -122,3 +122,30 @@ test('another copy of the same card can replace it, and the held instance can be
   ]);
   expect(done.state.players[player].hand).toContainEqual(selected);
 });
+
+test('short decks allow starting and keeping, but reject replacements without enough cards', () => {
+  const deck = Array(4).fill('unit') as string[];
+  const initial = dispatch(createMatchState(), { type: 'startMatch', seed: 42, decks: [deck, deck] }, catalog);
+  expect(initial.error).toBeUndefined();
+  const state = initial.state;
+  const second = state.activePlayer === 0 ? 1 : 0;
+  expect(state.players[second].hand).toHaveLength(4);
+  expect(state.players[second].deck).toEqual([]);
+  expect(state.players[second].fatigue).toBe(0);
+  const snapshot = structuredClone(state);
+  const rejected = dispatch(state, { type: 'mulligan', player: second,
+    replace: [state.players[second].hand[0]!.instanceId] }, catalog);
+  expect(rejected.error).toBeDefined();
+  expect(rejected.events).toEqual([]);
+  expect(rejected.state).toBe(state);
+  expect(rejected.state).toEqual(snapshot);
+  expect(rejected.state.rng).toEqual(snapshot.rng);
+  expect(rejected.state.pendingChoices).toEqual(snapshot.pendingChoices);
+  expect(rejected.state.players[second].fatigue).toBe(0);
+  const kept = dispatch(rejected.state, { type: 'mulligan', player: second, replace: [] }, catalog);
+  expect(kept.error).toBeUndefined();
+  expect(kept.events).toEqual([{ type: 'mulliganDone', player: second, replace: [] }]);
+  expect(kept.state.rng).toEqual(snapshot.rng);
+  expect(kept.state.players[second]).toEqual(snapshot.players[second]);
+  expect(kept.state.pendingChoices).toEqual([{ kind: 'mulligan', player: state.activePlayer }]);
+});
