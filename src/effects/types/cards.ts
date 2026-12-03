@@ -4,7 +4,7 @@ import type {
 import type { Effect } from './effects';
 
 export type TriggerEvent = 'battlecry' | 'spell' | 'deathrattle' | 'damaged'
-  | 'dealtDamage' | 'afterAttack' | 'turnStart' | 'turnEnd' | 'afterSpell'
+  | 'dealtDamage' | 'beforeAttack' | 'afterAttack' | 'turnStart' | 'turnEnd' | 'afterSpell'
   | 'cardDrawn' | 'cardPlayed' | 'minionSummoned' | 'minionDied';
 export interface Trigger {
   on: TriggerEvent;

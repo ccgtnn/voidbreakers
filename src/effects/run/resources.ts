@@ -11,6 +11,9 @@ export const loseArmor: EffectHandler<'loseArmor'> = (effect, context) => {
 export const draw: EffectHandler<'draw'> = (effect, context) => {
   context.api.draw(context.player, Math.max(0, Math.floor(evaluateValue(effect.count, context))));
 };
+export const equipWeapon: EffectHandler<'equipWeapon'> = (effect, context) => {
+  context.api.equipWeapon(context.player, effect.cardId);
+};
 export const summon: EffectHandler<'summon'> = (effect, context) => {
   const count = Math.max(0, Math.floor(evaluateValue(effect.count, context)));
   for (let i = 0; i < count; i++) context.api.summon(context.player, effect.cardId);

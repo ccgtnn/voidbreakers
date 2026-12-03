@@ -12,6 +12,7 @@ function signal(event: MatchEvent, on: Trigger['on']): Signal | undefined {
       const subject = on === 'damaged' ? target : event.source;
       return { on, subject, target, player: subject?.player ?? target.player };
     }
+    case 'attackDeclared': return { on: 'beforeAttack', subject: event.attacker, target: event.defender, player: event.attacker.player };
     case 'attackCompleted': return { on: 'afterAttack', subject: event.attacker, target: event.defender, player: event.attacker.player };
     case 'spellResolved': return { on: 'afterSpell', player: event.player };
     case 'turnStarted': return { on: 'turnStart', player: event.player };

@@ -17,6 +17,7 @@ targetKind требует eventTarget, character = hero/minion; cardPlayed со�
 | --- | --- | --- | --- | --- |
 | damaged | minionDamaged / heroDamaged | Получивший урон | Он же | Получивший урон |
 | dealtDamage | minionDamaged / heroDamaged | Источник урона | Получивший урон | Источник урона |
+| beforeAttack | attackDeclared | Атакующий | Защитник | Атакующий |
 | afterAttack | attackCompleted | Атакующий | Защитник | Атакующий |
 | afterSpell | spellResolved | — | — | Заклинатель |
 | turnStart | turnStarted | — | — | Активный игрок |
@@ -25,3 +26,5 @@ targetKind требует eventTarget, character = hero/minion; cardPlayed со�
 | cardPlayed | cardPlayed | Карта | Она же | Владелец карты |
 | minionSummoned | minionSummoned | Существо | Оно же | Владелец существа |
 | minionDied | minionDied | Существо | Оно же | Владелец существа |
+
+beforeAttack исполняется после объявления и снятия stealth; тот же процессор drain/settle разрешает все события, хрипы и волны смертей до урона. Хрипы уничтоженного оружия берутся из определения и сохранённых регистраций в graveyard при weaponDestroyed; используют исходный source и общий бюджет 200.

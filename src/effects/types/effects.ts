@@ -20,6 +20,7 @@ export type Effect =
       value: Value; duration: Duration }
   | { type: 'addStatus'; target: TargetSpec; status: StatusName; duration: Duration }
   | { type: 'removeStatus'; target: TargetSpec; status: StatusName }
+  | { type: 'equipWeapon'; cardId: string }
   | { type: 'summon'; cardId: string; count: Value }
   | ({ type: 'createCard'; zone: 'hand' | 'deck'; position?: CardPosition } & CardCreation)
   | { type: 'destroyWeapon'; side: Side }

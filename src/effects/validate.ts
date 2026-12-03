@@ -9,7 +9,7 @@ const abilityContext = (ability: Ability): VisitContext => ({
 });
 
 /** Validate list-local suspension points and targets unavailable to the player. */
-export function validateCard(card: CardDef): string[] {
+export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef | undefined): string[] {
   const errors: string[] = [];
   const visit = (effects: readonly Effect[], path: string, context: VisitContext): void => {
     effects.forEach((effect, index) => {
@@ -17,6 +17,9 @@ export function validateCard(card: CardDef): string[] {
       if (!context.chosenAllowed && 'target' in effect && typeof effect.target !== 'string'
           && (effect.target.type === 'chosen' || effect.target.type === 'chosenAndAdjacent')) {
         errors.push(`${card.id}: цель «выбранная» недоступна в ${context.trigger}; используйте случайную цель или фильтр`);
+      }
+      if (effect.type === 'equipWeapon' && lookup && lookup(effect.cardId)?.type !== 'weapon') {
+        errors.push(`${location}: equipWeapon requires an existing weapon: ${effect.cardId}`);
       }
       if (effect.type === 'discover') {
         if (index !== effects.length - 1) {

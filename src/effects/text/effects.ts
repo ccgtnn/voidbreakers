@@ -58,6 +58,12 @@ const handlers: TextHandlers = {
     ? `Заморозьте ${target(e.target, ctx, true)} ${durationText(e.duration)}`.trim()
     : `Дайте статус «${statusNames[e.status]}» цели: ${target(e.target, ctx)} ${durationText(e.duration)}`.trim(),
   removeStatus: (e, ctx) => `Снимите статус «${statusNames[e.status]}» с цели: ${target(e.target, ctx)}`,
+  equipWeapon: (e, ctx) => {
+    const card = ctx.lookup?.(e.cardId);
+    const stats = card?.attack !== undefined && card.durability !== undefined
+      ? ` ${card.attack}/${card.durability}` : '';
+    return `Экипируйте ${card?.name ?? e.cardId}${stats}`;
+  },
   summon: (e, ctx) => summonText(e.count, e.cardId, ctx.lookup),
   createCard: (e, ctx) => {
     const card = e.cardId === undefined ? `случайную карту из [${e.pool.join(', ')}]` : `карту «${ctx.lookup?.(e.cardId)?.name ?? e.cardId}»`;

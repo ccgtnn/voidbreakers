@@ -3,7 +3,7 @@ import type { EffectContext } from '../api';
 import type { EffectHandlers } from './handlers';
 import { damage, destroy, heal } from './combat';
 import { addStatus, modifyStat, removeStatus } from './modifiers';
-import { createCard, destroyWeapon, draw, gainArmor, loseArmor, summon } from './resources';
+import { createCard, equipWeapon, destroyWeapon, draw, gainArmor, loseArmor, summon } from './resources';
 import { matchesCondition } from './values';
 import { addTrigger } from './triggers';
 
@@ -17,7 +17,7 @@ export class UnsupportedEffectError extends Error {
 /** Exhaustive registry: adding an Effect member requires a handler. */
 export const effectHandlers: EffectHandlers = Object.freeze({
   damage, heal, gainArmor, loseArmor, draw, destroy, modifyStat, addStatus, removeStatus,
-  summon, createCard, destroyWeapon, addTrigger,
+  summon, equipWeapon, createCard, destroyWeapon, addTrigger,
   if: (effect, context, run) => {
     run(matchesCondition(effect.condition, context) ? effect.then : effect.else ?? [], context);
   },
