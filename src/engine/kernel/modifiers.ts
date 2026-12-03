@@ -1,3 +1,4 @@
+import { removeSourceStatusAuras } from '../auras/statuses';
 import { removeProperty, silenceStatuses } from '../entities/statuses';
 import { activeKeywords, hasProperty } from '../entities/properties';
 import { expiryFor } from '../entities/expiry';
@@ -31,7 +32,10 @@ export function modifierOperations({ state, catalog, events }: KernelContext): P
       const entity = resolveEntity(state, target);
       if (entity?.kind !== 'hero' && entity?.kind !== 'minion') return;
       const present = hasProperty(entity.value, status);
-      if (status === 'silenced') silenceStatuses(entity.value, target, events);
+      if (status === 'silenced') {
+        silenceStatuses(entity.value, target, events);
+        if (entity.kind === 'minion') removeSourceStatusAuras(state, entity.value.instanceId);
+      }
       entity.value.statuses.push({ status, appliedOnTurn: state.turn, duration: structuredClone(duration), source: structuredClone(source), ...expiryFor(state, target.player, duration) });
       if (!present) events.push({ type: 'statusGained', target: structuredClone(target), status, source: structuredClone(source) });
     },

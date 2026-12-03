@@ -24,6 +24,11 @@ export const cards = new Map([
   spell('kill', [{ type: 'destroy', target: chosen }]),
   spell('silence', [{ type: 'addStatus', target: chosen, status: 'silenced', duration: 'permanent' }]),
   spell('transform', [{ type: 'transform', target: chosen, cardId: 'unit' }]),
+  ...(['kill', 'silence'] as const).map(id => spell(`${id}-hit`, [
+    id === 'kill' ? { type: 'destroy', target: { type: 'chosen', filter: { kind: 'minion', side: 'friendly' } } }
+      : { type: 'addStatus', target: { type: 'chosen', filter: { kind: 'minion', side: 'friendly' } }, status: 'silenced', duration: 'permanent' },
+    { type: 'damage', target: 'friendlyHero', amount: 3 },
+  ])),
 ].map(card => [card.id, card]));
 export const hero = (player: 0 | 1 = 0): EntityRef => ({ kind: 'hero', player });
 export function play(state: MatchState, id: string, target?: EntityRef) {
