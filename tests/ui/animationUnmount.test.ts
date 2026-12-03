@@ -1,3 +1,4 @@
+import { setAllSpeeds } from './speedFixture';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createRenderer, nextTick, ssrContextKey } from 'vue';
 import { goToMenu, newMatch, presentChoice, animationBusy } from '../../src/ui/game/store';
@@ -18,9 +19,9 @@ const renderer = createRenderer<Host, Host>({
   remove: () => {}, setText: () => {}, setElementText: () => {}, patchProp: () => {},
   parentNode: child => child.parentElement ?? null, nextSibling: () => null,
 });
-afterEach(() => { goToMenu(); vi.useRealTimers(); stop.mockClear(); playerSettings.setAnimationSpeed(.75); });
-it.each([.5, .75, 1])('unmount at %s clears queue timers', async speed => {
-  vi.useFakeTimers(); playerSettings.setAnimationSpeed(speed);
+afterEach(() => { goToMenu(); vi.useRealTimers(); stop.mockClear(); setAllSpeeds(.4); });
+it.each([.5, .4, 1])('unmount at %s clears queue timers', async speed => {
+  vi.useFakeTimers(); setAllSpeeds(speed);
   newMatch('hot-seat'); presentChoice();
   expect(animationBusy.value).toBe(true);
   const app = renderer.createApp({ ...AnimationLayer, render: () => null });

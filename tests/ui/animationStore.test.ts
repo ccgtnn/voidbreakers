@@ -1,3 +1,4 @@
+import { setAllSpeeds } from './speedFixture';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { playerSettings } from '../../src/ui/game/playerSettings';
 import { effectScope } from 'vue';
@@ -10,8 +11,8 @@ import { useBoardTokens } from '../../src/ui/game/boardTokens';
 import { boardMinion } from '../../src/ui/game/selectors';
 import { createControls } from '../../src/ui/game/controls';
 
-beforeEach(() => { vi.useFakeTimers(); playerSettings.setAnimationSpeed(1); });
-afterEach(() => { goToMenu(); playerSettings.setAnimationSpeed(.75); vi.useRealTimers(); vi.unstubAllGlobals(); });
+beforeEach(() => { vi.useFakeTimers(); setAllSpeeds(1); });
+afterEach(() => { goToMenu(); setAllSpeeds(.4); vi.useRealTimers(); vi.unstubAllGlobals(); });
 function spell() {
   newMatch('hot-seat'); skipAnimations();
   while (match.value.pendingChoices.length) {

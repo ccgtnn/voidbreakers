@@ -1,3 +1,4 @@
+import { uniformSpeeds } from './speedFixture';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { animateCast } from '../../src/ui/game/animateCast';
 import { animateMechanics } from '../../src/ui/game/animateMechanics';
@@ -7,7 +8,7 @@ import { buildAnimationQueue } from '../../src/ui/game/animationQueue';
 import { structureStep } from '../../src/ui/game/structureSteps';
 import { createCardInstance, createEffectApi, type MatchEvent } from '../../src/engine/index';
 import { catalog } from '../../src/ui/game/catalog';
-import { play, ready } from './animationFixture';
+import { play, ready, summon } from './animationFixture';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -33,9 +34,9 @@ function sceneFixture() {
   vi.stubGlobal('document', { createElement: () => node });
   return { scene: scene as unknown as HTMLElement, calls };
 }
-it.each([.5, .75, 1])('VFX reveal and cancellation use queue speed %s', speed => {
+it.each([.5, .4, 1])('VFX reveal and cancellation use queue speed %s', speed => {
   const state = ready(), result = play(state, 'mage-06', { target: { kind: 'hero', player: 1 } });
-  const playback = createAnimationPlayback(state, () => speed);
+  const playback = createAnimationPlayback(state, () => uniformSpeeds(speed));
   playback.start(state, result.state, result.events, false, { viewer: 0 });
   const { scene, calls } = sceneFixture();
   const stop = animateCast(scene, playback.step.value!, false);
@@ -47,7 +48,7 @@ it.each([false, true])('draw flights finish with the queue, reduced=%s', reduced
   const state = ready(), events: MatchEvent[] = [];
   state.players[0].deck = Array.from({ length: 3 }, () => createCardInstance(state.nextInstanceId++, 'neutral-01'));
   createEffectApi(state, catalog, events).draw(0, 3);
-  const playback = createAnimationPlayback(state, () => .5);
+  const playback = createAnimationPlayback(state, () => uniformSpeeds(.5));
   playback.startSteps(state, state, buildAnimationQueue(events, reduced));
   const { scene, calls } = sceneFixture();
   const step = playback.step.value!, stop = animateMechanics(scene, step, reduced);
@@ -59,7 +60,7 @@ it.each([false, true])('draw flights finish with the queue, reduced=%s', reduced
   stop(); expect(vi.getTimerCount()).toBe(0);
 });
 it.each([false, true])('composite deal uses the same duration and stagger, reduced=%s', reduced => {
-  const state = ready(), playback = createAnimationPlayback(state, () => .75);
+  const state = ready(), playback = createAnimationPlayback(state, () => uniformSpeeds(.4));
   playback.startSteps(state, state, [structureStep('mulliganDeal', { player: 0, faceUp: true,
     selected: [], choice: 'mulligan', cards: [{ cardId: 'neutral-01' }, { cardId: 'neutral-01' }, { cardId: 'neutral-01' }] }, reduced)]);
   const { scene, calls } = sceneFixture(), step = playback.step.value!;
@@ -68,4 +69,21 @@ it.each([false, true])('composite deal uses the same duration and stagger, reduc
   if (reduced) expect(calls.every(c => c.frames.every(f => !('transform' in f)))).toBe(true);
   playback.reset(state); stop();
   expect(vi.getTimerCount()).toBe(0);
+});
+
+it.each([false, true])('mixed wave WAAPI uses effects speed for impacts and statuses, reduced=%s', reduced => {
+  const state = ready();
+  for (let i = 0; i < 3; i++) summon(state, 1, 'neutral-18');
+  const result = play(state, 'mage-14');
+  const playback = createAnimationPlayback(state, () => ({ combat: 1, effects: 10, choices: 4, service: 1 }));
+  playback.start(state, result.state, result.events, reduced);
+  vi.advanceTimersByTime(playback.step.value!.duration);
+  const { scene, calls } = sceneFixture(), step = playback.step.value!;
+  const stop = animateMechanics(scene, step, reduced);
+  expect(step).toMatchObject({ kind: 'wave', speed: 1, duration: reduced ? 100 : 500 });
+  expect(calls.some(c => c.duration === (reduced ? 60 : 300))).toBe(true);
+  expect(Math.max(...calls.map(c => c.duration + c.delay))).toBe(step.duration);
+  vi.advanceTimersByTime(step.duration);
+  expect(playback.busy.value).toBe(false);
+  stop(); expect(vi.getTimerCount()).toBe(0);
 });

@@ -1,3 +1,4 @@
+import { uniformSpeeds } from './speedFixture';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createMatchState, dispatch, createEffectApi, type PlayerId, type MatchEvent } from '../../src/engine/index';
 import { getDeck } from '../../src/content/index';
@@ -112,7 +113,7 @@ it('plays lethal impact, cracks, shards, result, then buttons; reduced motion sc
   const reduced = buildAnimationQueue(result.events, true, { before, after: result.state });
   expect(reduced.map(s => s.duration)).toEqual(steps.map(s => s.duration * .2));
   vi.useFakeTimers();
-  const playback = createAnimationPlayback(before, () => 1);
+  const playback = createAnimationPlayback(before, () => uniformSpeeds(1));
   playback.start(before, result.state, result.events);
   vi.advanceTimersByTime(400 + 350 + 500);
   expect(playback.step.value?.kind).toBe('heroCrack');

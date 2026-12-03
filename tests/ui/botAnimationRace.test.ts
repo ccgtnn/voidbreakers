@@ -1,3 +1,4 @@
+import { uniformSpeeds } from './speedFixture';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as ai from '../../src/ai/index';
 import * as engine from '../../src/engine/index';
@@ -12,7 +13,7 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => { goToMenu(); vi.restoreAllMocks(); vi.useRealTimers(); });
 it('waits for the flag when the wall-clock deadline has passed but playback is still busy', () => {
   const before = ready(), result = play(before, 'mage-06', { target: { kind: 'hero', player: 1 } });
-  const playback = createAnimationPlayback(before, () => 1);
+  const playback = createAnimationPlayback(before, () => uniformSpeeds(1));
   playback.start(before, result.state, result.events);
   vi.setSystemTime(Date.now() + 10_000); // Browser callbacks have not run despite the clock jump.
   expect(playback.remaining()).toBe(0);
