@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { shown, match } from '../game/store';
+import { shown, animationAfter } from '../game/store';
 import { isSummoningSick } from '../game/mechanicView';
 import { ref } from 'vue';
 import { useBoardMotion } from '../game/useBoardMotion';
@@ -18,7 +18,7 @@ useBoardMotion(row, () => rows.value.map(r => r.entry.instanceId).join(','));
 const { available, input, characterClasses, dropPosition } = useControls();
 function sleeping(instanceId: number) {
   const minion = shown.value.players[props.player].board.find(m => m.instanceId === instanceId)
-    ?? match.value.players[props.player].board.find(m => m.instanceId === instanceId);
+    ?? animationAfter.value.players[props.player].board.find(m => m.instanceId === instanceId);
   return minion ? isSummoningSick(minion, shown.value.turn) : false;
 }
 </script>

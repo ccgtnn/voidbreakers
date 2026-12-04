@@ -2,7 +2,7 @@ import { ANIMATION_MS, animationTarget, characterKey, motionFactor, type Animati
 import { animateWave } from './animateWave';
 import { wavePhases } from './wavePhases';
 import { animateProjectile } from './animateProjectile';
-import { match, shownViewer } from './store';
+import { animationAfter, shownViewer } from './store';
 
 /** Geometry is read once per step; WAAPI animates only transform/opacity. */
 export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduced: boolean, animations: Animation[] = []) {
@@ -56,7 +56,7 @@ export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduce
     let delay = wave?.contact ?? 0;
     if (item.kind === 'draw' || item.kind === 'burn') {
       const player = item.event.player, own = player === shownViewer.value;
-      const hand = match.value.players[player].hand;
+      const hand = animationAfter.value.players[player].hand;
       const cardIndex = hand.findIndex(c => c.instanceId === item.event.card.instanceId);
       const width = length('--player-card-width'), height = length('--player-card-height');
       const gap = number(own ? '--player-hand-gap' : '--enemy-hand-gap');

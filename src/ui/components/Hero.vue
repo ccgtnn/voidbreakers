@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { animationCompleted, animationItems, animationStep, match } from '../game/store';
+import { animationCompleted, animationItems, animationStep, animationAfter } from '../game/store';
 import { heroPresentation, statusPresentation } from '../game/mechanicView';
 import { hasProperty } from '../../engine/index';
 import { impactDisplay, impactClasses } from '../game/animationView';
@@ -14,7 +14,7 @@ import Slot from './Slot.vue';
 import CharacterNumbers from './CharacterNumbers.vue';
 import StatBadge from './StatBadge.vue';
 const props = defineProps<{ side: 'enemy' | 'player'; player: PlayerState; playerId: PlayerId; hero: HeroDef }>();
-const details = computed(() => heroPresentation(props.player, props.playerId, match.value.players[props.playerId],
+const details = computed(() => heroPresentation(props.player, props.playerId, animationAfter.value.players[props.playerId],
   animationCompleted.value, animationItems.value));
 const character = computed(() => ({ kind: 'hero' as const, player: props.playerId }));
 const statuses = computed(() => statusPresentation({

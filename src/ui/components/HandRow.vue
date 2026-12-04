@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { animationBusy, animationCompleted, animationStep, botHandIntent, lastEvents } from '../game/store';
+import { animationBusy, animationCompleted, animationStep, botHandIntent, animationEvents } from '../game/store';
 import { drawnCards, playedHandIds } from '../game/handPresentation';
 import { handCard as projectCard } from '../game/selectors';
 import type { PlayerId } from '../../engine/index';
@@ -9,7 +9,7 @@ import { useControls } from '../game/controls';
 import CardView from './CardView.vue';
 const props = defineProps<{ side: 'enemy' | 'player'; cards: ReturnType<typeof handCard>[]; count: number; playerId: PlayerId }>();
 const arrivals = computed(() => drawnCards(props.playerId, animationCompleted.value));
-const played = computed(() => playedHandIds(props.playerId, [...animationCompleted.value, ...(animationStep.value?.items ?? [])], animationBusy.value ? lastEvents.value : []));
+const played = computed(() => playedHandIds(props.playerId, [...animationCompleted.value, ...(animationStep.value?.items ?? [])], animationBusy.value ? animationEvents.value : []));
 const visibleCards = computed(() => [...props.cards, ...arrivals.value.filter(c => !props.cards.some(p => p.instanceId === c.instanceId)).map(c => projectCard(c, []))].filter(c => !played.value.has(c.instanceId)));
 const visibleCount = computed(() => Math.max(0, props.count + arrivals.value.length - played.value.size));
 const { selection, input } = useControls();

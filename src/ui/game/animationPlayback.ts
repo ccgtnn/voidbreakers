@@ -10,6 +10,12 @@ import { buildAnimationQueue, type AnimationItem, type AnimationStep } from './a
 
 export function createAnimationPlayback(initial: MatchState, readSpeeds: () => AnimationSpeeds = () => parseAnimationSpeeds(null)) {
   const shown = shallowRef(initial);
+  const afterSnapshot = shallowRef(initial);
+  const packetEvents = shallowRef<readonly MatchEvent[]>([]);
+  const packetContext = shallowRef<AnimationContext>({});
+  type Packet = { before: MatchState; after: MatchState; steps: AnimationStep[];
+    events: readonly MatchEvent[]; context: AnimationContext; speeds: AnimationSpeeds };
+  const pending: Packet[] = [];
   const step = shallowRef<AnimationStep>();
   const contact = shallowRef(false);
   const visibleItems = computed(() => step.value?.items.filter(item =>
@@ -37,12 +43,18 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
     clearTimeout(timer); timer = undefined;
   }
   function finish() {
+    pending.length = 0;
     clearTimers(); contactDeadline = undefined; contact.value = false;
     stepDeadline = 0; motions.clear(); drained = false; landingHeld = false;
-    shown.value = after;
+    shown.value = after; afterSnapshot.value = after;
+    packetEvents.value = []; packetContext.value = {};
     step.value = undefined; completed.value = []; completedSteps.value = [];
     pausedAt.value = undefined;
     queue = []; deadline = 0;
+  }
+  function completePacket() {
+    if (!pending.length) { finish(); return; }
+    activate(pending.shift()!);
   }
   function schedule() {
     if (paused.value) return;
@@ -65,7 +77,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
     landingHeld = false;
     if (index >= queue.length) {
       drained = true;
-      if (!motions.size) finish();
+      if (!motions.size) completePacket();
       return;
     }
     if (step.value) {
@@ -91,30 +103,50 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
     pausedAt.value = undefined;
     if (!busy.value) return; // A synchronous visual completion may have released the last motion.
     if (landingHeld) { if (!motions.size) advance(); }
-    else if (drained) { if (!motions.size) finish(); }
+    else if (drained) { if (!motions.size) completePacket(); }
     else schedule();
   }
   function start(before: MatchState, next: MatchState, events: readonly MatchEvent[], reduced = false, context: AnimationContext = {}) {
-    startSteps(before, next, buildAnimationQueue(events, reduced, { ...context, before, after: next }));
+    reset(before);
+    enqueue(before, next, events, reduced, context);
   }
+  // start/startSteps replace presentation for explicit replay; accepted dispatches enqueue.
   function startSteps(before: MatchState, next: MatchState, steps: AnimationStep[]) {
-    clearTimers(); contactDeadline = undefined; contact.value = false;
-    motions.clear(); drained = false; landingHeld = false;
-    after = next;
-    shown.value = before; step.value = undefined; completed.value = []; completedSteps.value = [];
-    pausedAt.value = undefined;
-    // Snapshot once: adapters and every phase keep this speed until the queue ends.
-    speeds.value = parseAnimationSpeeds(readSpeeds());
-    queue = steps.map(s => {
-      const speed = groupSpeed(speeds.value, STEP_GROUP[s.kind]);
-      // Bot reading time is already real time; only its transitions scale.
+    reset(before);
+    enqueueSteps(before, next, steps);
+  }
+  function enqueue(before: MatchState, next: MatchState, events: readonly MatchEvent[], reduced = false, context: AnimationContext = {}) {
+    const snapshot = { ...context, ...(context.origin ? { origin: { ...context.origin } } : {}), before, after: next };
+    enqueueSteps(before, next, buildAnimationQueue(events, reduced, snapshot), events, snapshot);
+  }
+  function enqueueSteps(before: MatchState, next: MatchState, steps: AnimationStep[], events: readonly MatchEvent[] = [], context: AnimationContext = {}) {
+    const settings = parseAnimationSpeeds(readSpeeds());
+    const scaled = steps.map(s => {
+      const speed = groupSpeed(settings, STEP_GROUP[s.kind]);
       const duration = s.botReveal ? botRevealPhases(s.botReveal.reduced, speed).duration : speedDuration(s.duration, speed);
       return { ...s, speed, duration,
         items: s.items.map(item => 'delay' in item ? { ...item, delay: speedDuration(item.delay, speed) } : item) };
     });
-    index = 0;
-    deadline = Date.now() + queue.reduce((sum, s) => sum + s.duration, 0);
-    advance();
+    const packet = { before, after: next, steps: scaled, events: [...events], context: { ...context, before, after: next }, speeds: settings };
+    after = next; // Skip always commits the last accepted state, including empty packets.
+    if (busy.value) pending.push(packet);
+    else activate(packet);
+  }
+  function activate(packet: Packet) {
+    clearTimers(); contactDeadline = undefined; contact.value = false;
+    motions.clear(); drained = false; landingHeld = false;
+    afterSnapshot.value = packet.after;
+    packetEvents.value = packet.events; packetContext.value = packet.context;
+    shown.value = packet.before; completed.value = []; completedSteps.value = [];
+    speeds.value = packet.speeds;
+    queue = packet.steps; index = 0;
+    deadline = now() + queue.reduce((sum, s) => sum + s.duration, 0);
+    // Keep the previous step until advance installs the next one: busy never drops.
+    if (!queue.length) { completePacket(); return; }
+    step.value = queue[index++];
+    stepDeadline = now() + step.value!.duration;
+    contactDeadline = step.value!.kind === 'wave' ? now() + wavePhases(step.value!.duration).contact : undefined;
+    schedule();
   }
   // Register before nextTick so the last phase cannot finish before FLIP measures layout.
   function retainMotion() {
@@ -125,12 +157,13 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
       if (duration !== undefined) { deadline = Math.max(deadline, now() + duration); return; }
       motions.delete(token);
       if (landingHeld && !motions.size && pausedAt.value === undefined) { advance(); return; }
-      if (drained && !motions.size && pausedAt.value === undefined) finish();
+      if (drained && !motions.size && pausedAt.value === undefined) completePacket();
     };
   }
   function reset(state: MatchState) { after = state; finish(); }
   return { visibleItems, shown: shallowReadonly(shown), step: shallowReadonly(step), completed: shallowReadonly(completed),
-    completedSteps: shallowReadonly(completedSteps),
+    completedSteps: shallowReadonly(completedSteps), after: shallowReadonly(afterSnapshot),
+    events: shallowReadonly(packetEvents), context: shallowReadonly(packetContext), enqueue, enqueueSteps,
     speeds: shallowReadonly(speeds), retainMotion, busy, start, startSteps, paused, pause, resume,
     skip: finish, reset, remaining: () => Math.max(0, deadline - now()) };
 }

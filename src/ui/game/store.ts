@@ -32,6 +32,8 @@ export const match = shallowReadonly(current);
 const playback = createAnimationPlayback(current.value, () => playerSettings.animationSpeeds.value);
 const presentedChoices = new Set<string>();
 export const shown = playback.shown;
+export const animationAfter = playback.after;
+export const animationEvents = playback.events;
 export const animationStep = playback.step;
 export const animationItems = playback.visibleItems;
 export const animationCompleted = playback.completed;
@@ -113,7 +115,7 @@ function apply(action: Action, origin?: PlayOrigin): boolean {
   if (action.type === 'choose') presentedChoices.delete(choiceKey(current.value, action.player));
   // Hot-seat opening is presented after "Я готов", never behind the privacy curtain.
   if (action.type === 'startMatch' && botSide.value === null) playback.reset(result.state);
-  else playback.start(current.value, result.state, result.events, reducedMotion(), { viewer: viewer.value, bot: botSide.value, ...(origin ? { origin } : {}) });
+  else playback.enqueue(current.value, result.state, result.events, reducedMotion(), { viewer: viewer.value, bot: botSide.value, ...(origin ? { origin } : {}) });
   const pending = result.state.pendingChoices[0];
   if (pending?.kind === 'discover' && pending.player === viewer.value && pending.player === result.state.activePlayer
     && result.events.some(e => e.type === 'discoverOffered' && e.player === pending.player)) {
