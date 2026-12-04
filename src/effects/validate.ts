@@ -46,6 +46,11 @@ export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef
   const visit = (effects: readonly Effect[], path: string, context: VisitContext): void => {
     effects.forEach((effect, index) => {
       const location = `${path}[${index}]`;
+      if (effect.type === 'takeControl' && (typeof effect.target === 'string'
+          ? !['source', 'eventTarget'].includes(effect.target)
+          : effect.target.filter.kind !== 'minion' || (effect.target.filter.zone ?? 'board') !== 'board')) {
+        errors.push(`${location}: takeControl requires board minion targets`);
+      }
       if (!context.chosenAllowed && 'target' in effect && typeof effect.target !== 'string'
           && (effect.target.type === 'chosen' || effect.target.type === 'chosenAndAdjacent')) {
         errors.push(`${card.id}: цель «выбранная» недоступна в ${context.trigger}; используйте случайную цель или фильтр`);

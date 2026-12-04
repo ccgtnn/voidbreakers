@@ -4,6 +4,7 @@ import type { CardType, EntityRef, KeywordName, StatusName } from '../effects/in
 export type StatusProperty = StatusName | Exclude<KeywordName, 'spellDamage'>;
 
 export type MatchEvent =
+  | { type: 'minionControlChanged'; fromPlayer: PlayerId; player: PlayerId; target: EntityRef }
   | { type: 'statusGained'; target: EntityRef; status: StatusProperty; source?: EntityRef }
   | { type: 'statusLost'; target: EntityRef; status: StatusProperty; reason: 'expired' | 'removed' | 'consumed' | 'silenced' }
   | { type: 'heroPowerUsed'; player: PlayerId; cardId: string; target?: EntityRef }

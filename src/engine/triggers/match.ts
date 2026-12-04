@@ -4,6 +4,7 @@ import type { CardCatalog } from '../entities/types';
 import type { MatchEvent } from '../events';
 import { sameEntity } from '../entities/resolve';
 import type { TriggerSource } from './sources';
+import { currentReference } from '../entities/reference';
 
 interface Signal { on: Trigger['on']; subject?: EntityRef | undefined; target?: EntityRef; player: 0 | 1 }
 function signal(event: MatchEvent, on: Trigger['on']): Signal | undefined {
@@ -39,6 +40,10 @@ export function matchTrigger(entry: TriggerSource, event: MatchEvent, state: Mat
       && event.sourceType === 'heroPower') return;
   const value = signal(event, trigger.on);
   if (!value || value.on !== trigger.on || entry.silenced()) return;
+  if (value.subject?.kind === 'minion' && trigger.on === 'dealtDamage') {
+    value.subject = currentReference(state, value.subject);
+    value.player = value.subject.player;
+  }
   if (trigger.tribe) {
     const owner = value.subject && state.players[value.subject.player];
     const subject = owner && [...owner.board, ...owner.hand, ...owner.deck, ...owner.graveyard]
