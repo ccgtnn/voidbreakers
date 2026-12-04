@@ -13,6 +13,7 @@ validateCard требует kind minion и board для фильтра; разр
 `EffectApi.currentRef?(ref: EntityRef): EntityRef | undefined` возвращает текущую живую позицию.
 Engine ищет minion по уникальному instanceId на обоих столах; другие типы не меняют сторону.
 resolveTargets использует эту операцию для source, eventTarget и выбранной цели при исполнении.
+targetMatches также проверяет текущую ссылку, включая проверку статуса, с тем же приоритетом chosenTarget → eventTarget → source.
 Сохранённые ссылки в EffectContext и вложенных AST не переписываются.
 Выбор при розыгрыше по-прежнему проверяется по актуальной стороне и запретам stealth/elusive.
 Предварительная проверка вместимости касается только простого целевого spell с одним takeControl;

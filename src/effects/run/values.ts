@@ -23,7 +23,8 @@ export function matchesCondition(condition: Condition, context: EffectContext): 
     return context.api.counter(condition.name, context.player) >= condition.value;
   }
   if (condition.type === 'targetDied') return false;
-  const target = context.chosenTarget ?? context.eventTarget ?? context.source;
+  const reference = context.chosenTarget ?? context.eventTarget ?? context.source;
+  const target = context.api.currentRef?.(reference) ?? reference;
   return queryEntities(condition.filter, context).some((item) => sameEntity(item, target))
     && (!condition.filter.status || context.api.hasStatus(target, condition.filter.status));
 }

@@ -97,3 +97,19 @@ test('transfer and subsequent independent branches preserve nested data and inpu
   expect(b.state.players[0].board[0]!.stats.attack.modifiers[0]!.source.player).toBe(1);
   expect(f.state.players[1].board[0]!.stats.attack.modifiers[0]!.source.player).toBe(1);
 });
+
+test('a condition after control checks the chosen minion on its current side and status', () => {
+  const f = fixture(); const target = f.summon(1);
+  f.api.addStatus(target, 'frozen', 'permanent', hero(1));
+  f.catalog.set('conditional-control', definition('conditional-control', { type: 'spell', cost: 0,
+    abilities: [{ trigger: { on: 'spell' }, effects: [take,
+      { type: 'if', condition: { type: 'targetMatches',
+        filter: { kind: 'minion', side: 'friendly', status: 'frozen' } },
+      then: [{ type: 'gainArmor', amount: 4 }], else: [{ type: 'gainArmor', amount: 9 }] },
+    ] }] }));
+  const result = f.play(target, 0, f.state, 'conditional-control');
+  expect(result.error).toBeUndefined();
+  expect(result.state.players[0].board[0]!.instanceId).toBe(target.instanceId);
+  expect(result.state.players[0].hero.armor).toBe(4);
+  expect(target.player).toBe(1);
+});
