@@ -1,0 +1,16 @@
+:root {
+  --projectile-size: 28;
+  --projectile-particle-travel: 20;
+  --projectile-core-size: 14px;
+  --projectile-trail-width: 12px;
+  --projectile-trail-height: 4px;
+  --projectile-trail-gap: 8px;
+  --projectile-particle-size: 6px;
+  --projectile-line: 2px;
+  --projectile-glow: 8px;
+  --projectile-light: #fff;
+  --projectile-crystal: polygon(50% 0, 100% 35%, 70% 100%, 15% 80%, 0 30%);
+  --projectile-drop: 70% 30% 65% 35%;
+  --projectile-ragged: polygon(0 35%, 45% 0, 60% 30%, 100% 15%, 80% 70%, 35% 100%, 45% 65%);
+  --projectile-slash: polygon(0 40%, 100% 0, 65% 65%, 0 100%);
+}
