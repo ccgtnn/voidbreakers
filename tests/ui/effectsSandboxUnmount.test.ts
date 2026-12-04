@@ -1,0 +1,75 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { createRenderer, h, nextTick, ssrContextKey } from 'vue';
+import AnimationLayer from '../../src/ui/components/AnimationLayer.vue';
+import type { createSandboxSession } from '../../src/ui/dev/session';
+import EffectsSandbox from '../../src/ui/dev/EffectsSandbox.vue';
+import { animationBusy, animationStep, match, mode } from '../../src/ui/game/store';
+
+const motions = vi.hoisted(() => ({ cancel: [] as ReturnType<typeof vi.fn>[] }));
+vi.mock('../../src/ui/game/animateStep', () => ({ animateStep: () => {
+  const timer = setTimeout(() => {}, 100_000);
+  const cancel = vi.fn(() => clearTimeout(timer)); motions.cancel.push(cancel);
+  return cancel;
+} }));
+vi.mock('../../src/ui/components/MechanicEffects.vue', () => ({ default: { render: () => null } }));
+vi.mock('../../src/ui/components/CastEffects.vue', () => ({ default: { render: () => null } }));
+vi.mock('../../src/ui/components/StructureEffects.vue', () => ({ default: { render: () => null } }));
+
+type Host = { parentElement?: Host; children: Host[]; text: string; props: Record<string, unknown>;
+  style: { setProperty: () => void } };
+function mount() {
+  const nodes: Host[] = [];
+  function node(): Host {
+    const element = { children: [], text: '', props: {}, style: { setProperty() {} } };
+    nodes.push(element); return element;
+  }
+  const renderer = createRenderer<Host, Host>({
+    createElement: node, createText: node, createComment: node,
+    insert: (child, parent) => { child.parentElement = parent; parent.children.push(child); },
+    remove() {}, setText: (node, text) => { node.text = text; },
+    setElementText: (node, text) => { node.text = text; },
+    patchProp: (node, key, _, value) => { node.props[key] = value; },
+    parentNode: child => child.parentElement ?? null, nextSibling: () => null,
+  });
+  let controls: { session: ReturnType<typeof createSandboxSession>; menu: () => void };
+  // Vitest compiles SFCs for SSR; supply a host render while keeping real setup/lifecycle.
+  const layer = { ...AnimationLayer, render(this: { $: { setupState: { layer: Host | null } } }) {
+    return h('div', { ref: element => { this.$.setupState.layer = element as unknown as Host | null; } });
+  } };
+  const app = renderer.createApp({ ...EffectsSandbox,
+    render(this: { $: { setupState: typeof controls } }) {
+      controls = this.$.setupState;
+      return h('main', [h(layer)]);
+    },
+  });
+  app.provide(ssrContextKey, {}); app.mount(node());
+  function click(text: string) {
+    const operations: Record<string, () => void> = { 'Воспроизвести': controls.session.play,
+      'Повторить': controls.session.repeat, 'Сбросить': controls.session.reset,
+      'Пропустить': controls.session.skip, 'В меню': controls.menu };
+    operations[text]!();
+  }
+  return { app, click };
+}
+afterEach(() => { motions.cancel.length = 0; vi.useRealTimers(); });
+
+it.each(['Повторить', 'Сбросить', 'Пропустить', 'В меню', 'unmount'])(
+  '%s cancels active AnimationLayer effects and all timers without a browser', async action => {
+    vi.useFakeTimers();
+    const { app, click } = mount();
+    expect(vi.getTimerCount()).toBe(0);
+    click('Воспроизвести'); await nextTick(); await nextTick();
+    expect(animationBusy.value).toBe(true); expect(motions.cancel.length).toBeGreaterThan(0);
+    const previous = [...motions.cancel];
+    if (action === 'unmount') app.unmount(); else click(action);
+    await nextTick(); await nextTick();
+    expect(previous.every(cancel => cancel.mock.calls.length > 0)).toBe(true);
+    if (action === 'Повторить') {
+      expect(animationStep.value?.kind).toBe('castShow');
+      click('Сбросить'); await nextTick(); await nextTick();
+    }
+    if (action !== 'unmount') app.unmount();
+    expect(animationBusy.value).toBe(false); expect(vi.getTimerCount()).toBe(0);
+    expect(mode.value).toBeNull(); expect(match.value.turn).toBe(0);
+  },
+);

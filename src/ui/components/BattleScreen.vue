@@ -22,14 +22,16 @@ import { match as logical, animationCompletedSteps } from '../game/store';
 import { structureHand, hideStructureHand } from '../game/structureHand';
 import { handCard } from '../game/selectors';
 
+const props = defineProps<{ sandbox?: boolean }>();
 const handoff = ref(mode.value === 'hot-seat');
-const { input, cancelSelection } = provideControls(handoff);
+const { input, cancelSelection } = provideControls(computed(() => props.sandbox || handoff.value));
 function restart() {
   handoff.value = mode.value === 'hot-seat';
   restartMatch();
 }
 watch(viewer, () => { handoff.value = mode.value === 'hot-seat' && match.value.winner === null; }, { flush: 'sync' });
-const turnTimer = useBattleTimer(cancelSelection, () => handoff.value);
+const turnTimer = props.sandbox ? ref({ phase: 'hidden' as const, fraction: 0 })
+  : useBattleTimer(cancelSelection, () => handoff.value);
 const sides = computed(() => battleSides(match.value, actions.value, heroes, viewer.value).map(entry => {
   const hand = structureHand(match.value, logical.value, entry.id, animationCompletedSteps.value);
   return { ...entry, hand: entry.side === 'player' ? hand.map(c => handCard(c, actions.value)) : [], count: hand.length,
@@ -70,7 +72,7 @@ async function resizeScene() {
 
 function skipOnEmpty(event: MouseEvent) {
   const target = event.target;
-  if (animationBusy.value && target instanceof Element && target.closest('.battle-table, .board-row')
+  if (!props.sandbox && animationBusy.value && target instanceof Element && target.closest('.battle-table, .board-row')
     && !target.closest('button')) { skipAnimations(); event.stopPropagation(); }
 }
 function cancelKey(event: KeyboardEvent) { if (event.key === 'Escape') input({ kind: 'cancel' }); }
@@ -90,12 +92,12 @@ onBeforeUnmount(() => {
 <template>
   <main @pointerup.capture="firstBattleTouch" class="battle-viewport" aria-label="Поле боя">
     <div ref="scene" class="battle-scene" @click.capture="skipOnEmpty" :data-layout="layout">
-      <div :inert="handoff">
+      <div :inert="handoff || sandbox">
         <div class="battle-table" aria-hidden="true" @click="input({ kind: 'cancel' })"><span class="battle-rift" /></div>
-        <button class="battle-menu" type="button" aria-label="В меню" @click="goToMenu">
+        <button v-if="!sandbox" class="battle-menu" type="button" aria-label="В меню" @click="goToMenu">
           <span /><span /><span />
         </button>
-        <TurnLog />
+        <TurnLog v-if="!sandbox" />
         <template v-for="entry in sides" :key="`${viewer}-${entry.side}`">
           <Hero :side="entry.side" :player="entry.player" :player-id="entry.id" :hero="entry.hero" />
           <HandRow :player-id="entry.id" v-if="!entry.hideHand" :side="entry.side" :cards="entry.hand" :count="entry.count" />
@@ -103,13 +105,14 @@ onBeforeUnmount(() => {
           <ManaColumn :side="entry.side" :crystals="entry.mana" />
           <BoardRow :side="entry.side" :player="entry.id" :minions="entry.board" />
         </template>
-        <RopeFuse :phase="turnTimer.phase" :fraction="turnTimer.fraction" />
-        <EndTurnButton :enabled="canEnd && !handoff && !inputBusy" :bot-busy="botBusy" :only-end="actions.length === 1 && canEnd" @end="endTurn" />
+        <RopeFuse v-if="!sandbox" :phase="turnTimer.phase" :fraction="turnTimer.fraction" />
+        <EndTurnButton v-if="!sandbox" :enabled="canEnd && !handoff && !inputBusy" :bot-busy="botBusy" :only-end="actions.length === 1 && canEnd" @end="endTurn" />
       </div>
+      <slot />
       <AnimationLayer />
-      <TurnBanner :handoff="handoff" />
-      <PointerLayer />
-      <MatchOverlays :handoff="handoff" @ready="handoff = false" @restart="restart" @menu="goToMenu" />
+      <TurnBanner v-if="!sandbox" :handoff="handoff" />
+      <PointerLayer v-if="!sandbox" />
+      <MatchOverlays v-if="!sandbox" :handoff="handoff" @ready="handoff = false" @restart="restart" @menu="goToMenu" />
     </div>
     <div v-if="lastError" class="game-toast" role="alert">{{ lastError }}</div>
     <div v-if="showRotationOverlay" class="rotation-overlay" role="status">

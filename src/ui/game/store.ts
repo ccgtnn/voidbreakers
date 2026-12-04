@@ -174,3 +174,14 @@ export function goToMenu() {
 }
 
 export function newHotSeatMatch() { newMatch('hot-seat'); }
+
+/** Narrow presentation bridge; dev owns fixtures and sequencing, never an active match. */
+export function createDevPresentation() {
+  if (!import.meta.env.DEV) throw new Error('Development only');
+  goToMenu();
+  return {
+    load(state: MatchState) { goToMenu(); current.value = state; playback.reset(state); },
+    act: (action: Action) => apply(action),
+    close: goToMenu,
+  };
+}
