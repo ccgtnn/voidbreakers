@@ -65,7 +65,7 @@ function choose(index: number, token: ChoiceToken, instanceId?: number) {
     <button type="button" :disabled="!interactive || isBlocked" @click="input({ kind: 'cancel' })">Отмена</button>
   </div>
   <template v-else v-for="choiceToken in scene ? [token] : []">
-  <div class="game-overlay choice-overlay structure-choice" :data-historical-choice="historical ? '' : undefined" :class="{ 'discover-overlay': scene.choice !== 'mulligan' }"
+  <div v-if="scene" class="game-overlay choice-overlay structure-choice" :data-historical-choice="historical ? '' : undefined" :class="{ 'discover-overlay': scene.choice !== 'mulligan' }"
     role="dialog" :style="{ '--choice-count': Math.max(1, count), '--structure-hover-ms': ANIMATION_MS.discoverEnter * motionFactor(reducedMotion(), groupSpeed(animationSpeeds, 'choices')) + 'ms' }" aria-modal="true"
     :aria-label="title">
     <h1>{{ title }}</h1>

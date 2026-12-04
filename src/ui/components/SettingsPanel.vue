@@ -23,7 +23,7 @@ function trap(event: KeyboardEvent) {
   if (event.key === 'Escape') { event.stopPropagation(); close(); }
   if (event.key !== 'Tab') return;
   const dialog = event.currentTarget as HTMLElement;
-  const elements = [...dialog.querySelectorAll<HTMLElement>('button, input')];
+  const elements = Array.from(dialog.querySelectorAll<HTMLElement>('button, input'));
   const next = elements[(elements.indexOf(document.activeElement as HTMLElement)
     + (event.shiftKey ? elements.length - 1 : 1)) % elements.length];
   event.preventDefault(); next?.focus();

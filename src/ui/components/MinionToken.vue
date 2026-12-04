@@ -46,7 +46,7 @@ const stateLabel = computed(() => [
     <span v-if="sleeping" class="token-sleep" :style="{ '--sleep-ms': `${speedDuration(ANIMATION_MS.sleep, groupSpeed(animationSpeeds, 'service'))}ms` }" aria-hidden="true"><i>Z</i><i>z</i><i>z</i></span>
     <StatBadge kind="attack" :value="attack ?? card.attack ?? 0" :base="card.attack ?? 0" />
     <StatBadge kind="health" :value="health ?? card.health ?? 0" :base="card.health ?? 0"
-      :overlay="overlayHealth" :damaged="damaged ?? false" />
+      v-bind="overlayHealth === undefined ? {} : { overlay: overlayHealth }" :damaged="damaged ?? false" />
   </figure>
 </template>
 

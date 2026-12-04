@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && vite build",
+    "build": "vue-tsc --noEmit && vite build",
     "test": "vitest run",
     "ctx": "node scripts/ctx.mjs",
     "health": "node scripts/health.mjs",
@@ -20,6 +20,7 @@
     "@vitejs/plugin-vue": "^6.0.2",
     "typescript": "^5.9.3",
     "vite": "^7.2.4",
-    "vitest": "^4.0.14"
+    "vitest": "^4.0.14",
+    "vue-tsc": "3.3.14"
   }
 }
