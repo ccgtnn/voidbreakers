@@ -59,7 +59,7 @@ export class FakeApi implements EffectApi {
     this.calls.push(['random', value]);
     return value;
   }
-  damage(...args: Parameters<EffectApi['damage']>): void { this.calls.push(['damage', ...args]); }
+  damage(source: EntityRef, target: EntityRef, amount: number): void { this.calls.push(['damage', source, target, amount]); }
   heal(target: Parameters<EffectApi['heal']>[0], amount: number): void {
     if ('kind' in target) this.calls.push(['heal', target, amount]);
     else for (const entry of target) this.heal(entry, amount);
@@ -75,7 +75,9 @@ export class FakeApi implements EffectApi {
   discardRandom(...args: Parameters<EffectApi['discardRandom']>): void { this.calls.push(['discardRandom', ...args]); }
   discover(...args: Parameters<NonNullable<EffectApi['discover']>>): void { this.calls.push(['discover', ...args]); }
   destroy(...args: Parameters<EffectApi['destroy']>): void { this.calls.push(['destroy', ...args]); }
-  readStat(): number { return 0; }
+  readStat(...[, stat]: Parameters<EffectApi['readStat']>): number {
+    return stat === 'spellAndHeroPowerMultiplier' ? 1 : 0;
+  }
   addModifier(...args: Parameters<EffectApi['addModifier']>): void { this.calls.push(['addModifier', ...args]); }
   addKeyword(...args: Parameters<EffectApi['addKeyword']>): void { this.calls.push(['addKeyword', ...args]); }
   addStatus(...args: Parameters<EffectApi['addStatus']>): void { this.calls.push(['addStatus', ...args]); }

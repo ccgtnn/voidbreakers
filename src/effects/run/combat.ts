@@ -7,8 +7,12 @@ import { evaluateValue } from './values';
 export function damage(effect: Extract<Effect, { type: 'damage' }>, context: EffectContext,
   resolveDeath?: EffectContext['resolveDamageDeath']): boolean {
   const { api, source, sourceType, player } = context;
-  const amount = Math.max(0, Math.floor(evaluateValue(effect.amount, context)
-    + (sourceType === 'spell' ? api.spellDamage(player) : 0)));
+  const multiplier = sourceType === 'spell' || sourceType === 'heroPower'
+    ? api.readStat({ kind: 'player', player }, 'spellAndHeroPowerMultiplier') : 1;
+  const amount = Math.max(0, Math.floor((evaluateValue(effect.amount, context)
+    + (sourceType === 'spell' ? api.spellDamage(player) : 0)) * multiplier));
+  const hit = (target: Parameters<typeof api.damage>[1], value: number) =>
+    api.damage(source, target, value, sourceType);
   if (effect.split) {
     for (let i = 0; i < amount; i++) {
       // Re-query live entities after every point: deaths can change the pool.
@@ -16,7 +20,7 @@ export function damage(effect: Extract<Effect, { type: 'damage' }>, context: Eff
       const target = candidates.length === 1 ? candidates[0]
         : pickDistinct(candidates, 1, () => api.random())[0];
       if (!target) break;
-      api.damage(source, target, 1);
+      hit(target, 1);
     }
     return false;
   }
@@ -24,14 +28,14 @@ export function damage(effect: Extract<Effect, { type: 'damage' }>, context: Eff
   const targets = resolveTargets(effect.target, context);
   const target = targets[0];
   if (resolveDeath && targets.length === 1 && target?.kind === 'minion') {
-    return resolveDeath(target, () => api.damage(source, target, amount));
+    return resolveDeath(target, () => hit(target, amount));
   }
-  for (const target of targets) api.damage(source, target, amount);
+  for (const target of targets) hit(target, amount);
   return false;
 }
 
 export const heal: EffectHandler<'heal'> = (effect, context) => {
-  const amount = Math.max(0, Math.floor(evaluateValue(effect.amount, context)));
+  const amount = Math.max(0, evaluateValue(effect.amount, context));
   context.api.heal(resolveTargets(effect.target, context), amount,
     { player: context.player, source: context.source, sourceType: context.sourceType });
 };

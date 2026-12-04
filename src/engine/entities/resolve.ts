@@ -44,6 +44,7 @@ export function resolveEntity(state: MatchState, ref: EntityRef): ResolvedEntity
 }
 
 function baseValue(entity: ResolvedEntity, stat: StatName, catalog: CardCatalog): number {
+  if (entity.kind === 'player' && stat === 'spellAndHeroPowerMultiplier') return 1;
   if (!('cardId' in entity.value)) return 0;
   const card = catalog.get(entity.value.cardId);
   if (!card) return 0;

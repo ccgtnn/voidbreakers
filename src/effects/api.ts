@@ -17,7 +17,9 @@ export interface HealingOrigin {
 export interface EffectApi {
   query(filter: Filter, context: EffectContext): EntityRef[];
   random(): number;
-  damage(source: EntityRef, target: EntityRef, amount: number): void;
+  /** Amount is final; optional sourceType is retained for secondary Lifesteal healing. */
+  damage(source: EntityRef, target: EntityRef, amount: number,
+    sourceType?: CardType): void;
   /** A target list is one healing effect: snapshot conversion and amount before its hits. */
   heal(target: EntityRef | readonly EntityRef[], amount: number, origin?: HealingOrigin): void;
   getArmor(player: PlayerId): number;

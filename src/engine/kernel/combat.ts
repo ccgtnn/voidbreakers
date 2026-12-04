@@ -1,7 +1,7 @@
 import { removeProperty } from '../entities/statuses';
 import { getStat } from '../stats';
 import { hasProperty } from '../entities/properties';
-import type { EffectApi, EntityRef, HealingOrigin } from '../../effects/index';
+import type { CardType, EffectApi, EntityRef, HealingOrigin } from '../../effects/index';
 import { resolveEntity } from '../entities/resolve';
 import { destroyWeapon } from '../deaths';
 import { damageHero } from '../damage';
@@ -18,7 +18,8 @@ export function combatOperations({ state, catalog, events, deferWinner, sourceTy
       ? { kind: 'hero' as const, value: pendingHero } : undefined);
   };
   const hit = (source: EntityRef, target: EntityRef, amount: number, damageType = sourceType,
-    allowLifesteal = true, pendingHero = false): void => {
+    allowLifesteal = true, pendingHero = false,
+    effectType?: CardType): void => {
     const entity = pendingHero ? healingTarget(target) : resolveEntity(state, target);
     amount = quantity(amount);
     if (!entity || !amount) return;
@@ -48,21 +49,24 @@ export function combatOperations({ state, catalog, events, deferWinner, sourceTy
     if (entity.kind === 'minion') invalidateSourceAuras(state, entity.value);
     if (allowLifesteal && damageType !== 'heroPower' && origin && hasProperty(origin, 'lifesteal')) {
       const healing: HealingOrigin = { player: source.player, source, lifesteal: true,
-        sourceType: damageType ?? (source.kind === 'minion' ? 'minion' : 'weapon') };
-      (lifesteal ?? operations.heal)({ kind: 'hero', player: source.player }, amount, healing);
+        sourceType: effectType ?? damageType ?? (source.kind === 'minion' ? 'minion' : 'weapon') };
+      (lifesteal ?? operations.heal)({ kind: 'hero', player: healing.player }, amount, healing);
     }
   };
   const operations: Pick<EffectApi, 'damage' | 'heal' | 'destroy'> = {
-    damage: (source, target, amount) => hit(source, target, amount),
+    damage: (source, target, amount, effectType) => hit(source, target, amount, sourceType, true, false, effectType),
     heal(targets, amount, origin) {
       const stat = origin && state.players[origin.player]?.stats.healingToDamage;
       const convert = stat !== undefined && getStat(stat) > 0;
+      const multiplierStat = origin && state.players[origin.player]?.stats.spellAndHeroPowerMultiplier;
+      const multiplier = origin?.sourceType === 'spell' || origin?.sourceType === 'heroPower'
+        ? multiplierStat ? getStat(multiplierStat) : 1 : 1;
       // One snapshot per effect, before missing-health caps or any individual hit.
-      amount = quantity(amount + (convert && origin?.sourceType === 'spell' && !origin.lifesteal
-        ? spellDamage(origin.player) : 0));
+      amount = quantity((amount + (convert && origin?.sourceType === 'spell' && !origin.lifesteal
+        ? spellDamage(origin.player) : 0)) * multiplier);
       for (const target of 'kind' in targets ? [targets] : targets) {
         if (convert && origin) {
-          hit(origin.source, target, amount, origin.sourceType, !origin.lifesteal, true);
+          hit(origin.source, target, amount, origin.sourceType, !origin.lifesteal, true, origin.sourceType);
           continue;
         }
         const entity = healingTarget(target);

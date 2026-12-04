@@ -24,6 +24,7 @@ CardCatalog = ReadonlyMap<string, CardDef> из effects, вне MatchState. crea
 - [Запросы, цели и операции](docs/queries-and-targets.md) — query, EntityRef, урон, лечение, призыв и создание карт.
 - [Ауры и длительности](docs/auras-and-durations.md) — пересчёт аур, источники, сроки модификаторов и заморозка.
 - [Преобразование лечения в урон](docs/healing-to-damage.md) — порядок расчёта, происхождение и Lifesteal.
+- [Множитель заклинаний и силы героя](docs/spell-power-multiplier.md) — база 1, формулы и взаимодействие с преобразованием.
 - [Розыгрыш, бой и смерти](docs/combat-and-deaths.md) — playCard, attack, оружие, turnEnd/turnStart и волны deaths.
 - [Триггеры](docs/triggers.md) — регистрация, порядок FIFO, контекст и таблица событий.
 - [Производительность](docs/performance.md) — bench, профиль, копирование и временные данные.

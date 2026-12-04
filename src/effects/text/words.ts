@@ -16,6 +16,7 @@ export const statNames: Record<StatName, string> = {
   boardSlots: 'мест на столе', drawsPerTurn: 'карт за ход', turnTime: 'секунд на ход',
   spellDamage: 'урона от заклинаний', heroPowerCost: 'стоимости силы героя', tempMana: 'временной маны',
   healingToDamage: 'преобразования лечения в урон',
+  spellAndHeroPowerMultiplier: 'множителя урона и исцеления заклинаний и силы героя',
 };
 
 export function durationText(duration: Duration): string {
