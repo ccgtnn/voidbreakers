@@ -1,9 +1,9 @@
 import { readonly, ref, watch } from 'vue';
-import { animationBusy, createDevPresentation, skipAnimations } from '../game/store';
+import { animationBusy, createSandboxPresentation, skipAnimations } from '../game/store';
 import type { EffectScene, ScenePosition } from './scenes/setup';
 
 export function createSandboxSession(initial: EffectScene) {
-  const presentation = createDevPresentation();
+  const presentation = createSandboxPresentation();
   const phase = ref<'ready' | 'running' | 'done'>('ready');
   const error = ref('');
   let scene = initial, position: ScenePosition, index = 0, closed = false;

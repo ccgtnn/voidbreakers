@@ -2,8 +2,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import { dispatch, getHeroHealth, getMinionHealth, type MatchEvent } from '../../src/engine/index';
 import { catalog } from '../../src/ui/game/catalog';
-import { scenes } from '../../src/ui/dev/scenes';
-import { createSandboxSession } from '../../src/ui/dev/session';
+import { scenes } from '../../src/ui/sandbox/scenes';
+import { createSandboxSession } from '../../src/ui/sandbox/session';
 import { act, actions, animationBusy, animationStep, botBusy, goToMenu, lastEvents,
   match, mode, newMatch, shown, skipAnimations, viewer } from '../../src/ui/game/store';
 import { buildAnimationQueue } from '../../src/ui/game/animationQueue';
@@ -105,4 +105,13 @@ it('exit restores the menu; normal hot-seat still starts and dispatches normally
   expect(match.value.turn).toBe(1); expect(match.value.players[1].board).toEqual([]);
   expect(act({ type: 'endTurn', player: match.value.activePlayer })).toBe(true);
   skipAnimations(); expect(match.value.turn).toBe(2);
+});
+it('runs the presentation adapter in production without enabling gameplay', () => {
+  vi.useFakeTimers(); vi.stubEnv('DEV', false); vi.stubEnv('PROD', true);
+  try {
+    session = createSandboxSession(scenes[0]!); session.play(); session.skip();
+    expect(match.value).toEqual(resolve(scenes[0]!).state);
+    expect(mode.value).toBeNull(); expect(actions.value).toEqual([]); expect(botBusy.value).toBe(false);
+    session.close(); expect(vi.getTimerCount()).toBe(0);
+  } finally { vi.unstubAllEnvs(); }
 });
