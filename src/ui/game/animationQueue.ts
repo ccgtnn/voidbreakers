@@ -1,6 +1,6 @@
 import { botRevealPhases } from './botCardReveal';
 import { mechanicItem, type MechanicItem } from './animationMechanics';
-import { cardShow, playedSummon, castTarget, type AnimationContext, type CastItem, type PlayedSummon } from './castSteps';
+import { battlecryAim, cardShow, playedSummon, castTarget, type AnimationContext, type CastItem, type PlayedSummon } from './castSteps';
 import { splitArmor } from './armorSteps';
 import { catalog } from './catalog';
 import type { MatchEvent } from '../../engine/index';
@@ -67,6 +67,10 @@ export function buildAnimationQueue(events: readonly MatchEvent[], reduced = fal
     if (!visual) continue;
     if (visual.kind === 'summon') Object.assign(visual, playedSummon(visual.event, events, context));
     append(visual);
+    if (visual.kind === 'summon') {
+      const aim = battlecryAim(visual.event, events);
+      if (aim) append(aim);
+    }
   }
   if (steps.at(-1)?.kind === 'death') steps.push({ kind: 'move', items: [], duration: ANIMATION_MS.move * factor });
   steps.push(...structure.tail);
@@ -78,6 +82,7 @@ export function animationTarget(item: AnimationItem): EntityRef {
     case 'impact': return item.event.type === 'heroDamaged' ? { kind: 'hero', player: item.event.player } : item.event.target;
     case 'death': return { kind: 'minion', player: item.event.player, instanceId: item.event.instanceId };
     case 'summon': case 'transform': return item.event.target;
+    case 'battlecryAim': return item.source;
     case 'armorHit': case 'castShow': return castTarget(item);
     default:
       if ('status' in item.event) return item.event.target;

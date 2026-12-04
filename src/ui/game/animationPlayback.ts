@@ -20,6 +20,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
   let timer: ReturnType<typeof setTimeout> | undefined;
   const motions = new Set<symbol>();
   let drained = false;
+  let landingHeld = false;
   const speeds = shallowRef(parseAnimationSpeeds(null));
   let after = initial;
   let queue: AnimationStep[] = [];
@@ -37,7 +38,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
   }
   function finish() {
     clearTimers(); contactDeadline = undefined; contact.value = false;
-    stepDeadline = 0; motions.clear(); drained = false;
+    stepDeadline = 0; motions.clear(); drained = false; landingHeld = false;
     shown.value = after;
     step.value = undefined; completed.value = []; completedSteps.value = [];
     pausedAt.value = undefined;
@@ -57,6 +58,11 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
   }
   function advance() {
     clearTimers();
+    if (index < queue.length && motions.size && step.value?.items.some(i => i.kind === 'summon' && i.played)) {
+      landingHeld = true;
+      return;
+    }
+    landingHeld = false;
     if (index >= queue.length) {
       drained = true;
       if (!motions.size) finish();
@@ -84,7 +90,8 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
     if (contactDeadline !== undefined) contactDeadline += elapsed;
     pausedAt.value = undefined;
     if (!busy.value) return; // A synchronous visual completion may have released the last motion.
-    if (drained) { if (!motions.size) finish(); }
+    if (landingHeld) { if (!motions.size) advance(); }
+    else if (drained) { if (!motions.size) finish(); }
     else schedule();
   }
   function start(before: MatchState, next: MatchState, events: readonly MatchEvent[], reduced = false, context: AnimationContext = {}) {
@@ -92,7 +99,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
   }
   function startSteps(before: MatchState, next: MatchState, steps: AnimationStep[]) {
     clearTimers(); contactDeadline = undefined; contact.value = false;
-    motions.clear(); drained = false;
+    motions.clear(); drained = false; landingHeld = false;
     after = next;
     shown.value = before; step.value = undefined; completed.value = []; completedSteps.value = [];
     pausedAt.value = undefined;
@@ -117,6 +124,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
       if (!motions.has(token)) return;
       if (duration !== undefined) { deadline = Math.max(deadline, now() + duration); return; }
       motions.delete(token);
+      if (landingHeld && !motions.size && pausedAt.value === undefined) { advance(); return; }
       if (drained && !motions.size && pausedAt.value === undefined) finish();
     };
   }

@@ -9,7 +9,7 @@ import ProjectileEffect from './ProjectileEffect.vue';
 import { classColor } from '../cards/presentation';
 import CardArt from './CardArt.vue';
 const effects = computed(() => (animationStep.value?.items ?? []).map((item, index) => ({ item, index }))
-  .filter(({ item }) => !['attack', 'impact', 'death', 'summon', 'power', 'castShow', 'armorHit'].includes(item.kind)));
+  .filter(({ item }) => !['attack', 'impact', 'death', 'summon', 'power', 'castShow', 'armorHit', 'battlecryAim'].includes(item.kind)));
 </script>
 <template>
   <template v-for="{ item, index } in effects" :key="`${animationStep?.kind}-${index}`">
