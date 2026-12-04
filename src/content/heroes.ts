@@ -26,6 +26,10 @@ export const heroes: HeroDef[] = [
     id: 'irga', name: 'Ирга Хартра', class: 'hunter', faction: 'flawless',
     powerCardId: 'power-irga', art: 'irga',
   },
+  {
+    id: 'serafina', name: 'Сестра Серафина Вейл', class: 'priest', faction: 'choir',
+    powerCardId: 'power-serafina', art: 'serafina',
+  },
 ];
 
 export function getHero(id: string): HeroDef | undefined {

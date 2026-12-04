@@ -27,4 +27,12 @@ export const powerCards: CardDef[] = [
     keywords: [], auras: [], tags: ['removal'],
     abilities: [{ trigger: { on: 'spell' }, effects: [{ type: 'damage', target: 'enemyHero', amount: 2 }] }],
   },
+  {
+    id: 'power-serafina', name: 'Резонанс света', type: 'heroPower', cost: 2,
+    class: 'priest', faction: 'choir', rarity: 'free', token: true,
+    keywords: [], auras: [], tags: ['heal'],
+    abilities: [{ trigger: { on: 'spell' }, effects: [
+      { type: 'heal', target: { type: 'chosen', filter: { kind: 'character' } }, amount: 2 },
+    ] }],
+  },
 ];

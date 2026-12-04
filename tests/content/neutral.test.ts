@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { cards, createCatalog, hunterCards, mageCards, neutralCards, paladinCards, powerCards, warriorCards } from '../../src/content/index';
+import { cards, createCatalog, hunterCards, mageCards, neutralCards, paladinCards, powerCards, priestCards, warriorCards } from '../../src/content/index';
 import { describeCard, validateCard } from '../../src/effects/index';
 
 const expectedIds = Array.from({ length: 18 }, (_, index) => `neutral-${String(index + 1).padStart(2, '0')}`);
@@ -45,12 +45,12 @@ describe('neutral content', () => {
     }
   });
 
-  test('catalog contains all 83 cards with globally unique ids', () => {
+  test('catalog contains all 99 cards with globally unique ids', () => {
     const catalog = createCatalog();
-    expect(cards).toEqual([...warriorCards, ...mageCards, ...neutralCards, ...powerCards, ...paladinCards, ...hunterCards]);
-    expect(cards).toHaveLength(83);
-    expect(new Set(cards.map((card) => card.id)).size).toBe(83);
-    expect(catalog.size).toBe(83);
+    expect(cards).toEqual([...warriorCards, ...mageCards, ...neutralCards, ...powerCards, ...paladinCards, ...hunterCards, ...priestCards]);
+    expect(cards).toHaveLength(99);
+    expect(new Set(cards.map((card) => card.id)).size).toBe(99);
+    expect(catalog.size).toBe(99);
     for (const card of cards) expect(catalog.get(card.id)).toBe(card);
   });
 
