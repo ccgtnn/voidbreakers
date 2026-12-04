@@ -15,7 +15,7 @@ export type AnimationItem =
   | { kind: 'death'; event: Extract<MatchEvent, { type: 'minionDied' }> }
   | ({ kind: 'summon'; event: Extract<MatchEvent, { type: 'minionSummoned' }> } & PlayedSummon)
   | MechanicItem | CastItem;
-export interface AnimationStep { kind: AnimationItem['kind'] | 'move' | StructureKind; items: AnimationItem[]; duration: number; speed?: number; structure?: StructureScene }
+export interface AnimationStep { kind: AnimationItem['kind'] | 'move' | StructureKind; items: AnimationItem[]; duration: number; speed?: number; botReveal?: { reduced: boolean }; structure?: StructureScene }
 function item(event: MatchEvent): AnimationItem | undefined {
   switch (event.type) {
     case 'attackDeclared': return { kind: 'attack', event };
@@ -48,7 +48,8 @@ export function buildAnimationQueue(events: readonly MatchEvent[], reduced = fal
       if (visual.kind === 'draw' || visual.kind === 'burn') visual.delay = previous.items.length * ANIMATION_MS.drawStagger * factor;
       previous.duration = Math.max(previous.duration, duration + ('delay' in visual ? visual.delay : 0));
       previous.items.push(visual);
-    } else steps.push({ kind: visual.kind, items: [visual], duration });
+    } else steps.push({ kind: visual.kind, items: [visual], duration,
+      ...(visual.kind === 'castShow' && visual.botReveal ? { botReveal: { reduced } } : {}) });
   }
   for (const [index, part] of splitArmor(events, context).entries()) {
     if (part.armor) append(part.armor);

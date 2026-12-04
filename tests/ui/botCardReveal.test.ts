@@ -60,33 +60,47 @@ it.each([1920, 2520])('clamps the whole scaled card and entrance inside scene %i
     expect(p.y + 281.25 + 24).toBeLessThanOrEqual(1080 - 32);
   }
 });
-it.each([false, true])('queue and WAAPI preserve full reading time, reduced=%s', reduced => {
-  for (const speed of [1, .4]) {
-    const f = fixture(), s = sceneFixture(0);
-    const playback = createAnimationPlayback(f.before, () => ({ combat: 1, effects: speed * 10, choices: 1, service: 1 }));
-    playback.start(f.before, f.state, f.events, reduced, f.context);
-    const step = playback.step.value!, stop = animateCast(s.scene, step, reduced);
-    const { frames, options } = s.calls[0]!;
-    expect(options.duration).toBe(step.duration);
-    expect(options.easing).toBe('linear'); // Global easing must not warp the reading interval.
-    expect((Number(frames[2]!.offset) - Number(frames[1]!.offset)) * step.duration).toBeCloseTo(speed === 1 ? 2000 : 5000);
-    expect(frames.slice(1, 3).map(f => f.opacity)).toEqual([1, 1]);
-    expect(Number(frames[1]!.offset) * step.duration).toBeCloseTo((reduced ? 32 : 160) / speed);
-    expect((1 - Number(frames[2]!.offset)) * step.duration).toBeCloseTo((reduced ? 32 : 160) / speed);
-    if (reduced) expect(frames.every(f => /^translateY\(0(?:px)?\) scale\(1.25\)$/.test(String(f.transform)))).toBe(true);
-    vi.advanceTimersByTime(step.duration - 1);
-    expect(playback.step.value?.kind).toBe('castShow');
-    vi.advanceTimersByTime(1);
-    expect(playback.step.value?.kind).toBe('projectile');
-    stop(); playback.skip(); expect(vi.getTimerCount()).toBe(0);
-  }
+const modes = [
+  { reduced: false, speed: 1, transition: 160, duration: 1320 },
+  { reduced: false, speed: .4, transition: 400, duration: 1800 },
+  { reduced: true, speed: 1, transition: 32, duration: 1064 },
+  { reduced: true, speed: .4, transition: 80, duration: 1160 },
+  { reduced: false, speed: .1, transition: 1600, duration: 4200 },
+  { reduced: true, speed: .1, transition: 320, duration: 1640 },
+];
+it.each(modes)('queue and WAAPI: reduced=$reduced speed=$speed', ({ reduced, speed, transition, duration }) => {
+  const f = fixture(), s = sceneFixture(0);
+  const playback = createAnimationPlayback(f.before, () => ({ combat: 1, effects: speed * 10, choices: 1, service: 1 }));
+  const source = buildAnimationQueue(f.events, reduced, f.context), original = structuredClone(source);
+  // Both public playback entry points must resolve the same real duration.
+  playback.start(f.before, f.state, f.events, reduced, f.context);
+  expect(playback.step.value?.duration).toBe(duration);
+  playback.startSteps(f.before, f.state, source);
+  const step = playback.step.value!, stop = animateCast(s.scene, step, reduced);
+  const { frames, options } = s.calls[0]!;
+  expect(step.duration).toBe(duration);
+  expect(options.duration).toBe(duration);
+  expect(options.easing).toBe('linear'); // Global easing must not warp the reading interval.
+  expect((Number(frames[2]!.offset) - Number(frames[1]!.offset)) * duration).toBeCloseTo(1000);
+  expect(frames.slice(1, 3).map(f => f.opacity)).toEqual([1, 1]);
+  expect(Number(frames[1]!.offset) * duration).toBeCloseTo(transition);
+  expect((1 - Number(frames[2]!.offset)) * duration).toBeCloseTo(transition);
+  if (reduced) expect(frames.every(f => /^translateY\(0(?:px)?\) scale\(1.25\)$/.test(String(f.transform)))).toBe(true);
+  vi.advanceTimersByTime(duration - 1);
+  expect(playback.step.value?.kind).toBe('castShow');
+  vi.advanceTimersByTime(1);
+  expect(playback.step.value).toMatchObject({ kind: 'projectile', duration: (reduced ? 70 : 350) / speed });
+  expect(source).toEqual(original);
+  stop(); playback.skip(); expect(vi.getTimerCount()).toBe(0);
 });
-it.each(['skip', 'reset'] as const)('%s during each phase clears timers and cancels WAAPI', action => {
-  for (const elapsed of [50, 1000, 2250]) {
-    const f = fixture(), s = sceneFixture(0), playback = createAnimationPlayback(f.before, () => ({ combat: 10, effects: 10, choices: 10, service: 10 }));
-    playback.start(f.before, f.state, f.events, false, f.context);
-    const stop = animateCast(s.scene, playback.step.value!, false);
+it.each(modes)('cancel in every phase: reduced=$reduced speed=$speed', ({ reduced, speed, transition }) => {
+  for (const action of ['skip', 'reset'] as const) for (const elapsed of [transition / 2, transition + 500, transition + 1000 + transition / 2]) {
+    const f = fixture(), s = sceneFixture(0);
+    const playback = createAnimationPlayback(f.before, () => ({ combat: 10, effects: speed * 10, choices: 10, service: 10 }));
+    playback.start(f.before, f.state, f.events, reduced, f.context);
+    const stop = animateCast(s.scene, playback.step.value!, reduced);
     vi.advanceTimersByTime(elapsed);
+    expect(playback.step.value?.kind).toBe('castShow');
     if (action === 'skip') playback.skip(); else playback.reset(f.before);
     stop();
     expect(s.cancelled).toHaveBeenCalledOnce();
@@ -97,7 +111,7 @@ it.each(['skip', 'reset'] as const)('%s during each phase clears timers and canc
 });
 it('reveals only the publicly played bot weapon, preserving the own weapon rule', () => {
   const f = fixture(0, 'warrior-07');
-  expect(buildAnimationQueue(f.events, false, f.context)[0]).toMatchObject({ kind: 'castShow', duration: 2320 });
+  expect(buildAnimationQueue(f.events, false, f.context)[0]).toMatchObject({ kind: 'castShow', duration: 1320 });
   expect(buildAnimationQueue(f.events, false, { viewer: 0, bot: 1 })).toEqual([]);
 });
 it('keeps own spell timing, central position and hand privacy; own minions have no reveal', () => {
@@ -113,6 +127,6 @@ it('keeps own spell timing, central position and hand privacy; own minions have 
   }
   const minion = fixture(0, 'neutral-01');
   expect(buildAnimationQueue(minion.events, false, context).map(s => s.kind)).toEqual(['summon']);
-  expect(buildAnimationQueue(minion.events, false, minion.context).map(s => [s.kind, s.duration])).toEqual([['castShow', 2320], ['summon', 450]]);
+  expect(buildAnimationQueue(minion.events, false, minion.context).map(s => [s.kind, s.duration])).toEqual([['castShow', 1320], ['summon', 450]]);
   expect(buildAnimationQueue(f.events, false, { viewer: 1 })[0]!.duration).toBe(400);
 });

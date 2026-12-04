@@ -1,9 +1,9 @@
-import { ANIMATION_MS, motionFactor, speedDuration } from './animationTiming';
+import { ANIMATION_MS, motionFactor } from './animationTiming';
 
-/** Shared by the queue and WAAPI. Reading is never reduced by motion preferences. */
+/** Shared by the queue and WAAPI. Reading time is fixed in real milliseconds, independent of speed and motion. */
 export function botRevealPhases(reduced: boolean, speed = 1) {
   const enter = ANIMATION_MS.botRevealEnter * motionFactor(reduced, speed);
-  const hold = speedDuration(ANIMATION_MS.botRevealHold, speed);
+  const hold = ANIMATION_MS.botRevealHold;
   const exit = ANIMATION_MS.botRevealExit * motionFactor(reduced, speed);
   return { enter, hold, exit, duration: enter + hold + exit };
 }
