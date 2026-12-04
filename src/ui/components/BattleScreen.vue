@@ -19,6 +19,7 @@ import TurnLog from './TurnLog.vue';
 import RopeFuse from './RopeFuse.vue';
 import { useBattleTimer } from '../game/useBattleTimer';
 import { match as logical, animationCompletedSteps } from '../game/store';
+import { settingsOpen } from '../game/settingsPanelState';
 import { structureHand, hideStructureHand } from '../game/structureHand';
 import { handCard } from '../game/selectors';
 
@@ -91,7 +92,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main @pointerup.capture="firstBattleTouch" class="battle-viewport" aria-label="Поле боя">
-    <div ref="scene" class="battle-scene" @click.capture="skipOnEmpty" :data-layout="layout" :data-playback-paused="animationPaused || undefined">
+    <div ref="scene" class="battle-scene" :inert="settingsOpen" @click.capture="skipOnEmpty" :data-layout="layout" :data-playback-paused="animationPaused || undefined">
       <div :inert="handoff || sandbox">
         <div class="battle-table" aria-hidden="true" @click="input({ kind: 'cancel' })"><span class="battle-rift" /></div>
         <TurnLog v-if="!sandbox" />

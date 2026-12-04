@@ -15,11 +15,31 @@ type Options = {
 export function createTurnTimeout(options: Options) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let started = false, stopped = false;
-  function stop() { stopped = true; clearTimeout(timer); }
+  let paused = false, generation = 0, deadline = 0, remaining: number | undefined;
+  function clearTimer() { generation++; clearTimeout(timer); timer = undefined; }
+  function stop() { stopped = true; paused = false; remaining = undefined; clearTimer(); }
+  function schedule(delay: number) {
+    remaining = delay;
+    if (paused || stopped) return;
+    const version = generation;
+    deadline = Date.now() + delay;
+    timer = setTimeout(() => { if (version === generation) step(); }, delay);
+  }
+  function pause() {
+    if (paused || stopped) return;
+    paused = true;
+    if (timer !== undefined) remaining = Math.max(0, deadline - Date.now());
+    clearTimer();
+  }
+  function resume() {
+    if (!paused || stopped) return;
+    paused = false;
+    if (started) schedule(remaining ?? 0);
+  }
   function step() {
-    timer = undefined;
-    if (stopped || !options.isCurrent()) return;
-    if (options.isAnimating()) { timer = setTimeout(step, 50); return; }
+    if (paused || stopped || !options.isCurrent()) return;
+    timer = undefined; remaining = undefined; generation++;
+    if (options.isAnimating()) { schedule(50); return; }
     const state = options.read();
     const choices = legalActions(state, options.catalog, state.pendingChoices[0]?.player ?? state.activePlayer);
     const offered = choices.filter(action => action.type === 'choose');
@@ -31,7 +51,7 @@ export function createTurnTimeout(options: Options) {
       options.onFailure(action ? 'action rejected' : 'no action');
       return;
     }
-    if (action.type === 'choose' && !stopped) timer = setTimeout(step, 50);
+    if (action.type === 'choose' && !stopped) schedule(50);
     else stop();
   }
   function start() {
@@ -40,5 +60,5 @@ export function createTurnTimeout(options: Options) {
     options.cancelSelection();
     step();
   }
-  return { start, stop };
+  return { start, stop, pause, resume };
 }

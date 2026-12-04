@@ -7,6 +7,7 @@ type Context = {
   state: MatchState; active: boolean; bot: PlayerId | null;
   settings: Settings['turnTimer'];
   waitingForHandoff?: boolean;
+  paused?: boolean;
 };
 type Options = {
   read: () => Context;
@@ -28,8 +29,14 @@ export function useTurnTimer(options: Options) {
   let timer: ReturnType<typeof createTurnTimer> | undefined;
   let expired = false;
   let enabledForTurn = false;
+  let generation = 0;
+  function clearIntervalWork() { generation++; clearInterval(interval); interval = undefined; }
+  function schedule() {
+    const version = generation;
+    interval = setInterval(() => { if (version === generation) tick(); }, 100);
+  }
   function tick() {
-    if (!timer) return;
+    if (!timer || options.read().paused) return;
     reading.value = timer.read(now());
     if (reading.value.phase === 'expired' && !expired) {
       expired = true;
@@ -37,7 +44,7 @@ export function useTurnTimer(options: Options) {
     }
   }
   function reset() {
-    clearInterval(interval);
+    clearIntervalWork();
     timer = undefined;
     expired = false;
     reading.value = hidden;
@@ -47,7 +54,8 @@ export function useTurnTimer(options: Options) {
     () => humanTimerKey(options.read()),
     () => options.read().settings.enabled,
     () => options.read().waitingForHandoff,
-  ], ([key, enabled, waiting], [previousKey]) => {
+    () => options.read().paused,
+  ], ([key, enabled, waiting, paused], [previousKey]) => {
     if (key !== previousKey) {
       enabledForTurn = enabled;
       reset();
@@ -55,10 +63,16 @@ export function useTurnTimer(options: Options) {
       enabledForTurn = false;
       reset();
     }
-    if (key === null || !enabledForTurn || waiting || timer) return;
+    if (timer) {
+      if (paused) { timer.pause(now()); clearIntervalWork(); }
+      else if (interval === undefined) { timer.resume(now()); schedule(); }
+      reading.value = timer.read(now());
+      return;
+    }
+    if (key === null || !enabledForTurn || waiting || paused) return;
     const settings = options.read().settings;
     timer = createTurnTimer(settings.turnSeconds, settings.ropeSeconds);
-    timer.start(now()); tick(); interval = setInterval(tick, 100);
+    timer.start(now()); tick(); schedule();
   }, { immediate: true, flush: 'sync' });
   onScopeDispose(() => { unwatch(); reset(); });
   return reading;

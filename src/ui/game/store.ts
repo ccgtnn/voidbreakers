@@ -1,5 +1,6 @@
 import { playerSettings } from './playerSettings';
 import { turnExpired } from './turnTimerState';
+import { settingsOpen, setSettingsOpen } from './settingsPanelState';
 import type { PlayOrigin } from './castSteps';
 import { computed, shallowReactive, shallowReadonly, shallowRef } from 'vue';
 import { getHero, heroes as contentHeroes, type HeroDef } from '../../content/index';
@@ -63,8 +64,9 @@ export const viewer = computed<PlayerId>(() => botSide.value === null
 export const shownViewer = computed<PlayerId>(() => botSide.value === null
   ? watchingPlayer(shown.value) : (1 - botSide.value) as PlayerId);
 export const botBusy = computed(() => selectedMode.value === 'bot' && !failedBot.value && needsBot(current.value, botSide.value));
-export const inputBusy = computed(() => turnExpired.value || failedBot.value || botBusy.value || animationBusy.value);
-export const actions = computed(() => selectedMode.value === null || turnExpired.value || failedBot.value || botBusy.value
+export const canOpenSettings = computed(() => !animationBusy.value && !botBusy.value);
+export const inputBusy = computed(() => settingsOpen.value || turnExpired.value || failedBot.value || botBusy.value || animationBusy.value);
+export const actions = computed(() => settingsOpen.value || selectedMode.value === null || turnExpired.value || failedBot.value || botBusy.value
   ? [] : legalActions(current.value, catalog, viewer.value));
 const handIntent = shallowRef<BotHandIntent | null>(null);
 export const botHandIntent = shallowReadonly(handIntent);
@@ -89,6 +91,7 @@ export function actOnTimeout(action: Action): boolean {
 }
 function attempt(action: Action, source: 'player' | 'bot' | 'timeout', origin?: PlayOrigin): BotActResult {
   if (selectedMode.value === null || failedBot.value) return 'inactive';
+  if (settingsOpen.value) return 'busy';
   if (source === 'player' && turnExpired.value) return 'inactive';
   if (animationBusy.value) return 'busy';
   if (botSide.value !== null) {
@@ -134,6 +137,7 @@ function reset() {
   events.value = [];
   recent.value = [];
   presentedChoices.clear();
+  setSettingsOpen(false);
 }
 
 export function newMatch(nextMode: MatchMode, picks?: MatchPicks, random = Math.random) {

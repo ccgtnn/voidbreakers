@@ -1,6 +1,7 @@
 import { computed, inject, provide, shallowRef, watch, type InjectionKey, type Ref } from 'vue';
 import type { EntityRef } from '../../effects/index';
 import { actions, act, match, botBusy, inputBusy } from './store';
+import { settingsOpen } from './settingsPanelState';
 import { click, highlights, idle, sameRef, type Click, type Selection, type InteractionResult } from './interaction';
 
 export function createControls(blocked: Readonly<Ref<boolean>> = inputBusy) {
@@ -11,6 +12,7 @@ export function createControls(blocked: Readonly<Ref<boolean>> = inputBusy) {
   let playPoint: { x: number; y: number } | undefined;
   const available = computed(() => highlights(selection.value, actions.value));
   watch(match, () => { selection.value = idle; playPoint = undefined; }, { flush: 'sync' });
+  watch(settingsOpen, open => { if (open) cancelSelection(); }, { flush: 'sync' });
   function input(value: Click, button = 0) {
     if (isBlocked.value) return;
     apply(click(selection.value, value, actions.value, button));
