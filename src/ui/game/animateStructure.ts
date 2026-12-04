@@ -18,7 +18,8 @@ export function animateStructure(scene: HTMLElement, step: AnimationStep, reduce
     return { x: number('--hand-x') + (Math.max(0, index) - (hand.length - 1) / 2) * (width + number(own ? '--player-hand-gap' : '--enemy-hand-gap')),
       y: number(own ? '--player-hand-y' : '--enemy-hand-y') + height / 2, width, height };
   };
-  const row = Array.from(scene.querySelectorAll<HTMLElement>('[data-choice-card]'));
+  const history = scene.querySelector<HTMLElement>('[data-historical-choice]');
+  const row = Array.from(history?.querySelectorAll<HTMLElement>('[data-choice-card]') ?? []);
   row.forEach((card, index) => {
     const entry = data.cards[index];
     if ((!entry && !data.branches?.[index]) || !data.choice) return;
@@ -50,7 +51,7 @@ export function animateStructure(scene: HTMLElement, step: AnimationStep, reduce
     }
   });
   if (step.kind === 'mulliganSettle' || step.kind === 'discoverPick') {
-    const overlay = find('.structure-choice');
+    const overlay = history;
     if (overlay) {
       for (const element of Array.from(overlay.querySelectorAll<HTMLElement>('h1,.mulligan-confirm'))) play(element, [{ opacity: 1 }, { opacity: 0 }], step.duration);
     }

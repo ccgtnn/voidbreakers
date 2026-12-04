@@ -45,7 +45,11 @@ export function animateStep(scene: HTMLElement, step: AnimationStep, reduced: bo
       default: continue;
       case 'impact': continue; // Splats and health pulses are scoped to the same step in CSS.
     }
-    animations.push(element.animate(frames, { duration: step.duration, easing: 'ease-in-out', fill: 'forwards' }));
+    const options = { duration: step.duration, easing: 'ease-in-out', fill: 'forwards' as const };
+    animations.push(element.animate(frames, options));
+    // The hidden snapshot body survives a later dispatch removing the live source.
+    const retained = scene.querySelector<HTMLElement>(`[data-historical-key="${characterKey(animationTarget(item))}"]`);
+    if (retained && retained !== element) animations.push(retained.animate(frames, options));
   }
   return () => { animations.forEach(animation => animation.cancel()); };
 }

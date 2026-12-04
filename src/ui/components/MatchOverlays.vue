@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { groupSpeed } from '../game/animationSpeed';
 import { computed, ref, watch } from 'vue';
-import { shown as match, shownViewer as viewer, animationBusy, animationSpeeds, animationStep, botFailure, heroes, act, reducedMotion } from '../game/store';
+import { match, shownViewer as viewer, animationBusy, animationSpeeds, animationStep, botFailure, heroes, act, reducedMotion } from '../game/store';
 import { ANIMATION_MS, motionFactor } from '../game/animationQueue';
 import { catalog } from '../game/catalog';
 import { mulliganLabel, toggleReplacement } from '../game/mulligan';
@@ -13,8 +13,8 @@ import CardView from './CardView.vue';
 const props = defineProps<{ handoff: boolean }>();
 defineEmits<{ ready: []; restart: []; menu: [] }>();
 const replace = ref<number[]>([]);
-watch(viewer, () => { replace.value = []; }, { flush: 'sync' });
-const { scene, interactive, chooseAction } = useChoicePresentation(() => props.handoff);
+watch(match, () => { replace.value = []; }, { flush: 'sync' });
+const { scene, interactive, chooseAction, isCurrent } = useChoicePresentation(() => props.handoff);
 const { selection, input, isBlocked } = useControls();
 const targeting = computed(() => scene.value?.choice === 'chooseOne' && selection.value.kind === 'choice');
 const count = computed(() => scene.value?.branches?.length ?? scene.value?.cards.length ?? 0);
@@ -22,16 +22,17 @@ const title = computed(() => scene.value?.choice === 'chooseOne' ? 'Выбери
   : scene.value?.choice === 'mulligan' ? (scene.value.faceUp ? 'Выберите карты на замену' : 'Соперник выбирает стартовую руку')
   : 'Раскопка: выберите карту');
 const result = computed(() => animationStep.value?.kind === 'resultBanner' || animationStep.value?.kind === 'resultButtons'
-  ? animationStep.value.structure?.winner : match.value.winner);
-function finishMulligan() {
-  if (interactive.value && act({ type: 'mulligan', player: viewer.value, replace: replace.value })) replace.value = [];
+  ? animationStep.value.structure?.winner : animationBusy.value ? null : match.value.winner);
+type ChoiceToken = NonNullable<typeof scene.value>['token'];
+function finishMulligan(token: ChoiceToken) {
+  if (isCurrent(token) && interactive.value && act({ type: 'mulligan', player: viewer.value, replace: replace.value })) replace.value = [];
 }
-function choose(index: number, instanceId?: number) {
-  if (!interactive.value || isBlocked.value) return;
+function choose(index: number, token: ChoiceToken, instanceId?: number) {
+  if (!isCurrent(token) || !interactive.value || isBlocked.value) return;
   if (scene.value?.choice === 'chooseOne') { input({ kind: 'choice', index }); return; }
   if (scene.value?.choice === 'mulligan' && instanceId !== undefined) replace.value = toggleReplacement(replace.value, instanceId);
   else {
-    const action = chooseAction(index);
+    const action = chooseAction(index, token);
     if (action) act(action);
   }
 }
@@ -45,7 +46,7 @@ function choose(index: number, instanceId?: number) {
   </div>
   <MatchResult v-else-if="result !== null && result !== undefined" :winner="result"
     :buttons="!animationBusy || animationStep?.kind === 'resultButtons'" @restart="$emit('restart')" @menu="$emit('menu')" />
-  <div v-else-if="handoff" class="game-overlay" role="dialog" aria-modal="true" aria-label="Передача устройства">
+  <div v-else-if="handoff && !animationBusy" class="game-overlay" role="dialog" aria-modal="true" aria-label="Передача устройства">
     <h1>Ход: {{ heroes[viewer]!.name }}</h1>
     <button type="button" autofocus @click="$emit('ready')">Я готов</button>
   </div>
@@ -53,14 +54,15 @@ function choose(index: number, instanceId?: number) {
     <span>Выберите цель</span>
     <button type="button" :disabled="!interactive || isBlocked" @click="input({ kind: 'cancel' })">Отмена</button>
   </div>
-  <div v-else-if="scene" class="game-overlay choice-overlay structure-choice" :class="{ 'discover-overlay': scene.choice !== 'mulligan' }"
+  <template v-else v-for="choice in scene ? [scene] : []">
+  <div class="game-overlay choice-overlay structure-choice" :class="{ 'discover-overlay': scene.choice !== 'mulligan' }"
     role="dialog" :style="{ '--choice-count': Math.max(1, count), '--structure-hover-ms': ANIMATION_MS.discoverEnter * motionFactor(reducedMotion(), groupSpeed(animationSpeeds, 'choices')) + 'ms' }" aria-modal="true"
     :aria-label="title">
     <h1>{{ title }}</h1>
     <div v-if="scene.branches" class="mulligan-hand">
       <button v-for="(branch, index) in scene.branches" :key="index" :data-choice-card="index"
         :style="{ '--choice-fan': index - (count - 1) / 2 }" type="button" class="mulligan-card"
-        :disabled="!interactive || isBlocked || !chooseAction(index)" @click="choose(index)">
+        :disabled="!interactive || isBlocked || !chooseAction(index)" @click="choose(index, choice.token)">
         <EffectChoice :branch="branch" />
       </button>
     </div>
@@ -68,15 +70,16 @@ function choose(index: number, instanceId?: number) {
       <button v-for="(entry, index) in scene.cards" :key="index" :data-choice-card="index" :style="{ '--choice-fan': index - (scene.cards.length - 1) / 2 }" type="button" class="mulligan-card"
         :disabled="!interactive" :aria-label="scene.faceUp ? catalog.get(entry.cardId)?.name : 'Карта соперника'"
         :aria-pressed="scene.choice === 'mulligan' && entry.instanceId !== undefined && replace.includes(entry.instanceId)"
-        @click="choose(index, entry.instanceId)">
+        @click="choose(index, choice.token, entry.instanceId)">
         <CardView v-if="scene.faceUp && catalog.has(entry.cardId)" :card="catalog.get(entry.cardId)!" />
         <div v-else class="card-back"><span /></div>
         <span v-if="entry.instanceId !== undefined && replace.includes(entry.instanceId)" class="replacement-mark" aria-hidden="true">✕</span>
       </button>
     </div>
     <button v-if="scene.choice === 'mulligan' && scene.faceUp" type="button" class="mulligan-confirm" :disabled="!interactive"
-      @click="finishMulligan">{{ mulliganLabel(replace.length) }}</button>
+      @click="finishMulligan(choice.token)">{{ mulliganLabel(replace.length) }}</button>
   </div>
+  </template>
 </template>
 
 <style src="../styles/game.css" />

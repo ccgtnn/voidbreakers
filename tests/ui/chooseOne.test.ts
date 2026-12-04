@@ -27,6 +27,7 @@ function fixture(options = branches, then: Effect[] = [], withTarget = true) {
   vi.spyOn(store.match, 'value', 'get').mockImplementation(() => state.value);
   vi.spyOn(store.shown, 'value', 'get').mockImplementation(() => state.value);
   vi.spyOn(store.shownViewer, 'value', 'get').mockReturnValue(0);
+  vi.spyOn(store.viewer, 'value', 'get').mockReturnValue(0);
   vi.spyOn(store.actions, 'value', 'get').mockImplementation(() => legalActions(state.value, catalog, 0));
   vi.spyOn(store.inputBusy, 'value', 'get').mockImplementation(() => busy.value);
   vi.spyOn(store.botBusy, 'value', 'get').mockImplementation(() => bot.value);
@@ -93,7 +94,7 @@ it.each(['sequential', 'nested'])('resets a selected branch across %s choices wi
   expect(act).toHaveBeenCalledTimes(2);
   expect(state.value.pendingChoices).toEqual([]);
 });
-it.each(['handoff', 'animation', 'bot', 'timeout'])('blocks branch and target input during %s', blocker => {
+it.each(['handoff', 'settings', 'bot', 'timeout'])('blocks branch and target input during %s', blocker => {
   const { controls, blocked, busy, bot, act, target } = fixture();
   controls.input({ kind: 'choice', index: 0 });
   if (blocker === 'handoff') blocked.value = true;
@@ -103,7 +104,7 @@ it.each(['handoff', 'animation', 'bot', 'timeout'])('blocks branch and target in
   controls.input({ kind: 'choice', index: 1 });
   expect(act).not.toHaveBeenCalled();
 });
-it('gates chooseOne presentation by handoff, viewer, animation and bot input', async () => {
+it('gates chooseOne presentation by handoff, viewer and bot/timeout input', async () => {
   const { scope, busy } = fixture();
   vi.spyOn(store, 'presentChoice').mockImplementation(() => {});
   const handoff = ref(true);

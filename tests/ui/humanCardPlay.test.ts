@@ -97,7 +97,7 @@ it('removes a human spell from the rendered hand while its armor effect runs', a
   const html = await renderToString(createSSRApp(defineComponent({ setup() {
     provideControls(ref(false));
     return () => h(HandRow, { side: 'player', playerId: player,
-      cards: before.players[player].hand.map(c => handCard(c, [])), count: before.players[player].hand.length });
+      cards: match.value.players[player].hand.map(c => handCard(c, [])), count: match.value.players[player].hand.length });
   } })));
   expect(html).not.toContain(`data-hand-card="${card.instanceId}"`);
   expect(html).toContain(`data-hand-card="${owner.hand[0]!.instanceId}"`);

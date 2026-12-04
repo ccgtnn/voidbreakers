@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import HistoricalCharacters from './HistoricalCharacters.vue';
+import HistoricalChoice from './HistoricalChoice.vue';
 import StructureEffects from './StructureEffects.vue';
 import BattlecryAim from './BattlecryAim.vue';
 import CastEffects from './CastEffects.vue';
@@ -40,5 +42,5 @@ onMounted(setTiming);
 watch(animationStep, setTiming, { flush: 'post' });
 onBeforeUnmount(() => { generation++; stop(); stop = () => {}; animations = []; skipAnimations(); });
 </script>
-<template><div ref="layer" class="animation-layer" aria-hidden="true"><MechanicEffects /><CastEffects /><StructureEffects /><BattlecryAim /></div></template>
+<template><div ref="layer" class="animation-layer" aria-hidden="true"><HistoricalCharacters /><HistoricalChoice /><MechanicEffects /><CastEffects /><StructureEffects /><BattlecryAim /></div></template>
 <style src="../styles/animations.css" />

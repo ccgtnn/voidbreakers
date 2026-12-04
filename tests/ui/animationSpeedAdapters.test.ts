@@ -47,7 +47,8 @@ function sceneFixture() {
     },
   };
   const scene = { ...node, clientWidth: 100, clientHeight: 100,
-    append: () => {}, querySelector: () => node, querySelectorAll: () => [node, node, node] };
+    append: () => {}, querySelector: (selector: string) => selector === '[data-historical-choice]'
+      ? { ...node, querySelectorAll: () => [node, node, node] } : node, querySelectorAll: () => [node, node, node] };
   vi.stubGlobal('document', { createElement: () => node });
   return { scene: scene as unknown as HTMLElement, calls };
 }

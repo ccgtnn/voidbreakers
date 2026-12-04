@@ -12,7 +12,7 @@ import { ready } from './animationFixture';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => { goToMenu(); vi.useRealTimers(); });
-it('waits for hot-seat handoff, enters once, blocks input and permits the next private hand only after handoff', async () => {
+it('waits for hot-seat handoff, enters once, accepts input during entry and protects the next private hand', async () => {
   newMatch('hot-seat');
   const handoff = ref(true), scope = effectScope();
   const view = scope.run(() => {
@@ -24,13 +24,9 @@ it('waits for hot-seat handoff, enters once, blocks input and permits the next p
   handoff.value = false;
   await nextTick();
   expect(animationStep.value?.kind).toBe('mulliganDeal');
-  expect(view.interactive.value).toBe(false);
-  expect(act({ type: 'mulligan', player: viewer.value, replace: [] })).toBe(false);
-  skipAnimations(); await nextTick();
   expect(view.interactive.value).toBe(true);
-  expect(animationBusy.value).toBe(false);
   expect(act({ type: 'mulligan', player: viewer.value, replace: [] })).toBe(true);
-  expect(animationStep.value?.kind).toBe('mulliganSettle');
+  expect(animationStep.value?.kind).toBe('mulliganDeal'); // The accepted answer queues behind the still active fan.
   skipAnimations(); await nextTick();
   expect(handoff.value).toBe(true);
   expect(animationBusy.value).toBe(false);
