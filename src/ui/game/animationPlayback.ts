@@ -24,15 +24,35 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
   let after = initial;
   let queue: AnimationStep[] = [];
   let index = 0, deadline = 0;
+  let stepDeadline = 0, contactDeadline: number | undefined;
+  let pausedAt: number | undefined, generation = 0;
   const busy = computed(() => step.value !== undefined);
+  const now = () => pausedAt ?? Date.now();
+  function clearTimers() {
+    generation++;
+    clearTimeout(contactTimer); contactTimer = undefined;
+    clearTimeout(timer); timer = undefined;
+  }
   function finish() {
-    clearTimeout(contactTimer); contactTimer = undefined; contact.value = false;
-    clearTimeout(timer); timer = undefined; motions.clear(); drained = false;
+    clearTimers(); contactDeadline = undefined; contact.value = false;
+    pausedAt = undefined; stepDeadline = 0; motions.clear(); drained = false;
     shown.value = after;
     step.value = undefined; completed.value = []; completedSteps.value = [];
     queue = []; deadline = 0;
   }
+  function schedule() {
+    const version = generation;
+    if (contactDeadline !== undefined) contactTimer = setTimeout(() => {
+      if (version !== generation) return;
+      contactTimer = undefined; contactDeadline = undefined; contact.value = true;
+    }, Math.max(0, contactDeadline - now()));
+    timer = setTimeout(() => {
+      if (version !== generation) return;
+      timer = undefined; advance();
+    }, Math.max(0, stepDeadline - now()));
+  }
   function advance() {
+    clearTimers();
     if (index >= queue.length) {
       drained = true;
       if (!motions.size) finish();
@@ -42,19 +62,32 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
       completed.value = [...completed.value, ...step.value.items];
       completedSteps.value = [...completedSteps.value, step.value];
     }
-    clearTimeout(contactTimer); contactTimer = undefined; contact.value = false;
+    contact.value = false;
     step.value = queue[index++];
-    if (step.value!.kind === 'wave') contactTimer = setTimeout(() => {
-      contactTimer = undefined; contact.value = true;
-    }, wavePhases(step.value!.duration).contact);
-    timer = setTimeout(advance, step.value!.duration);
+    stepDeadline = now() + step.value!.duration;
+    contactDeadline = step.value!.kind === 'wave' ? now() + wavePhases(step.value!.duration).contact : undefined;
+    schedule();
+  }
+  function pause() {
+    if (!busy.value || pausedAt !== undefined) return;
+    pausedAt = Date.now();
+    clearTimers();
+  }
+  function resume() {
+    if (pausedAt === undefined) return;
+    const elapsed = Date.now() - pausedAt;
+    deadline += elapsed; stepDeadline += elapsed;
+    if (contactDeadline !== undefined) contactDeadline += elapsed;
+    pausedAt = undefined;
+    if (drained) { if (!motions.size) finish(); }
+    else schedule();
   }
   function start(before: MatchState, next: MatchState, events: readonly MatchEvent[], reduced = false, context: AnimationContext = {}) {
     startSteps(before, next, buildAnimationQueue(events, reduced, { ...context, before, after: next }));
   }
   function startSteps(before: MatchState, next: MatchState, steps: AnimationStep[]) {
-    clearTimeout(contactTimer); contactTimer = undefined; contact.value = false;
-    clearTimeout(timer); motions.clear(); drained = false;
+    clearTimers(); contactDeadline = undefined; contact.value = false;
+    pausedAt = undefined; motions.clear(); drained = false;
     after = next;
     shown.value = before; step.value = undefined; completed.value = []; completedSteps.value = [];
     // Snapshot once: adapters and every phase keep this speed until the queue ends.
@@ -76,13 +109,14 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
     motions.add(token);
     return (duration?: number) => {
       if (!motions.has(token)) return;
-      if (duration !== undefined) { deadline = Math.max(deadline, Date.now() + duration); return; }
+      if (duration !== undefined) { deadline = Math.max(deadline, now() + duration); return; }
       motions.delete(token);
-      if (drained && !motions.size) finish();
+      if (drained && !motions.size && pausedAt === undefined) finish();
     };
   }
   function reset(state: MatchState) { after = state; finish(); }
   return { visibleItems, shown: shallowReadonly(shown), step: shallowReadonly(step), completed: shallowReadonly(completed),
     completedSteps: shallowReadonly(completedSteps),
-    speeds: shallowReadonly(speeds), retainMotion, busy, start, startSteps, skip: finish, reset, remaining: () => Math.max(0, deadline - Date.now()) };
+    speeds: shallowReadonly(speeds), retainMotion, busy, start, startSteps, pause, resume,
+    skip: finish, reset, remaining: () => Math.max(0, deadline - now()) };
 }
