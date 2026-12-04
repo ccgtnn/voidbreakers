@@ -60,8 +60,8 @@ test('root simulations get the same reseeded, shuffled copy', () => {
   const state = ready(); unit(state, 0, 3, 3);
   const expected = structuredClone(state);
   expected.rng = createRng(7);
-  expected.players[0].deck = shuffle(expected.players[0].deck, expected.rng);
-  expected.players[1].deck = shuffle(expected.players[1].deck, expected.rng);
+  expected.players[0].deck = shuffle(expected.players[0].deck.sort((a, b) => a.instanceId - b.instanceId), expected.rng);
+  expected.players[1].deck = shuffle(expected.players[1].deck.sort((a, b) => a.instanceId - b.instanceId), expected.rng);
   const spy = vi.spyOn(engine, 'dispatch');
   try {
     chooseAction(state, catalog, 0, { seed: 7 });
