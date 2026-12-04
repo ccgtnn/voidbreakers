@@ -3,7 +3,7 @@ import type {
 } from './entities';
 import type { Effect } from './effects';
 
-export type TriggerEvent = 'battlecry' | 'spell' | 'deathrattle' | 'damaged'
+export type TriggerEvent = 'battlecry' | 'spell' | 'deathrattle' | 'damaged' | 'healed'
   | 'dealtDamage' | 'beforeAttack' | 'afterAttack' | 'turnStart' | 'turnEnd' | 'afterSpell'
   | 'cardDrawn' | 'cardPlayed' | 'minionSummoned' | 'minionDied';
 export interface Trigger {
