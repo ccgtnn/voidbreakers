@@ -13,9 +13,12 @@ export function chooseAction(state: MatchState, catalog: CardCatalog, player: Pl
   options: PlannerOptions & { seed?: number; weights?: Partial<Weights> } = {}): Action {
   const copy = structuredClone(state);
   copy.rng = createRng(options.seed ?? 1);
-  copy.players[player].deck = shuffle(copy.players[player].deck, copy.rng);
   const opponent = player === 0 ? 1 : 0;
-  copy.players[opponent].deck = shuffle(copy.players[opponent].deck, copy.rng);
+  for (const owner of [player, opponent] as const) {
+    const deck = copy.players[owner].deck;
+    deck.sort((a, b) => a.instanceId - b.instanceId);
+    copy.players[owner].deck = shuffle(deck, copy.rng);
+  }
   const actions = legalActions(copy, catalog, player);
   if (!actions.length) throw new Error('chooseAction requires at least one legal action');
   const mulligan = actions.find((action) => action.type === 'mulligan');

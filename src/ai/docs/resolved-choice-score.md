@@ -23,4 +23,4 @@ completed → best → unfinished → первое legal action. При раве
 лимиты и независимость ветвей проверяются остальными tests/ai.
 
 completed сравнивает общий горизонт полного конца хода — [turn-score.md](turn-score.md).
-Перемешивание скрытых колод не меняется: это отдельная задача.
+Канонизация скрытых колод описана отдельно — [hidden-deck-order.md](hidden-deck-order.md).
