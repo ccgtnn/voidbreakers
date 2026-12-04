@@ -1,0 +1,29 @@
+.effects-sandbox {
+  position: absolute;
+  top: var(--sandbox-top);
+  left: var(--half-size);
+  transform: var(--center-x);
+  z-index: var(--game-overlay-layer);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--settings-gap);
+  padding: var(--settings-inset);
+  border-radius: var(--settings-radius);
+  background: var(--game-overlay-fill);
+  color: var(--game-text);
+  font: var(--game-font);
+  white-space: nowrap;
+}
+.effects-sandbox label, .sandbox-buttons { display: flex; align-items: center; gap: var(--settings-gap); }
+.effects-sandbox button, .effects-sandbox select {
+  font: inherit;
+  color: var(--game-text);
+  background: var(--game-overlay-fill);
+  border: var(--frame-width) solid var(--gold-edge);
+  border-radius: var(--card-radius);
+  padding: var(--settings-inset);
+  cursor: pointer;
+}
+.effects-sandbox button:disabled { opacity: var(--game-dim); }
+[data-layout] { --sandbox-top: 8px; }
