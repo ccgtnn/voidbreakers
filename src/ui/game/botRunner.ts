@@ -24,16 +24,20 @@ const ANIMATION_POLL_MS = 50;
 
 export function createBotRunner(options: RunnerOptions) {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let pending: { callback: () => void; remaining: number; deadline: number } | undefined;
+  let paused = false, timerVersion = 0;
   let executing = false, waitingForAnimation = false;
   let generation = 0, turn = -1, count = 0;
   let ending = false, failed = false;
   let intent: { state: MatchState; bot: PlayerId; action: Action; generation: number } | undefined;
   function clearIntent() { intent = undefined; options.onIntent?.(null); }
+  function clearTimer() { clearTimeout(timer); timer = undefined; timerVersion++; }
   function cancel() {
-    clearTimeout(timer); timer = undefined; clearIntent();
+    clearTimer(); pending = undefined; clearIntent();
   }
   function stop() {
     cancel();
+    paused = false;
     generation++; turn = -1; count = 0;
     ending = false; failed = false; waitingForAnimation = false;
   }
@@ -43,6 +47,7 @@ export function createBotRunner(options: RunnerOptions) {
     options.onFailure?.();
   }
   function send(action: Action): BotActResult {
+    if (paused) return 'busy';
     const result = options.act(action);
     const status = result === true ? 'applied' : result === false ? 'rejected' : result;
     if (status === 'rejected') console.error('Bot action failed', action, options.error());
@@ -57,8 +62,11 @@ export function createBotRunner(options: RunnerOptions) {
     return send({ type: 'endTurn', player: bot });
   }
   function finishTurn() {
+    if (paused) return;
     try {
+      const version = generation;
       options.skipAnimations?.();
+      if (paused || version !== generation) return;
       const { state, bot } = options.read();
       if (bot === null || !needsBot(state, bot)) return;
       const result = endTurn(state, bot);
@@ -69,11 +77,33 @@ export function createBotRunner(options: RunnerOptions) {
     fail();
   }
   function schedule(delay: number, callback = step) {
-    const version = generation;
+    pending = { callback, remaining: delay, deadline: Date.now() + delay };
+    arm();
+  }
+  function arm() {
+    if (paused || !pending) return;
+    const task = pending, version = generation, token = ++timerVersion;
+    task.deadline = Date.now() + task.remaining;
     timer = setTimeout(() => {
-      if (version !== generation) return;
-      timer = undefined; callback();
-    }, delay);
+      if (version !== generation || token !== timerVersion || paused) return;
+      timer = undefined; pending = undefined; task.callback();
+    }, task.remaining);
+  }
+  function pause() {
+    if (paused) return;
+    paused = true;
+    if (pending) pending.remaining = Math.max(0, pending.deadline - Date.now());
+    clearTimer();
+  }
+  function resume() {
+    if (!paused) return;
+    paused = false;
+    const { state, bot } = options.read();
+    if (bot === null || !needsBot(state, bot) || intent && !valid()) {
+      cancel(); update(); return;
+    }
+    if (pending) arm();
+    else update();
   }
   function valid() {
     const { state, bot } = options.read();
@@ -81,6 +111,7 @@ export function createBotRunner(options: RunnerOptions) {
       && intent.generation === generation && needsBot(state, bot);
   }
   function step() {
+    if (paused) return;
     if (intent && !valid()) { cancel(); update(); return; }
     const { state, bot } = options.read();
     if (bot === null || !needsBot(state, bot)) { cancel(); return; }
@@ -114,7 +145,7 @@ export function createBotRunner(options: RunnerOptions) {
       cancel(); waitingForAnimation = false; return;
     }
     if (intent && !valid()) cancel();
-    if (timer !== undefined) return;
+    if (paused || pending) return;
     if (options.isAnimating?.()) {
       waitingForAnimation = true; schedule(ANIMATION_POLL_MS, update); return;
     }
@@ -136,13 +167,16 @@ export function createBotRunner(options: RunnerOptions) {
           const position = state.players[bot].hand.findIndex(c => c.instanceId === action.instanceId);
           if (position >= 0) options.onIntent?.({ player: bot, position });
         }
+        if (version !== generation) return;
       } catch (error) {
+        if (version !== generation) return;
         console.error('Bot decision failed', error);
         ending = true;
       } finally { executing = false; }
     }
-    if (!waited && state.pendingChoices[0]?.kind === 'mulligan' && count === 0) step();
-    else schedule(ANIMATION_MS.botPause);
+    if (!waited && state.pendingChoices[0]?.kind === 'mulligan' && count === 0) {
+      if (paused) schedule(0); else step();
+    } else schedule(ANIMATION_MS.botPause);
   }
-  return { update, stop };
+  return { update, stop, pause, resume };
 }

@@ -43,3 +43,14 @@ inputBusy объединяет botBusy, animationBusy и botFailure для contr
 В hot-seat передача устройства блокирует controls и делает сцену inert.
 Тесты с fake timers — botRunner*.test.ts, botHand*.test.ts, botAnimationRace.test.ts
 и animationPlayback.test.ts в tests/ui; маленькие позиции, без серий партий.
+
+Внутренние pause/resume у botRunner готовы и отделены от stop.
+Пауза запрещает поиск и отправку; сохраняет намерение, бюджет решений и остаток
+700 мс либо текущего опроса/retry, включая fallback. Повторные вызовы безопасны.
+Resume продолжает остаток, не вызывает chooseAction повторно для того же intent;
+изменившиеся state/bot/needsBot/generation отменяют устаревшее намерение.
+Синхронный chooseAction не прерывается: его готовый результат сохраняется на паузе.
+Stop (в том числе reset/меню/смена матча) очищает паузу, intent и таймеры;
+отменённые callbacks проверяют также версию таймера и не оживляют работу.
+Настройки и animationPaused ещё не подключены; пауза runner работает и без
+активной анимации. Оформление касания карты не меняется. Полная пауза игры впереди.
