@@ -17,7 +17,7 @@ const replace = ref<number[]>([]);
 watch(match, () => { replace.value = []; }, { flush: 'sync' });
 const { scene: currentScene, interactive: currentInteractive, chooseAction, isCurrent } = useChoicePresentation(() => props.handoff);
 const historical = computed(() => animationStep.value?.structure?.choice ? animationStep.value.structure : undefined);
-const scene = computed(() => historical.value ?? (hasPresentedChoice() ? currentScene.value : undefined));
+const scene = computed(() => historical.value ?? (hasPresentedChoice(currentScene.value?.token) ? currentScene.value : undefined));
 const token = computed(() => {
   const current = currentScene.value;
   if (!current) return;
