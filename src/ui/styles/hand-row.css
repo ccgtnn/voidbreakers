@@ -57,3 +57,7 @@
   .card-back { transition: none; }
   .card-back.bot-touched { transform: none; }
 }
+
+/* Readiness belongs to the legal-action wrapper, without decorative outer glows. */
+.hand-row .hand-card .card-view { filter: none; }
+.hand-row .hand-card .badge-cost { box-shadow: var(--badge-shadow); }

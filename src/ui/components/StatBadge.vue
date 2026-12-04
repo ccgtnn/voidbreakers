@@ -9,7 +9,11 @@ const props = defineProps<{
   damaged?: boolean;
 }>();
 const labels = { cost: 'Стоимость', attack: 'Атака', health: 'Здоровье', durability: 'Прочность' };
-const color = computed(() => props.damaged ? 'decreased' : statColor(props.overlay ?? props.value, props.base));
+const color = computed(() => {
+  const value = props.overlay ?? props.value;
+  if (props.kind === 'cost') return statColor(props.base, value);
+  return props.damaged ? 'decreased' : statColor(value, props.base);
+});
 </script>
 
 <template>

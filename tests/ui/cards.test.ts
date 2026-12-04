@@ -31,7 +31,7 @@ test('a service card renders neutral styling, fallback art and externally suppli
   expect(html).toContain('art-fallback');
   expect(html).toContain('class-neutral');
   expect(html).not.toContain('<img');
-  expect(html).toContain('stat-increased');
+  expect(html).toContain('badge-cost stat-decreased');
 });
 
 test.each(['common', 'rare', 'epic', 'legendary'] as const)(

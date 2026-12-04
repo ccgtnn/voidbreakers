@@ -22,7 +22,7 @@ function choose(instanceId: number, button = 0) {
   <div :data-hand="playerId" @dragstart.prevent class="hand-row" :class="`side-${side}`"
     :aria-label="side === 'player' ? 'Ваша рука' : 'Рука соперника'">
     <template v-if="side === 'player'">
-      <div v-for="entry in visibleCards" :key="entry.instanceId" class="hand-card" :class="{ playable: entry.playable, selected: selection.kind === 'card' && selection.instanceId === entry.instanceId }" tabindex="0" role="button"
+      <div v-for="entry in visibleCards" :key="entry.instanceId" class="hand-card" :class="{ playable: entry.playable, selected: entry.playable && selection.kind === 'card' && selection.instanceId === entry.instanceId }" tabindex="0" role="button"
         @click.stop="choose(entry.instanceId, $event.button)" @keydown.enter.prevent="choose(entry.instanceId)" @keydown.space.prevent="choose(entry.instanceId)"
         :data-hand-card="entry.instanceId" :data-preview-id="entry.card.id" :data-cost="entry.cost"
         :data-input="JSON.stringify({ kind: 'card', instanceId: entry.instanceId })"
