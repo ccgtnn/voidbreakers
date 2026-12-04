@@ -44,8 +44,9 @@ it('busy rejections do not log errors, fail, or consume the 40-decision budget',
   const runner = createBotRunner({ read: () => ({ state, bot: 0 }), catalog,
     act: send, error: () => undefined, isAnimating: () => false, onFailure: failed });
   runner.update();
-  vi.advanceTimersByTime(700 * 46);
-  expect(choose).toHaveBeenCalledTimes(46);
+  vi.advanceTimersByTime(700 + 50 * 45);
+  // One decision survives every busy response; the next decision follows success.
+  expect(choose).toHaveBeenCalledTimes(2);
   expect(send).toHaveBeenCalledTimes(46);
   expect(send.mock.calls.every(([action]) => action.type === 'heroPower')).toBe(true);
   expect(log).not.toHaveBeenCalled();
