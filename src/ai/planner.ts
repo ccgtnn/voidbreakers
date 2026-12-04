@@ -18,9 +18,10 @@ export function planTurn(state: MatchState, catalog: CardCatalog, player: Player
   const score = (copy: MatchState) => evaluate(copy, catalog, player, weights);
   let beam: Node[] = [{ state, score: score(state) }];
   let best: Node | undefined;
+  let completed: Node | undefined;
   // Pending scores guide expansion, but only back up a search with no resolved result.
   let unfinished: Node | undefined;
-  const resultAction = () => best?.first ?? unfinished?.first ?? actions[0]!;
+  const resultAction = () => completed?.first ?? best?.first ?? unfinished?.first ?? actions[0]!;
   let calls = 0;
   // Discover keeps v1's one-step comparison of every option, without planning beyond it.
   const choosing = state.pendingChoices[0]?.kind === 'discover'
@@ -38,6 +39,11 @@ export function planTurn(state: MatchState, catalog: CardCatalog, player: Player
         const child: Node = { state: result.state, first: node.first ?? action, score: score(result.state) };
         if (!result.state.pendingChoices.length || result.state.winner !== null) {
           if (!best || child.score > best.score) best = child;
+          // Compare actual turn outcomes; prefixes only guide expansion and back up limits.
+          if (result.state.winner !== null || choosing
+            || (result.state.activePlayer !== player && !result.state.turnContinuation)) {
+            if (!completed || child.score > completed.score) completed = child;
+          }
         } else if (!unfinished || child.score > unfinished.score) unfinished = child;
         if (child.score === Infinity) return child.first!;
         // endTurn may pause on chooseOne before the engine completes the turn.

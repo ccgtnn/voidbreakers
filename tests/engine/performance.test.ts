@@ -6,10 +6,10 @@ import { controlMatch, seeds } from './performance-fixture';
 const expected = [
   { seed: 1, winner: 0, turns: 32, actions: 122,
     hash: '5ec4a4d66783817e5c6a67501fac1d0df36ff2b685bef6348444604fd53630c6' },
-  { seed: 7, winner: 0, turns: 45, actions: 159,
-    hash: '4fb9091a1e67919b497c088aa2bd54be38bccc544fe3f67f9811d0ffe4b98f58' },
-  { seed: 42, winner: 0, turns: 26, actions: 92,
-    hash: 'f48c2ad6a73a6d63028c4e2e9e86da4bab91c7a225dcbdc95f9bbf6f709e2f28' },
+  { seed: 7, winner: 0, turns: 46, actions: 167,
+    hash: 'cf72e6e503e3225571d7e55283aaeec1e55a8c7e4ecd4e357657907bf9ed744c' },
+  { seed: 42, winner: 0, turns: 30, actions: 111,
+    hash: '58e613cce3bbbffb2de1653bd52d044eeef586481932110bb07c21075d57b889' },
 ];
 
 test('three seeded bot matches preserve deterministic final states', () => {
