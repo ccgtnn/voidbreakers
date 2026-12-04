@@ -1,0 +1,66 @@
+.mechanic-effect.mechanic-projectile[class*='element-'] {
+  --vfx-color: var(--class-color);
+  --projectile-edge: color-mix(in srgb, var(--class-color), var(--projectile-light) 35%);
+  background: none;
+  box-shadow: none;
+}
+.projectile-charge, .projectile-flight, .projectile-contact {
+  position: absolute;
+  inset: var(--zero);
+  opacity: 0;
+}
+.projectile-charge, .projectile-ring {
+  border: var(--projectile-line) solid var(--vfx-color);
+  border-radius: var(--oval-radius);
+}
+.projectile-core, .projectile-trail, .projectile-particle {
+  position: absolute;
+  display: block;
+  background: var(--vfx-color);
+  border-radius: var(--oval-radius);
+}
+.projectile-core {
+  left: var(--half-size);
+  top: var(--half-size);
+  width: var(--projectile-core-size);
+  height: var(--projectile-core-size);
+  transform: var(--center-both) rotate(var(--projectile-angle));
+  border: var(--projectile-line) solid var(--projectile-edge);
+  box-shadow: 0 0 var(--projectile-glow) var(--vfx-color);
+}
+.projectile-trail {
+  left: var(--half-size);
+  top: var(--half-size);
+  width: var(--projectile-trail-width);
+  height: var(--projectile-trail-height);
+  transform-origin: left center;
+  transform: rotate(var(--projectile-angle)) translateX(calc(-1 * var(--trail-index) * var(--projectile-trail-gap)));
+  opacity: calc(.65 / var(--trail-index));
+}
+.projectile-contact { right: auto; bottom: auto; width: var(--full-size); height: var(--full-size); }
+.projectile-ring { position: absolute; inset: var(--zero); }
+.projectile-particle {
+  left: var(--half-size);
+  top: var(--half-size);
+  width: var(--projectile-particle-size);
+  height: var(--projectile-particle-size);
+}
+.element-frost .projectile-core, .element-frost .projectile-particle {
+  border-radius: var(--zero);
+  clip-path: var(--projectile-crystal);
+}
+.element-frost .projectile-charge, .element-frost .projectile-ring { border-radius: var(--zero); }
+.element-arcane .projectile-core, .element-arcane .projectile-particle { background: none; border: var(--projectile-line) solid var(--vfx-color); }
+.element-arcane .projectile-trail { background: none; border-top: var(--projectile-line) solid var(--vfx-color); }
+.element-arcane .projectile-charge, .element-arcane .projectile-ring { border-left-color: transparent; }
+.element-fire .projectile-core { border-radius: var(--projectile-drop); }
+.element-fire .projectile-particle { clip-path: var(--projectile-crystal); }
+.element-shadow .projectile-core, .element-shadow .projectile-trail, .element-shadow .projectile-particle {
+  clip-path: var(--projectile-ragged);
+  height: var(--projectile-trail-height);
+}
+.element-heal .projectile-core { background: radial-gradient(ellipse, var(--projectile-edge), var(--vfx-color), transparent); border: none; }
+.element-heal .projectile-ring, .element-heal .projectile-charge { border-color: var(--projectile-edge); }
+.element-heal .projectile-particle { background: radial-gradient(ellipse, var(--vfx-color), transparent); }
+.element-physical .projectile-core, .element-physical .projectile-trail { clip-path: var(--projectile-slash); }
+.element-armor .projectile-core { clip-path: var(--armor-shape); border-radius: var(--zero); }

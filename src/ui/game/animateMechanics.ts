@@ -1,4 +1,5 @@
 import { ANIMATION_MS, animationTarget, characterKey, motionFactor, type AnimationStep } from './animationQueue';
+import { animateProjectile } from './animateProjectile';
 import { match, shownViewer } from './store';
 
 /** Geometry is read once per step; WAAPI animates only transform/opacity. */
@@ -89,13 +90,8 @@ export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduce
     } else if (item.kind === 'projectile') {
       const origin = find(`[data-character="hero-${item.event.player}-"]`);
       if (!origin) continue;
-      const from = point(origin), size = number('--mechanic-projectile-size');
-      place(effect, from.x - size / 2, from.y - size / 2, size, size);
-      const dx = target.x - from.x, dy = target.y - from.y;
-      frames = reduced ? [{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }]
-        : [{ transform: 'translate(0,0) scale(.5)', opacity: 0 },
-          { transform: `translate(${dx * .5}px,${dy * .5 - number('--mechanic-arc')}px) scale(1)`, opacity: 1, offset: .5 },
-          { transform: `translate(${dx}px,${dy}px) scale(.5)`, opacity: 0 }];
+      animations.push(...animateProjectile(effect, point(origin), target, step.duration, reduced, item.element));
+      continue;
     } else if (item.kind === 'transform') {
       frames = [{ transform: `scale(${reduced ? 1 : number('--transform-flash-start')})`, opacity: 0 },
         { transform: 'scale(1)', opacity: number('--transform-flash-opacity'), offset: .4 },
@@ -113,14 +109,14 @@ export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduce
       const flash = effect.querySelector<HTMLElement>('.mechanic-burn-flash');
       if (flash) play(flash, [{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1, offset: .65 }, { opacity: 0 }], duration, delay);
     }
-    if (['thaw', 'shieldPop', 'weaponBreak', 'burn', 'smoke', 'projectile'].includes(item.kind)) {
+    if (['thaw', 'shieldPop', 'weaponBreak', 'burn', 'smoke'].includes(item.kind)) {
       const shards = effect.querySelectorAll<HTMLElement>('.mechanic-shard');
       shards.forEach((shard, shardIndex) => {
         const angle = shardIndex / shards.length * Math.PI * 2;
         const distance = reduced ? 0 : number('--mechanic-shard-travel');
         play(shard, [{ transform: 'translate(0,0) rotate(0deg)', opacity: 0 },
           { transform: `translate(${Math.cos(angle) * distance * .5}px,${Math.sin(angle) * distance * .5}px) rotate(30deg)`, opacity: 1, offset: .35 },
-          { transform: `translate(${Math.cos(angle) * distance}px,${item.kind === 'projectile' && item.element === 'heal' ? -distance : Math.sin(angle) * distance + distance}px) rotate(70deg)`, opacity: 0 }], duration, delay);
+          { transform: `translate(${Math.cos(angle) * distance}px,${Math.sin(angle) * distance + distance}px) rotate(70deg)`, opacity: 0 }], duration, delay);
       });
     }
   }
