@@ -4,12 +4,15 @@ import { playerSettings } from './playerSettings';
 import { turnExpired } from './turnTimerState';
 import { createTurnTimeout } from './turnTimeout';
 import { useTurnTimer } from './useTurnTimer';
+import { watch } from 'vue';
+import { settingsOpen } from './settingsPanelState';
 
 export function useBattleTimer(cancelSelection: () => void, handoff: () => boolean) {
   let timeout: ReturnType<typeof createTurnTimeout> | undefined;
+  watch(settingsOpen, open => { if (open) timeout?.pause(); else timeout?.resume(); }, { flush: 'sync' });
   return useTurnTimer({
     read: () => ({ state: match.value, active: mode.value !== null && !botFailure.value,
-      bot: botPlayer.value, settings: playerSettings.settings.value.turnTimer,
+      bot: botPlayer.value, settings: playerSettings.settings.value.turnTimer, paused: settingsOpen.value,
       // The new turn can reach the store before playback shows the handoff.
       waitingForHandoff: mode.value === 'hot-seat' && (handoff() || shown.value.turn !== match.value.turn) }),
     reset: () => { timeout?.stop(); timeout = undefined; turnExpired.value = false; },

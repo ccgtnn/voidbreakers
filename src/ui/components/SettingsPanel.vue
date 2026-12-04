@@ -1,13 +1,23 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue';
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { ANIMATION_GROUPS } from '../game/animationSpeed';
 import { playerSettings } from '../game/playerSettings';
+import { canOpenSettings } from '../game/store';
+import { settingsOpen as open, setSettingsOpen } from '../game/settingsPanelState';
 const { settings, setTurnTimer, animationSpeeds, setAnimationSpeed } = playerSettings;
-const open = ref(false);
+let generation = 0;
 const gear = ref<HTMLButtonElement>();
 const closeButton = ref<HTMLButtonElement>();
-async function show() { open.value = true; await nextTick(); closeButton.value?.focus(); }
-function close() { open.value = false; gear.value?.focus(); }
+watch(open, value => { if (!value) generation++; }, { flush: 'sync' });
+async function show() {
+  if (open.value || !canOpenSettings.value) return;
+  setSettingsOpen(true);
+  const version = ++generation;
+  await nextTick();
+  if (version === generation && open.value) closeButton.value?.focus();
+}
+function close() { setSettingsOpen(false); gear.value?.focus(); }
+onBeforeUnmount(() => { generation++; setSettingsOpen(false); });
 function toggle(event: Event) { setTurnTimer((event.target as HTMLInputElement).checked); }
 function trap(event: KeyboardEvent) {
   if (event.key === 'Escape') { event.stopPropagation(); close(); }
@@ -22,7 +32,7 @@ function trap(event: KeyboardEvent) {
 
 <template>
   <button ref="gear" class="settings-gear" type="button" aria-label="Настройки"
-    :aria-expanded="open" aria-controls="player-settings" @click="show">⚙</button>
+    :aria-expanded="open" :disabled="!canOpenSettings" aria-controls="player-settings" @click="show">⚙</button>
   <div v-if="open" class="settings-backdrop" @click.self="close">
     <section id="player-settings" class="settings-panel" role="dialog" aria-modal="true"
       aria-labelledby="settings-title" @keydown="trap">

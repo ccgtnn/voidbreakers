@@ -6,6 +6,7 @@ import { useControls } from './controls';
 import { beginDrag, crossedDragThreshold, dropDrag, noDrag, scenePoint, type DragState } from './drag';
 import { highlights, type Click } from './interaction';
 import { createCardHold } from './cardHold';
+import { settingsOpen } from './settingsPanelState';
 import { controlElement, controlInput, geometry } from './pointerGeometry';
 
 export function usePointer(scene: Ref<HTMLElement | undefined>) {
@@ -53,7 +54,7 @@ export function usePointer(scene: Ref<HTMLElement | undefined>) {
     return true;
   }
   function down(event: PointerEvent) {
-    if (!scene.value || !event.isPrimary || pending) return;
+    if (!scene.value || !event.isPrimary || pending || settingsOpen.value) return;
     consumed = false; cardContext = false;
     const element = controlElement(event.target);
     if (event.button === 2) {
@@ -101,6 +102,7 @@ export function usePointer(scene: Ref<HTMLElement | undefined>) {
     if (event.cancelable) event.preventDefault();
   }
   function up(event: PointerEvent) {
+    if (settingsOpen.value) { consumed = true; cancel(); return; }
     if (!pending || pending.id !== event.pointerId) return;
     if (drag.value.kind === 'dragging' && measuring) {
       const zone = measuring.zone(event.clientX, event.clientY);
@@ -116,6 +118,7 @@ export function usePointer(scene: Ref<HTMLElement | undefined>) {
     reset();
   }
   function click(event: MouseEvent) {
+    if (settingsOpen.value) { event.preventDefault(); event.stopImmediatePropagation(); return; }
     if (event.button !== 0) { event.preventDefault(); event.stopImmediatePropagation(); return; }
     if (consumed && event.detail !== 0) { event.preventDefault(); event.stopImmediatePropagation(); consumed = false; return; }
     const input = controlInput(controlElement(event.target));
@@ -126,7 +129,10 @@ export function usePointer(scene: Ref<HTMLElement | undefined>) {
     if (!cardContext && !controlElement(event.target)?.closest('[data-preview-id]')) controls.input({ kind: 'cancel' });
   }
   function key(event: KeyboardEvent) { if (event.key === 'Escape') cancel(); }
-  watch([match, viewer, controls.isBlocked], cancel, { flush: 'sync' });
+  watch([match, viewer, controls.isBlocked, settingsOpen], () => {
+    if (settingsOpen.value) consumed = true;
+    cancel();
+  }, { flush: 'sync' });
   onMounted(() => {
     scene.value?.addEventListener('pointerdown', down, true);
     scene.value?.addEventListener('click', click, true);
