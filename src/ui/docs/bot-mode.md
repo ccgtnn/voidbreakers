@@ -39,7 +39,8 @@ MatchOverlays показывает «Бот не смог сделать ход�
 Ошибка записывается в console.error. Новая партия и выход в меню очищают остановку,
 таймеры runner, очереди и сообщения ошибки.
 
-inputBusy объединяет botBusy, animationBusy и botFailure для controls и кнопки хода.
+Решение 04.12.2026: inputBusy больше не включает animationBusy для человека.
+Бот после endTurn ждёт весь FIFO/FLIP; настройки по-прежнему ждут animationBusy/botBusy.
 В hot-seat передача устройства блокирует controls и делает сцену inert.
 Тесты с fake timers — botRunner*.test.ts, botHand*.test.ts, botAnimationRace.test.ts
 и animationPlayback.test.ts в tests/ui; маленькие позиции, без серий партий.

@@ -27,31 +27,20 @@ function spell() {
   return { type: 'playCard' as const, player: viewer.value, instanceId: card.instanceId,
     target: { kind: 'hero' as const, player: (1 - viewer.value) as 0 | 1 } };
 }
-it('keeps shown before dispatch, blocks controls and store, then commits shown at queue end', () => {
+it('keeps the historical snapshot but accepts human controls until endTurn hands off', () => {
   const action = spell(), before = shown.value, immutable = structuredClone(before);
   expect(act(action)).toBe(true);
-  const after = match.value, events = lastEvents.value;
+  const after = match.value;
   expect(animationBusy.value).toBe(true);
-  expect(shown.value).toBe(before);
-  expect(shown.value).toEqual(immutable);
+  expect(shown.value).toBe(before); expect(shown.value).toEqual(immutable);
   expect(after).not.toBe(before);
-  expect(animationStep.value?.kind).toBe('projectile');
-  expect(actions.value.some(a => a.type === 'endTurn')).toBe(true);
-  expect(act({ type: 'endTurn', player: viewer.value })).toBe(false);
-  expect(lastEvents.value).toBe(events);
   const scope = effectScope(), controls = scope.run(() => createControls())!;
-  controls.input({ kind: 'heroPower' });
-  expect(controls.selection.value).toEqual({ kind: 'idle' });
   const selected = { kind: 'attacker' as const, ref: { kind: 'hero' as const, player: viewer.value } };
-  controls.selection.value = selected;
-  controls.input({ kind: 'cancel' });
-  expect(controls.selection.value).toBe(selected);
-  vi.advanceTimersByTime(1149);
-  expect(shown.value).toBe(before);
-  vi.advanceTimersByTime(1);
-  expect(animationBusy.value).toBe(false);
-  expect(shown.value).toBe(after);
+  controls.selection.value = selected; controls.input({ kind: 'cancel' });
+  expect(controls.selection.value).toEqual({ kind: 'idle' });
   expect(act({ type: 'endTurn', player: viewer.value })).toBe(true);
+  expect(controls.isBlocked.value).toBe(true);
+  skipAnimations(); expect(shown.value).toBe(match.value);
   scope.stop();
 });
 it('skip instantly shows the logical result and cancels pending animation timers', () => {

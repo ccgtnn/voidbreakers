@@ -48,8 +48,9 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
     }
     if (item.kind === 'armorHit') {
       const armor = find(`[data-character="hero-${item.event.player}-"] .hero-armor`);
-      if (!armor) continue;
-      const target = box(armor), duration = ANIMATION_MS.armorHit * motionFactor(reduced, step.speed);
+      const anchor = armor ?? find(`[data-character="hero-${item.event.player}-"]`);
+      if (!anchor) continue;
+      const target = box(anchor), duration = ANIMATION_MS.armorHit * motionFactor(reduced, step.speed);
       place(effect, target.x, target.y, target.width, target.height);
       if (step.kind === 'wave') {
         // Cache the old badge position: full absorption removes that badge at contact.
@@ -58,8 +59,8 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
         continue;
       }
       const shift = reduced ? 0 : number('--armor-hit-shift');
-      play(armor, [{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${-shift}px)`, offset: .25 },
-        { transform: `translateX(${shift}px)`, offset: .55 }, { transform: 'translateX(0)', opacity: item.shattered ? 0 : 1 }], duration);
+      if (armor) play(armor, [{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${-shift}px)`, offset: .25 },
+        { transform: `translateX(${shift}px)`, offset: .55 }, { transform: 'translateX(0)', opacity: 1 }], duration);
       play(effect, [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], duration);
       effect.querySelectorAll<HTMLElement>('.armor-shard').forEach((shard, i) => {
         const drift = item.shattered && !reduced ? number('--armor-shard-travel') : 0;
@@ -90,7 +91,8 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
           { transform: `translate(${dx}px,${dy - number('--summon-lift')}px) scale(${sx},${sy})`, opacity: 1, offset: .55 },
           { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, opacity: 1, offset: .75 },
           { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, opacity: 0 }], duration);
-      play(target, [{ transform: 'translateY(0) scale(.9)', opacity: 0 }, { opacity: 0, offset: .7 },
+      const retained = find(`[data-historical-key="${characterKey(item.event.target)}"]`);
+      if (retained) play(retained, [{ transform: 'translateY(0) scale(.9)', opacity: 0 }, { opacity: 0, offset: .7 },
         { transform: `translateY(${reduced ? 0 : number('--summon-bounce')}px) scale(${item.entrance === 'legendary' ? 1.12 : 1.05})`, opacity: 1, offset: .85 },
         { transform: 'translateY(0) scale(1)', opacity: 1 }], duration);
       const burst = find(`[data-landing="${index}"]`);

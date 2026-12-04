@@ -46,6 +46,7 @@ it.each([449, 450])('unmount at battlecry landing/aim boundary %i clears playbac
   const card = createCardInstance(match.value.nextInstanceId++, 'neutral-12');
   owner.hand.push(card);
   expect(act({ type: 'playCard', player, instanceId: card.instanceId, target: { kind: 'hero', player } })).toBe(true);
+  expect(act({ type: 'endTurn', player })).toBe(true); // Keep an accepted tail behind the landing/aim boundary.
   const app = renderer.createApp({ ...AnimationLayer, render: () => null });
   app.provide(ssrContextKey, {}); app.mount(node());
   await nextTick(); await nextTick();

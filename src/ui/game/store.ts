@@ -67,8 +67,9 @@ export const shownViewer = computed<PlayerId>(() => botSide.value === null
   ? watchingPlayer(shown.value) : (1 - botSide.value) as PlayerId);
 export const botBusy = computed(() => selectedMode.value === 'bot' && !failedBot.value && needsBot(current.value, botSide.value));
 export const canOpenSettings = computed(() => !animationBusy.value && !botBusy.value);
-export const inputBusy = computed(() => settingsOpen.value || turnExpired.value || failedBot.value || botBusy.value || animationBusy.value);
-export const actions = computed(() => settingsOpen.value || selectedMode.value === null || turnExpired.value || failedBot.value || botBusy.value
+export const inputBusy = computed(() => settingsOpen.value || turnExpired.value || failedBot.value || botBusy.value
+  || selectedMode.value === 'hot-seat' && viewer.value !== shownViewer.value);
+export const actions = computed(() => selectedMode.value === null || inputBusy.value
   ? [] : legalActions(current.value, catalog, viewer.value));
 const handIntent = shallowRef<BotHandIntent | null>(null);
 export const botHandIntent = shallowReadonly(handIntent);
@@ -95,7 +96,7 @@ function attempt(action: Action, source: 'player' | 'bot' | 'timeout', origin?: 
   if (selectedMode.value === null || failedBot.value) return 'inactive';
   if (settingsOpen.value) return 'busy';
   if (source === 'player' && turnExpired.value) return 'inactive';
-  if (animationBusy.value) return 'busy';
+  if (animationBusy.value && (source !== 'player' || selectedMode.value === 'hot-seat' && viewer.value !== shownViewer.value)) return 'busy';
   if (botSide.value !== null) {
     if (source !== 'bot' && (botBusy.value || !('player' in action) || action.player !== viewer.value)) return 'inactive';
     if (source === 'bot' && (!needsBot(current.value, botSide.value) || !('player' in action)

@@ -8,7 +8,7 @@ import Hero from './Hero.vue';
 import PointerLayer from './PointerLayer.vue';
 import BoardRow from './BoardRow.vue';
 import MatchOverlays from './MatchOverlays.vue';
-import { shown as match, shownViewer as viewer, animationBusy, animationPaused, inputBusy, skipAnimations, actions, lastError, heroes, act, restartMatch, mode, botBusy, goToMenu } from '../game/store';
+import { match, shownViewer as viewer, animationBusy, animationPaused, inputBusy, skipAnimations, actions, lastError, heroes, act, restartMatch, mode, botBusy, goToMenu } from '../game/store';
 import { provideControls } from '../game/controls';
 import { battleSides, canEndTurn } from '../game/view';
 import HandRow from './HandRow.vue';
@@ -18,10 +18,7 @@ import EndTurnButton from './EndTurnButton.vue';
 import TurnLog from './TurnLog.vue';
 import RopeFuse from './RopeFuse.vue';
 import { useBattleTimer } from '../game/useBattleTimer';
-import { animationAfter, animationCompletedSteps } from '../game/store';
 import { settingsOpen } from '../game/settingsPanelState';
-import { structureHand, hideStructureHand } from '../game/structureHand';
-import { handCard } from '../game/selectors';
 
 const props = defineProps<{ sandbox?: boolean }>();
 const handoff = ref(mode.value === 'hot-seat');
@@ -33,11 +30,10 @@ function restart() {
 watch(viewer, () => { handoff.value = mode.value === 'hot-seat' && match.value.winner === null; }, { flush: 'sync' });
 const turnTimer = props.sandbox ? ref({ phase: 'hidden' as const, fraction: 0 })
   : useBattleTimer(cancelSelection, () => handoff.value);
-const sides = computed(() => battleSides(match.value, actions.value, heroes, viewer.value).map(entry => {
-  const hand = structureHand(match.value, animationAfter.value, entry.id, animationCompletedSteps.value);
-  return { ...entry, hand: entry.side === 'player' ? hand.map(c => handCard(c, actions.value)) : [], count: hand.length,
-    hideHand: handoff.value || hideStructureHand(match.value, entry.id, animationCompletedSteps.value) };
-}));
+const sides = computed(() => battleSides(match.value, actions.value, heroes, viewer.value).map(entry => ({
+  ...entry, count: entry.player.hand.length,
+  hideHand: handoff.value || match.value.pendingChoices.some(c => c.kind === 'mulligan' && c.player === entry.id),
+})));
 const canEnd = computed(() => canEndTurn(actions.value));
 function endTurn() {
   const action = actions.value.find(a => a.type === 'endTurn');
@@ -71,11 +67,6 @@ async function resizeScene() {
   scene.value.style.setProperty('--scene-scale', String(scale));
 }
 
-function skipOnEmpty(event: MouseEvent) {
-  const target = event.target;
-  if (!props.sandbox && animationBusy.value && target instanceof Element && target.closest('.battle-table, .board-row')
-    && !target.closest('button')) { skipAnimations(); event.stopPropagation(); }
-}
 function cancelKey(event: KeyboardEvent) { if (event.key === 'Escape') input({ kind: 'cancel' }); }
 onMounted(() => {
   window.addEventListener('keydown', cancelKey);
@@ -92,7 +83,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main @pointerup.capture="firstBattleTouch" class="battle-viewport" aria-label="Поле боя">
-    <div ref="scene" class="battle-scene" :inert="settingsOpen" @click.capture="skipOnEmpty" :data-layout="layout" :data-playback-paused="animationPaused || undefined">
+    <div ref="scene" class="battle-scene" :inert="settingsOpen" :data-layout="layout" :data-playback-paused="animationPaused || undefined">
       <div :inert="handoff || sandbox">
         <div class="battle-table" aria-hidden="true" @click="input({ kind: 'cancel' })"><span class="battle-rift" /></div>
         <TurnLog v-if="!sandbox" />
@@ -106,6 +97,7 @@ onBeforeUnmount(() => {
         <RopeFuse v-if="!sandbox" :phase="turnTimer.phase" :fraction="turnTimer.fraction" />
         <EndTurnButton v-if="!sandbox" :enabled="canEnd && !handoff && !inputBusy" :bot-busy="botBusy" :only-end="actions.length === 1 && canEnd" @end="endTurn" />
       </div>
+      <button v-if="animationBusy && !sandbox" class="skip-playback" type="button" @click="skipAnimations">Пропустить показ</button>
       <slot />
       <AnimationLayer />
       <TurnBanner v-if="!sandbox" :handoff="handoff" />

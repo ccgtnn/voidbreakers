@@ -44,9 +44,14 @@ it.each([0, 1] as const)('first response from side %i: own fan once, bot dispatc
     }, { immediate: true, flush: 'sync' });
     return useChoicePresentation(() => false);
   })!;
-  expect(view.scene.value).toMatchObject({ choice: 'mulligan', player: 1, faceUp: true });
-  expect(view.interactive.value).toBe(false);
-  expect(act({ type: 'mulligan', player: 1, replace: [] })).toBe(false);
+  if (first === 0) {
+    expect(view.scene.value).toBeUndefined(); // The human fan is historical while the bot owns pendingChoices[0].
+    expect(view.interactive.value).toBe(false);
+    expect(act({ type: 'mulligan', player: 1, replace: [] })).toBe(false);
+  } else {
+    expect(view.scene.value).toMatchObject({ choice: 'mulligan', player: 1, faceUp: true });
+    expect(view.interactive.value).toBe(true); // Current human choices no longer wait for the fan animation.
+  }
   await vi.runAllTimersAsync(); await nextTick();
   expect(view.scene.value).toMatchObject({ player: 1, faceUp: true });
   expect(view.interactive.value).toBe(true);

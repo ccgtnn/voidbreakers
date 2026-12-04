@@ -1,0 +1,19 @@
+.historical-character {
+  position: absolute;
+  left: calc(var(--hero-x) + var(--historical-slot) * (var(--token-width) + var(--token-gap)));
+  transform: var(--center-both);
+  pointer-events: none;
+}
+.historical-player { top: var(--player-board-y); }
+.historical-enemy { top: var(--enemy-board-y); }
+.historical-current { visibility: hidden; }
+.historical-body { position: relative; width: var(--token-width); height: var(--token-height); }
+.animation-layer .historical-choice { pointer-events: none; background: none; }
+.historical-choice .mulligan-card { pointer-events: none; }
+.skip-playback {
+  position: absolute;
+  top: var(--history-inset);
+  left: var(--half-size);
+  transform: var(--center-x);
+  z-index: var(--animation-layer);
+}
