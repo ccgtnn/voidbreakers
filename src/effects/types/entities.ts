@@ -3,7 +3,7 @@ export type Tribe = 'beast' | 'mech';
 export type Side = 'friendly' | 'enemy';
 export type Zone = 'hand' | 'deck' | 'graveyard' | 'board';
 export type CardType = 'minion' | 'spell' | 'weapon' | 'heroPower';
-export type CardClass = 'warrior' | 'mage' | 'paladin' | 'hunter' | 'neutral';
+export type CardClass = 'warrior' | 'mage' | 'paladin' | 'hunter' | 'priest' | 'neutral';
 export type EntityKind = 'minion' | 'hero' | 'weapon' | 'player' | 'card';
 
 export interface EntityRef {

@@ -67,6 +67,9 @@ export function filterText(filter: Filter, grammaticalCase: Case = 'dative', plu
   const words: string[] = [];
   if (filter.adjacentToSource) words.push(adjective('adjacent', index, kind));
   const simpleNotFrozen = filter.not?.status === 'frozen' && Object.keys(filter.not).length === 1;
+  const attackBelow = filter.not?.attackAtLeast !== undefined && Number.isInteger(filter.not.attackAtLeast)
+    && Object.keys(filter.not).length === 1
+    ? filter.not.attackAtLeast : undefined;
   if (filter.damaged !== undefined) words.push(`${filter.damaged ? '' : 'не'}${adjective('damaged', index, kind)}`);
   if (filter.status === 'frozen' || simpleNotFrozen) words.push(`${simpleNotFrozen ? 'не' : ''}${adjective('frozen', index, kind)}`);
   if (filter.excludeSource && filter.tribe) {
@@ -86,8 +89,9 @@ export function filterText(filter: Filter, grammaticalCase: Case = 'dative', plu
   words.push(nouns[kind][index]!);
   if (filter.keyword) words.push(`с ${filter.keyword === 'taunt' ? 'провокацией' : `свойством «${lowerFirst(keywordNames[filter.keyword])}»`}`);
   if (filter.attackAtLeast !== undefined) words.push(`с атакой ${filter.attackAtLeast} или больше`);
+  if (attackBelow !== undefined) words.push(`с атакой ${attackBelow - 1} или меньше`);
   if (filter.status && filter.status !== 'frozen') words.push(`со статусом «${lowerFirst(statusNames[filter.status])}»`);
-  if (filter.class) words.push(({ warrior: 'воина', mage: 'мага', paladin: 'паладина', hunter: 'охотника', neutral: 'нейтрального класса' })[filter.class]);
+  if (filter.class) words.push(({ warrior: 'воина', mage: 'мага', paladin: 'паладина', hunter: 'охотника', priest: 'жреца', neutral: 'нейтрального класса' })[filter.class]);
   if (filter.zone && filter.zone !== 'board') {
     const place = { hand: 'руке', deck: 'колоде', graveyard: 'кладбище' }[filter.zone];
     const owner = filter.side === 'friendly' ? filter.zone === 'graveyard' ? 'вашем ' : 'вашей '
@@ -95,7 +99,7 @@ export function filterText(filter: Filter, grammaticalCase: Case = 'dative', plu
     words.push(`в ${owner}${place}`);
   }
   if (filter.adjacentTo) words.push('рядом с указанной целью');
-  if (filter.not && !simpleNotFrozen) words.push(`(кроме: [${filterText(filter.not, grammaticalCase, plural)}])`);
+  if (filter.not && !simpleNotFrozen && attackBelow === undefined) words.push(`(кроме: [${filterText(filter.not, grammaticalCase, plural)}])`);
   return words.join(' ');
 }
 

@@ -1,7 +1,7 @@
 export type DeckDef = {
   id: string;
   name: string;
-  hero: 'virgil' | 'soladris' | 'kael' | 'irga';
+  hero: 'virgil' | 'soladris' | 'kael' | 'irga' | 'serafina';
   cards: string[];
 };
 
@@ -100,6 +100,25 @@ export const starterDecks: DeckDef[] = [
       'hunter-14',
       'neutral-01', 'neutral-01', 'neutral-02', 'neutral-05', 'neutral-05',
       'neutral-14', 'neutral-14', 'neutral-04', 'neutral-04',
+    ],
+  },
+  {
+    id: 'starter-serafina', name: 'Стартовая колода Серафины', hero: 'serafina',
+    cards: [
+      'priest-01', 'priest-01',
+      'priest-02', 'priest-02',
+      'priest-03', 'priest-03',
+      'priest-04',
+      'priest-05', 'priest-05',
+      'priest-06',
+      'priest-07', 'priest-07',
+      'priest-08', 'priest-09', 'priest-10', 'priest-11',
+      'priest-12', 'priest-13', 'priest-14', 'priest-15',
+      'neutral-05', 'neutral-05',
+      'neutral-08', 'neutral-08',
+      'neutral-10', 'neutral-10',
+      'neutral-13', 'neutral-13',
+      'neutral-15', 'neutral-15',
     ],
   },
 ];

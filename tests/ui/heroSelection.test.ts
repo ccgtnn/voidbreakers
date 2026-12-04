@@ -23,6 +23,13 @@ it('puts the chosen human and bot heroes, starter decks and powers on their own 
   expectSide(1, 'kael');
 });
 
+it.each(['bot', 'hot-seat'] as const)('starts Serafina on both sides in %s with her complete starter deck', nextMode => {
+  newMatch(nextMode, { player: 'serafina', opponent: 'serafina' });
+  expectSide(0, 'serafina');
+  expectSide(1, 'serafina');
+  expect(match.value.pendingChoices.every(choice => choice.kind === 'mulligan')).toBe(true);
+});
+
 it('picks a random bot from the full roster, including the human hero', () => {
   const kaelIndex = contentHeroes.findIndex(hero => hero.id === 'kael');
   const random = vi.fn(() => (kaelIndex + 0.5) / contentHeroes.length);

@@ -14,8 +14,11 @@ export const SPELL_ELEMENTS: Readonly<Partial<Record<string, SpellElement>>> = {
   'paladin-09': 'arcane', 'paladin-10': 'arcane', 'paladin-12': 'arcane',
   'hunter-01': 'arcane', 'hunter-02': 'arcane', 'hunter-06': 'arcane',
   'hunter-07': 'arcane', 'hunter-09': 'arcane', 'hunter-11': 'arcane',
+  'priest-01': 'arcane', 'priest-02': 'arcane', 'priest-04': 'arcane', 'priest-05': 'arcane',
+  'priest-06': 'arcane', 'priest-07': 'arcane', 'priest-08': 'arcane', 'priest-11': 'arcane',
+  'priest-13': 'arcane', 'priest-15': 'arcane',
 };
-export const CLASS_ELEMENTS = { mage: 'arcane', warrior: 'physical', paladin: 'arcane', hunter: 'physical', neutral: 'arcane' } as const;
+export const CLASS_ELEMENTS = { mage: 'arcane', warrior: 'physical', paladin: 'arcane', hunter: 'physical', priest: 'arcane', neutral: 'arcane' } as const;
 export const entranceKind = (card: Pick<CardDef, 'id' | 'rarity'>): EntranceKind =>
   PERSONAL_ENTRANCES[card.id] ?? (card.rarity === 'legendary' ? 'legendary' : 'default');
 export const spellElement = (card: Pick<CardDef, 'id' | 'class'>): SpellElement =>

@@ -3,8 +3,8 @@ import { createCatalog, getHero, heroes, powerCards, starterDecks } from '../../
 import { describeCard } from '../../src/effects/index';
 
 describe('heroes and hero powers', () => {
-  test('contains all four free token powers', () => {
-    expect(powerCards.map((card) => card.id)).toEqual(['power-virgil', 'power-soladris', 'power-kael', 'power-irga']);
+  test('contains all five free token powers', () => {
+    expect(powerCards.map((card) => card.id)).toEqual(['power-virgil', 'power-soladris', 'power-kael', 'power-irga', 'power-serafina']);
     for (const card of powerCards) {
       expect(card.type).toBe('heroPower');
       expect(card.cost).toBe(2);
