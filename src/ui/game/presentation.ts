@@ -32,8 +32,7 @@ export const presentedPlayers = computed(() => ([0, 1] as PlayerId[]).map(player
 export function hasPresentedCharacter(ref: EntityRef) {
   return ref.kind === 'hero' || presentedPlayers.value[ref.player]!.board.some(m => m.instanceId === ref.instanceId && !m.arriving);
 }
-export function hasPresentedChoice() {
-  const token = match.value.pendingChoices[0];
+export function hasPresentedChoice(token = match.value.pendingChoices[0]) {
   if (!token) return false;
   const structure = animationStep.value?.structure;
   if (structure?.choice) return structure.token === token;
