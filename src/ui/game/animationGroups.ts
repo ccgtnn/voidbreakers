@@ -5,6 +5,7 @@ import type { AnimationGroup } from './animationSpeed';
 export const STEP_GROUP = {
   attack: 'combat', impact: 'combat', death: 'combat', armorHit: 'combat',
   castShow: 'effects', summon: 'effects', projectile: 'effects', wave: 'effects',
+  battlecryAim: 'effects',
   freeze: 'effects', thaw: 'effects', shieldPop: 'effects', shieldGain: 'effects',
   smoke: 'effects', taunt: 'effects', statusFlash: 'effects', transform: 'effects',
   power: 'effects', armor: 'effects', weaponBreak: 'effects',

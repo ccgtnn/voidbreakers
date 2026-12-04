@@ -54,12 +54,12 @@ it('reduced motion scales every step by .2 while preserving event ordering', () 
   expect(reduced.map(s => s.duration)).toEqual(regular.map(s => s.duration * .2));
 });
 
-it('healing follows the real summon event and uses the impact phase', () => {
+it('healing follows the real summon and target arrow, then uses the impact phase', () => {
   const state = ready(); state.players[0].hero.damage = 5;
   const result = play(state, 'neutral-12', { position: 0, target: { kind: 'hero', player: 0 } });
   const steps = buildAnimationQueue(result.events);
-  expect(steps.map(s => s.kind)).toEqual(['summon', 'impact']);
-  expect(steps[1]!.items[0]!.event).toMatchObject({ type: 'healed', amount: 3 });
+  expect(steps.map(s => s.kind)).toEqual(['summon', 'battlecryAim', 'impact']);
+  expect(steps[2]!.items[0]!.event).toMatchObject({ type: 'healed', amount: 3 });
 });
 
 it('reserves a final layout window after a lethal spell so neighbours can move before commit', () => {

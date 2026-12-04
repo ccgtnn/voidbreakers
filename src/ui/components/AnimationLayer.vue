@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import StructureEffects from './StructureEffects.vue';
+import BattlecryAim from './BattlecryAim.vue';
 import CastEffects from './CastEffects.vue';
 import MechanicEffects from './MechanicEffects.vue';
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -39,5 +40,5 @@ onMounted(setTiming);
 watch(animationStep, setTiming, { flush: 'post' });
 onBeforeUnmount(() => { generation++; stop(); stop = () => {}; animations = []; skipAnimations(); });
 </script>
-<template><div ref="layer" class="animation-layer" aria-hidden="true"><MechanicEffects /><CastEffects /><StructureEffects /></div></template>
+<template><div ref="layer" class="animation-layer" aria-hidden="true"><MechanicEffects /><CastEffects /><StructureEffects /><BattlecryAim /></div></template>
 <style src="../styles/animations.css" />

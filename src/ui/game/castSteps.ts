@@ -1,5 +1,5 @@
-import type { MatchEvent, MatchState, PlayerId } from '../../engine/index';
-import type { EntityRef } from '../../effects/index';
+import { createMinion, type MatchEvent, type MatchState, type MinionState, type PlayerId } from '../../engine/index';
+import { requiresTarget, type EntityRef } from '../../effects/index';
 import { catalog } from './catalog';
 import { entranceKind, spellElement, type EntranceKind, type SpellElement } from './vfx';
 
@@ -8,10 +8,11 @@ export interface AnimationContext {
   before?: MatchState; after?: MatchState; viewer?: PlayerId; bot?: PlayerId | null; origin?: PlayOrigin;
 }
 export type CastItem =
+  | { kind: 'battlecryAim'; event: Extract<MatchEvent, { type: 'cardPlayed' }>; source: EntityRef }
   | { kind: 'castShow'; event: Extract<MatchEvent, { type: 'cardPlayed' }>; large: boolean; botReveal: boolean; element: SpellElement }
   | { kind: 'armorHit'; event: Extract<MatchEvent, { type: 'heroDamaged' }>; amount: number; remaining: number; shattered: boolean };
 export interface PlayedSummon {
-  played?: boolean; entrance?: EntranceKind; origin?: PlayOrigin;
+  played?: boolean; entrance?: EntranceKind; origin?: PlayOrigin; landing?: MinionState;
 }
 export function cardShow(event: MatchEvent, context: AnimationContext): CastItem | undefined {
   if (event.type !== 'cardPlayed') return;
@@ -22,10 +23,24 @@ export function cardShow(event: MatchEvent, context: AnimationContext): CastItem
   }
 }
 export function playedSummon(event: Extract<MatchEvent, { type: 'minionSummoned' }>, events: readonly MatchEvent[], context: AnimationContext): PlayedSummon {
-  const played = events.some(e => e.type === 'cardPlayed' && e.card.instanceId === event.target.instanceId);
+  const played = events.find((e): e is Extract<MatchEvent, { type: 'cardPlayed' }> =>
+    e.type === 'cardPlayed' && e.player === event.player && e.card.instanceId === event.target.instanceId);
   if (!played) return {};
   const card = catalog.get(event.cardId);
+  const landing = card && createMinion(event.target.instanceId!, card, event.player, context.before?.turn ?? 0);
+  if (landing) Object.assign(landing.stats, played.card.stats);
   return { played: true, entrance: card ? entranceKind(card) : 'default',
+    ...(landing ? { landing } : {}),
     ...(context.origin?.instanceId === event.target.instanceId ? { origin: context.origin } : {}) };
 }
 export const castTarget = (item: CastItem): EntityRef => ({ kind: 'hero', player: item.event.player });
+
+/** The chosen target and the landing identity both come from this dispatch's journal. */
+export function battlecryAim(event: Extract<MatchEvent, { type: 'minionSummoned' }>, events: readonly MatchEvent[]): CastItem | undefined {
+  const played = events.find((e): e is Extract<MatchEvent, { type: 'cardPlayed' }> =>
+    e.type === 'cardPlayed' && e.player === event.player && e.card.instanceId === event.target.instanceId);
+  const card = played && catalog.get(played.card.cardId);
+  if (played?.target && card?.type === 'minion' && requiresTarget(card)) {
+    return { kind: 'battlecryAim', event: played, source: event.target };
+  }
+}
