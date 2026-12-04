@@ -39,11 +39,8 @@
   --player-deck-y: 790px;
   --end-turn-x: 1680px;
   --end-turn-y: 500px;
-  --end-turn-width: 120px;
+  --end-turn-width: 160px;
   --end-turn-height: 80px;
-  --rope-x: 900px;
-  --rope-y: 512.5px;
-  --rope-width: 1200px;
   --mana-x: 1860px;
   --mana-step: 32px;
   --enemy-mana-y: 150px;
@@ -93,11 +90,8 @@
   --player-deck-y: 730px;
   --end-turn-x: 2235px;
   --end-turn-y: 455px;
-  --end-turn-width: 150px;
+  --end-turn-width: 200px;
   --end-turn-height: 110px;
-  --rope-x: 1200px;
-  --rope-y: 515px;
-  --rope-width: 1600px;
   --mana-x: 2460px;
   --mana-step: 34px;
   --enemy-mana-y: 120px;

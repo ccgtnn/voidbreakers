@@ -94,6 +94,7 @@ onBeforeUnmount(() => {
     <div ref="scene" class="battle-scene" :inert="settingsOpen" :data-layout="layout" :data-playback-paused="animationPaused || undefined">
       <div :inert="handoff || sandbox">
         <div class="battle-table" aria-hidden="true" @click="input({ kind: 'cancel' })"><span class="battle-rift" /></div>
+        <RopeFuse v-if="!sandbox" :phase="turnTimer.phase" :fraction="turnTimer.fraction" :paused="settingsOpen" />
         <TurnLog v-if="!sandbox" />
         <template v-for="entry in sides" :key="`${viewer}-${entry.side}`">
           <Hero :side="entry.side" :player="entry.player" :player-id="entry.id" :hero="entry.hero" />
@@ -102,7 +103,6 @@ onBeforeUnmount(() => {
           <ManaColumn :side="entry.side" :crystals="entry.mana" />
           <BoardRow :side="entry.side" :player="entry.id" :minions="entry.board" />
         </template>
-        <RopeFuse v-if="!sandbox" :phase="turnTimer.phase" :fraction="turnTimer.fraction" />
         <EndTurnButton v-if="!sandbox" :enabled="canEnd && !handoff && !inputBusy" :bot-busy="botBusy" :only-end="actions.length === 1 && canEnd" @end="endTurn" />
       </div>
       <slot />

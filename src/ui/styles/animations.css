@@ -80,20 +80,8 @@
   20%, 80% { transform: var(--center-both); opacity: var(--full-opacity); }
   100% { transform: var(--center-both) translateX(var(--banner-shift)); opacity: var(--control-hidden); }
 }
-.end-turn.only-end::after {
-  content: '';
-  position: absolute;
-  inset: var(--zero);
-  border-radius: inherit;
-  background: var(--end-pulse-color);
-  box-shadow: var(--end-pulse-glow);
-  pointer-events: none;
-  animation: end-pulse var(--end-pulse-time) ease-in-out infinite;
-}
-@keyframes end-pulse { 0%, 100% { opacity: var(--end-pulse-low); } 50% { opacity: var(--end-pulse-high); } }
 @media (prefers-reduced-motion: reduce) {
   .turn-banner { animation-name: banner-fade; }
-  .end-turn.only-end::after { animation: none; opacity: var(--end-pulse-low); }
 }
 @keyframes banner-fade { 0%, 100% { opacity: var(--control-hidden); transform: var(--center-both); } 20%, 80% { opacity: var(--full-opacity); transform: var(--center-both); } }
 
