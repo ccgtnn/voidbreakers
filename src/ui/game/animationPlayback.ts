@@ -22,9 +22,11 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
     step.value?.kind !== 'wave' || contact.value || item.kind === 'wave') ?? []);
   let contactTimer: ReturnType<typeof setTimeout> | undefined;
   const completed = shallowRef<AnimationItem[]>([]);
+  const arrived = shallowRef<AnimationItem[]>([]);
   const completedSteps = shallowRef<AnimationStep[]>([]);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const motions = new Set<symbol>();
+  const phaseMotions = new Set<symbol>();
   let drained = false;
   let landingHeld = false;
   const speeds = shallowRef(parseAnimationSpeeds(null));
@@ -45,10 +47,10 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
   function finish() {
     pending.length = 0;
     clearTimers(); contactDeadline = undefined; contact.value = false;
-    stepDeadline = 0; motions.clear(); drained = false; landingHeld = false;
+    stepDeadline = 0; motions.clear(); phaseMotions.clear(); drained = false; landingHeld = false;
     shown.value = after; afterSnapshot.value = after;
     packetEvents.value = []; packetContext.value = {};
-    step.value = undefined; completed.value = []; completedSteps.value = [];
+    step.value = undefined; arrived.value = []; completed.value = []; completedSteps.value = [];
     pausedAt.value = undefined;
     queue = []; deadline = 0;
   }
@@ -70,7 +72,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
   }
   function advance() {
     clearTimers();
-    if (index < queue.length && motions.size && step.value?.items.some(i => i.kind === 'summon' && i.played)) {
+    if (phaseMotions.size || index < queue.length && motions.size && step.value?.items.some(i => i.kind === 'summon' && i.played)) {
       landingHeld = true;
       return;
     }
@@ -84,7 +86,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
       completed.value = [...completed.value, ...step.value.items];
       completedSteps.value = [...completedSteps.value, step.value];
     }
-    contact.value = false;
+    contact.value = false; arrived.value = [];
     step.value = queue[index++];
     stepDeadline = now() + step.value!.duration;
     contactDeadline = step.value!.kind === 'wave' ? now() + wavePhases(step.value!.duration).contact : undefined;
@@ -134,10 +136,10 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
   }
   function activate(packet: Packet) {
     clearTimers(); contactDeadline = undefined; contact.value = false;
-    motions.clear(); drained = false; landingHeld = false;
+    motions.clear(); phaseMotions.clear(); drained = false; landingHeld = false;
     afterSnapshot.value = packet.after;
     packetEvents.value = packet.events; packetContext.value = packet.context;
-    shown.value = packet.before; completed.value = []; completedSteps.value = [];
+    shown.value = packet.before; arrived.value = []; completed.value = []; completedSteps.value = [];
     speeds.value = packet.speeds;
     queue = packet.steps; index = 0;
     deadline = now() + queue.reduce((sum, s) => sum + s.duration, 0);
@@ -149,19 +151,31 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
     schedule();
   }
   // Register before nextTick so the last phase cannot finish before FLIP measures layout.
-  function retainMotion() {
+  function retainMotion(phase = false) {
     const token = Symbol();
     motions.add(token);
+    if (phase) phaseMotions.add(token);
     return (duration?: number) => {
       if (!motions.has(token)) return;
       if (duration !== undefined) { deadline = Math.max(deadline, now() + duration); return; }
-      motions.delete(token);
+      motions.delete(token); phaseMotions.delete(token);
       if (landingHeld && !motions.size && pausedAt.value === undefined) { advance(); return; }
       if (drained && !motions.size && pausedAt.value === undefined) completePacket();
     };
   }
+  // The renderer reserves before nextTick; clocks start when its WAAPI actually starts.
+  function startVisual(expected: AnimationStep) {
+    if (step.value !== expected) return;
+    clearTimers(); landingHeld = false;
+    stepDeadline = now() + expected.duration;
+    contactDeadline = expected.kind === 'wave' ? now() + wavePhases(expected.duration).contact : undefined;
+    schedule();
+  }
+  function arrive(expected: AnimationStep, item: AnimationItem) {
+    if (step.value === expected && !arrived.value.includes(item)) arrived.value = [...arrived.value, item];
+  }
   function reset(state: MatchState) { after = state; finish(); }
-  return { visibleItems, shown: shallowReadonly(shown), step: shallowReadonly(step), completed: shallowReadonly(completed),
+  return { startVisual, arrive, arrived: shallowReadonly(arrived), visibleItems, shown: shallowReadonly(shown), step: shallowReadonly(step), completed: shallowReadonly(completed),
     completedSteps: shallowReadonly(completedSteps), after: shallowReadonly(afterSnapshot),
     events: shallowReadonly(packetEvents), context: shallowReadonly(packetContext), enqueue, enqueueSteps,
     speeds: shallowReadonly(speeds), retainMotion, busy, start, startSteps, paused, pause, resume,

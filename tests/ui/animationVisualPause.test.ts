@@ -10,7 +10,8 @@ vi.mock('../../src/ui/game/store', async () => {
   const { createMatchState } = await import('../../src/engine/index');
   const state = createMatchState();
   const playback = createAnimationPlayback(state, () => ({ combat: 10, effects: 10, choices: 10, service: 10 }));
-  return { testPlayback: playback, animationAfter: playback.after, animationStep: playback.step, animationPaused: playback.paused,
+  return { testPlayback: playback, retainBoardMotion: playback.retainMotion, startVisualPhase: playback.startVisual,
+    arriveAnimationItem: playback.arrive, animationArrived: playback.arrived, animationAfter: playback.after, animationStep: playback.step, animationPaused: playback.paused,
     match: { value: state }, shown: playback.shown, shownViewer: { value: 0 },
     reducedMotion: () => false, skipAnimations: playback.skip };
 });
@@ -26,7 +27,7 @@ const renderer = createRenderer<Host, Host>({
   parentNode: child => child.parentElement ?? null, nextSibling: () => null,
 });
 afterEach(() => { expect(vi.getTimerCount()).toBe(0); vi.useRealTimers(); vi.unstubAllGlobals(); });
-async function fixture(paused = false, duration = 570) {
+async function fixture(paused = false, duration = 570, unmountBeforeTick = false) {
   vi.useFakeTimers();
   const { testPlayback: playback } = await vi.importMock<{ testPlayback: ReturnType<typeof createAnimationPlayback> }>('../../src/ui/game/store');
   const state = createMatchState(), animations: ReturnType<typeof timedAnimation>[] = [];
@@ -49,6 +50,7 @@ async function fixture(paused = false, duration = 570) {
       return h('div', { ref: element => { this.$.setupState.layer = element as unknown as Host | null; } });
     } });
   app.provide(ssrContextKey, {}); app.mount(scene);
+  if (unmountBeforeTick) app.unmount();
   return { app, playback, animations, state, steps };
 }
 it.each([false, true])('pauses delayed WAAPI without restarting, created while paused=%s', async paused => {
@@ -106,7 +108,18 @@ it.each(['skip', 'reset', 'startSteps', 'unmount'])('%s during pause cancels VFX
   if (action !== 'unmount') app.unmount();
 });
 it('unmount before nextTick prevents deferred creation', async () => {
-  const { app, animations } = await fixture(true);
-  app.unmount(); await nextTick(); await nextTick();
+  const { app, animations } = await fixture(true, 570, true); await nextTick(); await nextTick();
   expect(animations).toHaveLength(0);
+});
+
+it('defers an already queued arrival callback until resume and ignores it after disposal', async () => {
+  const { app, playback: p, animations, steps } = await fixture();
+  await nextTick(); await nextTick();
+  const finish = animations[0]!.onfinish!;
+  p.pause(); finish();
+  expect(p.arrived.value).toEqual([]);
+  p.resume();
+  expect(p.arrived.value).toEqual([p.step.value!.items[0]]);
+  app.unmount(); finish();
+  expect(p.arrived.value).toEqual([]);
 });

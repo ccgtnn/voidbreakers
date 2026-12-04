@@ -19,7 +19,8 @@ vi.mock('../../src/ui/game/store', async () => {
   const { createMatchState } = await import('../../src/engine/index');
   const { getHero } = await import('../../src/content/index');
   const playback = createAnimationPlayback(createMatchState(), () => ({ combat: 10, effects: 10, choices: 10, service: 10 }));
-  return { testPlayback: playback, match: shallowRef(), shown: playback.shown,
+  return { testPlayback: playback, retainBoardMotion: playback.retainMotion, startVisualPhase: playback.startVisual,
+    arriveAnimationItem: playback.arrive, animationArrived: playback.arrived, match: shallowRef(), shown: playback.shown, animationAfter: playback.after,
     animationStep: playback.step, animationItems: playback.visibleItems,
     animationCompleted: playback.completed, animationCompletedSteps: playback.completedSteps,
     shownViewer: shallowRef(0), heroes: [getHero('virgil'), getHero('soladris')] };

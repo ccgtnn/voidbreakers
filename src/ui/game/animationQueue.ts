@@ -15,7 +15,7 @@ export type AnimationItem =
   | { kind: 'death'; event: Extract<MatchEvent, { type: 'minionDied' }> }
   | ({ kind: 'summon'; event: Extract<MatchEvent, { type: 'minionSummoned' }> } & PlayedSummon)
   | MechanicItem | CastItem;
-export interface AnimationStep { kind: AnimationItem['kind'] | 'move' | StructureKind; items: AnimationItem[]; duration: number; speed?: number; botReveal?: { reduced: boolean }; structure?: StructureScene }
+export interface AnimationStep { kind: AnimationItem['kind'] | 'move' | StructureKind; items: AnimationItem[]; duration: number; speed?: number; reduced?: boolean; botReveal?: { reduced: boolean }; structure?: StructureScene }
 function item(event: MatchEvent): AnimationItem | undefined {
   switch (event.type) {
     case 'attackDeclared': return { kind: 'attack', event };
@@ -74,7 +74,7 @@ export function buildAnimationQueue(events: readonly MatchEvent[], reduced = fal
   }
   if (steps.at(-1)?.kind === 'death') steps.push({ kind: 'move', items: [], duration: ANIMATION_MS.move * factor });
   steps.push(...structure.tail);
-  return steps;
+  return steps.map(step => ({ ...step, reduced }));
 }
 export function animationTarget(item: AnimationItem): EntityRef {
   switch (item.kind) {

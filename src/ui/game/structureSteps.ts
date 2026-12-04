@@ -9,6 +9,7 @@ export type StructureKind = 'mulliganDeal' | 'mulliganReturn' | 'mulliganReplace
   | 'heroCrack' | 'heroShatter' | 'resultBanner' | 'resultButtons';
 export interface StructureCard { cardId: string; instanceId?: number }
 export interface StructureScene {
+  token?: MatchState['pendingChoices'][number] | undefined;
   player: PlayerId; cards: readonly StructureCard[]; selected: readonly number[];
   branches?: readonly ChooseOption[];
   choice?: 'mulligan' | 'discover' | 'chooseOne'; winner?: Winner; losers?: readonly PlayerId[];
@@ -16,14 +17,14 @@ export interface StructureScene {
 }
 export function structureStep(kind: StructureKind, structure: StructureScene, reduced = false): AnimationStep {
   const stagger = kind === 'mulliganDeal' ? Math.max(0, structure.cards.length - 1) * ANIMATION_MS.mulliganStagger : 0;
-  return { kind, structure, items: [], duration: (ANIMATION_MS[kind] + stagger) * motionFactor(reduced) };
+  return { kind, structure, reduced, items: [], duration: (ANIMATION_MS[kind] + stagger) * motionFactor(reduced) };
 }
 export function choiceScene(state: MatchState, player: PlayerId, faceUp = true): StructureScene | undefined {
   const choice = state.pendingChoices.find(c => c.player === player);
   if (!choice) return;
-  if (choice.kind === 'chooseOne') return { player, faceUp, choice: choice.kind,
+  if (choice.kind === 'chooseOne') return { token: choice, player, faceUp, choice: choice.kind,
     selected: [], cards: [], branches: choice.branches };
-  return { player, faceUp, choice: choice.kind, selected: [], cards: choice.kind === 'mulligan'
+  return { token: choice, player, faceUp, choice: choice.kind, selected: [], cards: choice.kind === 'mulligan'
     ? state.players[player].hand : choice.options.map(cardId => ({ cardId })) };
 }
 export function choiceEntrance(state: MatchState, player: PlayerId, reduced = false): AnimationStep[] {
@@ -63,7 +64,8 @@ export function structurePlan(events: readonly MatchEvent[], context: AnimationC
       let next = 0;
       const cards = old.map(c => event.replace.includes(c.instanceId) ? replacements[next++]?.card ?? c : c);
       const selected = old.flatMap((c, i) => event.replace.includes(c.instanceId) ? [i] : []);
-      const scene: StructureScene = { player: event.player, cards, selected, choice: 'mulligan', faceUp: faceUp(event.player) };
+      const scene: StructureScene = { token: before.pendingChoices.find(c => c.player === event.player && c.kind === 'mulligan'),
+        player: event.player, cards, selected, choice: 'mulligan', faceUp: faceUp(event.player) };
       const queue = selected.length ? [structureStep('mulliganReturn', { ...scene, cards: old }, reduced),
         structureStep('mulliganReplace', scene, reduced)] : [];
       queue.push(structureStep('mulliganSettle', scene, reduced));
@@ -79,7 +81,7 @@ export function structurePlan(events: readonly MatchEvent[], context: AnimationC
         && before?.activePlayer === event.player && pending?.kind === 'discover';
       const cards = manual ? pending.options.map(cardId => ({ cardId })) : [{ cardId: event.cardId }];
       const scene: StructureScene = { player: event.player, cards, selected: [manual ? event.index : 0],
-        faceUp: faceUp(event.player), ...(manual ? { choice: 'discover' } : {}) };
+        faceUp: faceUp(event.player), ...(manual ? { choice: 'discover', token: pending } : {}) };
       add(event, manual ? ['discoverPick'] : ['discoverAuto', 'discoverFly'], scene);
     }
     if (event.type === 'matchEnded') {

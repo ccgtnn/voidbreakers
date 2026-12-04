@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { heroDetails } from '../game/view';
-import { hasProperty } from '../../engine/index';
-import { impactClasses } from '../game/animationView';
+import { heroPresentation, statusPresentation } from '../game/mechanicView';
+import { match, animationAfter, animationCompleted, animationItems } from '../game/store';
+import { getStat, hasProperty } from '../../engine/index';
+import { impactClasses, impactDisplay } from '../game/animationView';
 import { characterKey } from '../game/animationQueue';
 import { computed } from 'vue';
 import { type PlayerId, type PlayerState } from '../../engine/index';
@@ -13,12 +14,14 @@ import Slot from './Slot.vue';
 import CharacterNumbers from './CharacterNumbers.vue';
 import StatBadge from './StatBadge.vue';
 const props = defineProps<{ side: 'enemy' | 'player'; player: PlayerState; playerId: PlayerId; hero: HeroDef }>();
-const details = computed(() => heroDetails(props.player));
+const details = computed(() => ({ ...heroPresentation(props.player, props.playerId, animationAfter.value.players[props.playerId],
+  animationCompleted.value, animationItems.value), cost: getStat(match.value.players[props.playerId].stats.heroPowerCost),
+  ...impactDisplay(character.value) }));
 const character = computed(() => ({ kind: 'hero' as const, player: props.playerId }));
-const statuses = computed(() => ({
+const statuses = computed(() => statusPresentation({
   frozen: hasProperty(props.player.hero, 'frozen'), divineShield: hasProperty(props.player.hero, 'divineShield'),
   stealth: hasProperty(props.player.hero, 'stealth'),
-}));
+}, character.value, animationCompleted.value, animationItems.value));
 const { available, selection, input, characterClasses } = useControls();
 const powerAvailable = computed(() => props.side === 'player' && available.value.heroPower);
 </script>

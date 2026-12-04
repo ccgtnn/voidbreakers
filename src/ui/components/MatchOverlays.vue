@@ -6,6 +6,7 @@ import { ANIMATION_MS, motionFactor } from '../game/animationQueue';
 import { catalog } from '../game/catalog';
 import { mulliganLabel, toggleReplacement } from '../game/mulligan';
 import { useChoicePresentation } from '../game/useChoicePresentation';
+import { hasPresentedChoice } from '../game/presentation';
 import { useControls } from '../game/controls';
 import EffectChoice from './EffectChoice.vue';
 import MatchResult from './MatchResult.vue';
@@ -14,7 +15,16 @@ const props = defineProps<{ handoff: boolean }>();
 defineEmits<{ ready: []; restart: []; menu: [] }>();
 const replace = ref<number[]>([]);
 watch(match, () => { replace.value = []; }, { flush: 'sync' });
-const { scene, interactive, chooseAction, isCurrent } = useChoicePresentation(() => props.handoff);
+const { scene: currentScene, interactive: currentInteractive, chooseAction, isCurrent } = useChoicePresentation(() => props.handoff);
+const historical = computed(() => animationStep.value?.structure?.choice ? animationStep.value.structure : undefined);
+const scene = computed(() => historical.value ?? (hasPresentedChoice() ? currentScene.value : undefined));
+const token = computed(() => {
+  const current = currentScene.value;
+  if (!current) return;
+  if (!historical.value) return current.token;
+  return historical.value.token === current.token ? current.token : undefined;
+});
+const interactive = computed(() => currentInteractive.value && !!token.value);
 const { selection, input, isBlocked } = useControls();
 const targeting = computed(() => scene.value?.choice === 'chooseOne' && selection.value.kind === 'choice');
 const count = computed(() => scene.value?.branches?.length ?? scene.value?.cards.length ?? 0);
@@ -23,12 +33,12 @@ const title = computed(() => scene.value?.choice === 'chooseOne' ? 'Выбери
   : 'Раскопка: выберите карту');
 const result = computed(() => animationStep.value?.kind === 'resultBanner' || animationStep.value?.kind === 'resultButtons'
   ? animationStep.value.structure?.winner : animationBusy.value ? null : match.value.winner);
-type ChoiceToken = NonNullable<typeof scene.value>['token'];
+type ChoiceToken = NonNullable<typeof currentScene.value>['token'] | undefined;
 function finishMulligan(token: ChoiceToken) {
-  if (isCurrent(token) && interactive.value && act({ type: 'mulligan', player: viewer.value, replace: replace.value })) replace.value = [];
+  if (token && isCurrent(token) && interactive.value && act({ type: 'mulligan', player: viewer.value, replace: replace.value })) replace.value = [];
 }
 function choose(index: number, token: ChoiceToken, instanceId?: number) {
-  if (!isCurrent(token) || !interactive.value || isBlocked.value) return;
+  if (!token || !isCurrent(token) || !interactive.value || isBlocked.value) return;
   if (scene.value?.choice === 'chooseOne') { input({ kind: 'choice', index }); return; }
   if (scene.value?.choice === 'mulligan' && instanceId !== undefined) replace.value = toggleReplacement(replace.value, instanceId);
   else {
@@ -54,15 +64,15 @@ function choose(index: number, token: ChoiceToken, instanceId?: number) {
     <span>Выберите цель</span>
     <button type="button" :disabled="!interactive || isBlocked" @click="input({ kind: 'cancel' })">Отмена</button>
   </div>
-  <template v-else v-for="choice in scene ? [scene] : []">
-  <div class="game-overlay choice-overlay structure-choice" :class="{ 'discover-overlay': scene.choice !== 'mulligan' }"
+  <template v-else v-for="choiceToken in scene ? [token] : []">
+  <div class="game-overlay choice-overlay structure-choice" :data-historical-choice="historical ? '' : undefined" :class="{ 'discover-overlay': scene.choice !== 'mulligan' }"
     role="dialog" :style="{ '--choice-count': Math.max(1, count), '--structure-hover-ms': ANIMATION_MS.discoverEnter * motionFactor(reducedMotion(), groupSpeed(animationSpeeds, 'choices')) + 'ms' }" aria-modal="true"
     :aria-label="title">
     <h1>{{ title }}</h1>
     <div v-if="scene.branches" class="mulligan-hand">
       <button v-for="(branch, index) in scene.branches" :key="index" :data-choice-card="index"
         :style="{ '--choice-fan': index - (count - 1) / 2 }" type="button" class="mulligan-card"
-        :disabled="!interactive || isBlocked || !chooseAction(index)" @click="choose(index, choice.token)">
+        :disabled="!interactive || isBlocked || !chooseAction(index)" @click="choose(index, choiceToken)">
         <EffectChoice :branch="branch" />
       </button>
     </div>
@@ -70,14 +80,14 @@ function choose(index: number, token: ChoiceToken, instanceId?: number) {
       <button v-for="(entry, index) in scene.cards" :key="index" :data-choice-card="index" :style="{ '--choice-fan': index - (scene.cards.length - 1) / 2 }" type="button" class="mulligan-card"
         :disabled="!interactive" :aria-label="scene.faceUp ? catalog.get(entry.cardId)?.name : 'Карта соперника'"
         :aria-pressed="scene.choice === 'mulligan' && entry.instanceId !== undefined && replace.includes(entry.instanceId)"
-        @click="choose(index, choice.token, entry.instanceId)">
+        @click="choose(index, choiceToken, entry.instanceId)">
         <CardView v-if="scene.faceUp && catalog.has(entry.cardId)" :card="catalog.get(entry.cardId)!" />
         <div v-else class="card-back"><span /></div>
         <span v-if="entry.instanceId !== undefined && replace.includes(entry.instanceId)" class="replacement-mark" aria-hidden="true">✕</span>
       </button>
     </div>
     <button v-if="scene.choice === 'mulligan' && scene.faceUp" type="button" class="mulligan-confirm" :disabled="!interactive"
-      @click="finishMulligan(choice.token)">{{ mulliganLabel(replace.length) }}</button>
+      @click="finishMulligan(choiceToken)">{{ mulliganLabel(replace.length) }}</button>
   </div>
   </template>
 </template>

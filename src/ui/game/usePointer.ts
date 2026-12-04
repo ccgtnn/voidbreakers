@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type Ref } from 'vue';
 import { getStat } from '../../engine/index';
-import { actions, match, viewer } from './store';
+import { match, viewer } from './store';
 import { catalog } from './catalog';
 import { useControls } from './controls';
 import { beginDrag, crossedDragThreshold, dropDrag, noDrag, scenePoint, type DragState } from './drag';
@@ -31,7 +31,7 @@ export function usePointer(scene: Ref<HTMLElement | undefined>) {
   const arrow = computed(() => {
     if (preview.value) return false;
     const selection = controls.selection.value;
-    const targets = highlights(selection, actions.value).targets;
+    const targets = highlights(selection, controls.presentedActions.value).targets;
     return targets.length > 0 && (drag.value.kind === 'dragging'
       ? selection.kind !== 'card' || selection.position !== undefined || point.value.y < (measuring?.handY ?? 0)
       : selection.kind === 'card' && selection.position !== undefined);
@@ -82,7 +82,7 @@ export function usePointer(scene: Ref<HTMLElement | undefined>) {
       const selected = controls.selection.value;
       drag.value = selected.kind === 'card' && selected.position !== undefined
         ? { kind: 'dragging', selection: selected }
-        : pending.input ? beginDrag(pending.input, actions.value) : noDrag;
+        : pending.input ? beginDrag(pending.input, controls.presentedActions.value) : noDrag;
       if (drag.value.kind === 'idle') return;
       controls.apply({ selection: drag.value.selection });
       const source = selected.kind === 'card' && selected.position !== undefined
@@ -106,7 +106,7 @@ export function usePointer(scene: Ref<HTMLElement | undefined>) {
     if (!pending || pending.id !== event.pointerId) return;
     if (drag.value.kind === 'dragging' && measuring) {
       const zone = measuring.zone(event.clientX, event.clientY);
-      const result = dropDrag(drag.value, zone, actions.value);
+      const result = dropDrag(drag.value, zone, controls.presentedActions.value);
       if (zone.kind === 'board' && result.selection.kind === 'card') origin.value = measuring.positionPoint(zone.position);
       controls.apply(result, measuring.point(event.clientX, event.clientY));
     }
