@@ -49,6 +49,10 @@ export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef
           errors.push(`${location}: discard count must be a non-negative integer`);
         }
       }
+      if (effect.type === 'copyFromDeck' && typeof effect.count === 'number'
+          && (!Number.isSafeInteger(effect.count) || effect.count < 0)) {
+        errors.push(`${location}: copyFromDeck count must be a non-negative finite safe integer`);
+      }
       const minionIds = effect.type === 'transform' ? [effect.cardId]
         : effect.type === 'summon' ? effect.pool ?? [] : [];
       if (lookup) for (const id of minionIds) {

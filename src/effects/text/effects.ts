@@ -54,6 +54,7 @@ const handlers: TextHandlers = {
       && e.amount.multiplier === 0.5 && e.amount.max === undefined
     ? 'Потеряйте половину брони' : `Потеряйте ${resourceText(e.amount, 'брони')}`,
   draw: (e) => e.count === 1 ? 'Возьмите карту' : `Возьмите ${countedText(e.count, ['карту', 'карты', 'карт'])}`,
+  copyFromDeck: (e) => `Скопируйте ${countedText(e.count, ['случайную карту', 'случайные карты', 'случайных карт'])} из ${e.side === 'enemy' ? 'колоды соперника' : 'вашей колоды'} и положите ${e.count === 1 ? 'её' : 'их'} в вашу руку`,
   gainManaCrystal: () => 'Вы получаете пустой кристалл маны',
   discard: (e) => {
     if (e.count === 1) return 'Сбросьте случайную карту';
