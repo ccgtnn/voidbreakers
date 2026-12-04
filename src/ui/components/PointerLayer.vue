@@ -31,12 +31,12 @@ const aim = computed(() => {
   <div ref="layer" class="pointer-layer" aria-hidden="true">
     <AimArrow v-if="arrow" :origin="origin" :end="aim.end" :tone="aim.tone" :locked="aim.locked" />
     <div v-if="ghost && !arrow" class="drag-ghost" :style="{ left: point.x + 'px', top: point.y + 'px' }">
-      <CardView :card="ghost" :cost="ghostCost" />
+      <CardView :card="ghost" v-bind="ghostCost === undefined ? {} : { cost: ghostCost }" />
     </div>
   </div>
   <Teleport to="body">
     <div v-if="preview" class="held-preview" aria-hidden="true">
-      <CardView :card="preview.card" :cost="preview.cost" />
+      <CardView :card="preview.card" v-bind="preview.cost === undefined ? {} : { cost: preview.cost }" />
     </div>
   </Teleport>
 </template>

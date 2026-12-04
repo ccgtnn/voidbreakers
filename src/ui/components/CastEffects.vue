@@ -17,8 +17,7 @@ const effects = computed(() => (props.step?.items ?? animationStep.value?.items 
       <CardView v-if="item.kind === 'castShow' && catalog.has(item.event.card.cardId)" :card="catalog.get(item.event.card.cardId)!" />
       <template v-if="item.kind === 'summon' && catalog.has(item.event.cardId)">
         <div class="landing-card"><CardView :card="catalog.get(item.event.cardId)!"
-          :attack="item.landing ? boardMinion(item.landing, []).attack : undefined"
-          :health="item.landing ? boardMinion(item.landing, []).health : undefined" /></div>
+          v-bind="item.landing ? { attack: boardMinion(item.landing, []).attack, health: boardMinion(item.landing, []).health } : {}" /></div>
         <div class="landing-token"><MinionToken v-if="item.landing" v-bind="boardMinion(item.landing, [])" /></div>
       </template>
       <template v-if="item.kind === 'armorHit'">
