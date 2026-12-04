@@ -45,16 +45,16 @@ it.each([false, true])('shows the second player coin after both mulligans, inclu
   const result = dispatch(one, { type: 'mulligan', player: second, replace: [] }, catalog);
   const steps = buildAnimationQueue(result.events, false, { before: one, after: result.state,
     viewer: bot ? first : second, bot: bot ? second : null });
-  expect(steps.map(s => s.kind)).toEqual(['mulliganSettle', 'coinToss', 'coinFly', 'draw']);
+  expect(steps.map(s => s.kind)).toEqual([...(bot ? [] : ['mulliganSettle']), 'coinToss', 'coinFly', 'draw']);
   const coin = steps.find(s => s.kind === 'coinToss')!;
   expect(coin).toMatchObject({ duration: 900, structure: { player: second, faceUp: true } });
   expect(coin.structure?.cards[0]?.cardId).toBe('coin');
   expect(steps.find(s => s.kind === 'coinFly')!.duration).toBe(300);
   expect(hideStructureHand(one, second, [])).toBe(true);
-  const settled = steps.slice(0, 1);
-  expect(hideStructureHand(one, second, settled)).toBe(false);
+  const settled = steps.filter(s => s.kind === 'mulliganSettle');
+  expect(hideStructureHand(one, second, settled)).toBe(bot);
   expect(structureHand(one, result.state, second, settled)).toEqual(one.players[second].hand);
-  const landed = structureHand(one, result.state, second, steps.slice(0, 3));
+  const landed = structureHand(one, result.state, second, steps.filter(s => s.kind !== 'draw'));
   expect(landed).toEqual(result.state.players[second].hand);
   expect(landed.at(-1)!.cardId).toBe('coin');
   expect(one.players[second].hand.some(c => c.cardId === 'coin')).toBe(false);

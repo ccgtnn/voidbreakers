@@ -47,7 +47,7 @@ export function structurePlan(events: readonly MatchEvent[], context: AnimationC
   const offers = events.filter(e => e.type === 'mulliganOffered');
   if (offers.length && after) {
     for (const e of events) if (e.type === 'cardDrawn') consumed.add(e);
-    const first = after.pendingChoices[0];
+    const first = after.pendingChoices.find(choice => choice.player !== context.bot);
     if (first) {
       const scene = choiceScene(after, first.player, faceUp(first.player));
       if (scene) add(offers[0]!, ['mulliganDeal'], scene);
@@ -58,6 +58,8 @@ export function structurePlan(events: readonly MatchEvent[], context: AnimationC
       const old = before.players[event.player].hand;
       const replacements = events.slice(0, index).flatMap(e => e.type === 'cardDrawn' && e.player === event.player ? [e] : []);
       replacements.forEach(e => consumed.add(e));
+      // Bot replacements stay real engine draws, without a central scene or duplicate flights.
+      if (event.player === context.bot) continue;
       let next = 0;
       const cards = old.map(c => event.replace.includes(c.instanceId) ? replacements[next++]?.card ?? c : c);
       const selected = old.flatMap((c, i) => event.replace.includes(c.instanceId) ? [i] : []);

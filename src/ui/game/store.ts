@@ -161,7 +161,7 @@ function startMatch(nextMode: MatchMode, [first, second]: readonly [HeroDef, Her
   activeHeroes.splice(0, 2, first, second);
   apply({ type: 'startMatch', seed: Date.now(), decks: [firstDeck.cards, secondDeck.cards],
     heroPowers: [first.powerCardId, second.powerCardId] });
-  if (nextMode === 'bot' && current.value.pendingChoices[0]?.player === viewer.value) {
+  if (nextMode === 'bot' && current.value.pendingChoices.some(c => c.player === viewer.value)) {
     presentedChoices.add(choiceKey(current.value, viewer.value));
   }
   runner.update();
