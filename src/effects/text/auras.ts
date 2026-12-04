@@ -12,6 +12,12 @@ export function describeAuras(auras: readonly Aura[]): string[] {
     const next = auras[i + 1];
     const condition = aura.condition === 'whileDamaged' ? 'Пока это существо ранено, '
       : aura.condition === 'opponentTurn' ? 'Во время хода противника ' : '';
+    if (aura.stat === 'spellAndHeroPowerMultiplier' && aura.op === 'multiply' && aura.value === 2
+        && aura.scope !== 'source' && aura.scope.kind === 'player' && aura.scope.side === 'friendly'
+        && Object.keys(aura.scope).length === 2) {
+      parts.push(sentence(`${condition}удваивает урон и исцеление от ваших заклинаний и силы героя`));
+      continue;
+    }
     if (aura.stat === 'healingToDamage' && aura.op === 'add' && typeof aura.value === 'number'
         && aura.value > 0 && aura.scope !== 'source' && aura.scope.kind === 'player'
         && Object.keys(aura.scope).length === 2 && aura.scope.side === 'friendly') {

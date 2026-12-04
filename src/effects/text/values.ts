@@ -46,6 +46,7 @@ const setStatSubjects: Record<StatName, readonly [string, 'равным' | 'ра
   turnTime: ['время хода в секундах', 'равным'], spellDamage: ['урон от заклинаний', 'равным'],
   heroPowerCost: ['стоимость силы героя', 'равной'], tempMana: ['временная мана', 'равной'],
   healingToDamage: ['преобразование лечения в урон', 'равным'],
+  spellAndHeroPowerMultiplier: ['множитель урона и исцеления заклинаний и силы героя', 'равным'],
 };
 
 export function setStatText(stat: StatName, owner: string, value: Value, possessive = false): string {
