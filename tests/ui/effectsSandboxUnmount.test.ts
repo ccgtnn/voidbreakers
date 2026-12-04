@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createRenderer, h, nextTick, ssrContextKey } from 'vue';
 import AnimationLayer from '../../src/ui/components/AnimationLayer.vue';
-import type { createSandboxSession } from '../../src/ui/dev/session';
-import EffectsSandbox from '../../src/ui/dev/EffectsSandbox.vue';
+import type { createSandboxSession } from '../../src/ui/sandbox/session';
+import EffectsSandbox from '../../src/ui/sandbox/EffectsSandbox.vue';
 import { animationBusy, animationStep, match, mode } from '../../src/ui/game/store';
 
 const motions = vi.hoisted(() => ({ cancel: [] as ReturnType<typeof vi.fn>[] }));

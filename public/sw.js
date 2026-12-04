@@ -1,7 +1,8 @@
 const CACHE_PREFIX = 'voidbreakers-';
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const base = new URL(self.registration.scope);
 const indexUrl = new URL('index.html', base).href;
+const effectsUrl = new URL('effects.html', base).href;
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -41,14 +42,14 @@ async function remember(request, response) {
   return response;
 }
 
-async function networkFirst(request) {
+async function networkFirst(request, pageUrl) {
   try {
     const response = await fetch(request, { cache: 'no-store' });
     if (!response.ok) throw new Error('Navigation failed');
-    return await remember(indexUrl, response);
+    return await remember(pageUrl, response);
   } catch {
     const cache = await caches.open(CACHE_NAME);
-    return await cache.match(indexUrl) || Response.error();
+    return await cache.match(pageUrl) || Response.error();
   }
 }
 
@@ -62,7 +63,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== base.origin ||
       !url.pathname.startsWith(base.pathname) || url.pathname === new URL('sw.js', base).pathname) return;
-  const isPage = request.mode === 'navigate' || url.pathname === new URL(indexUrl).pathname ||
+  const pageUrl = url.pathname === new URL(effectsUrl).pathname ? effectsUrl : indexUrl;
+  const isPage = request.mode === 'navigate' || url.pathname === new URL(pageUrl).pathname ||
     url.pathname === base.pathname;
-  event.respondWith(isPage ? networkFirst(request) : cacheFirst(request));
+  event.respondWith(isPage ? networkFirst(request, pageUrl) : cacheFirst(request));
 });

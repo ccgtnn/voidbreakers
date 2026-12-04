@@ -175,9 +175,8 @@ export function goToMenu() {
 
 export function newHotSeatMatch() { newMatch('hot-seat'); }
 
-/** Narrow presentation bridge; dev owns fixtures and sequencing, never an active match. */
-export function createDevPresentation() {
-  if (!import.meta.env.DEV) throw new Error('Development only');
+/** Presentation bridge; the sandbox owns positions and sequencing, never an active match. */
+export function createSandboxPresentation() {
   activeHeroes.splice(0, 2, ...defaultHeroes);
   goToMenu();
   return {

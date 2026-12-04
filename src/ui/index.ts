@@ -15,3 +15,4 @@ export { default as MatchOverlays } from './components/MatchOverlays.vue';
 export { default as RopeFuse } from './components/RopeFuse.vue';
 export { default as SettingsPanel } from './components/SettingsPanel.vue';
 export { default as HeroSelect } from './components/HeroSelect.vue';
+export { registerServiceWorker } from './serviceWorker';
