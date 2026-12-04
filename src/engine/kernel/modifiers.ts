@@ -4,7 +4,7 @@ import { activeKeywords, hasProperty } from '../entities/properties';
 import { expiryFor } from '../entities/expiry';
 import { sourceType } from '../entities/source';
 import type { EffectApi } from '../../effects/index';
-import { entityStat, resolveEntity } from '../entities/resolve';
+import { entityStat, resolveEntity, sameEntity } from '../entities/resolve';
 import { getStat } from '../stats';
 import { getMinionHealth } from '../entities/create';
 import type { KernelContext } from './context';
@@ -33,7 +33,18 @@ export function modifierOperations({ state, catalog, events }: KernelContext): P
       const entity = resolveEntity(state, target);
       if (entity?.kind !== 'hero' && entity?.kind !== 'minion') return;
       const present = hasProperty(entity.value, status);
-      if (status === 'silenced') silenceStatuses(entity.value, target, events);
+      if (status === 'silenced') {
+        if (entity.kind === 'minion') {
+          const maximum = getStat(entity.value.stats.health);
+          for (const stat of Object.values(entity.value.stats)) {
+            if (stat) stat.modifiers = stat.modifiers.filter(entry => entry.aura && !sameEntity(entry.source, target));
+          }
+          // A reduced maximum clamps current health; an increased maximum preserves damage.
+          const reduction = Math.max(0, maximum - getStat(entity.value.stats.health));
+          entity.value.damage = Math.max(0, entity.value.damage - reduction);
+        }
+        silenceStatuses(entity.value, target, events);
+      }
       entity.value.statuses.push({ status, appliedOnTurn: state.turn, duration: structuredClone(duration), source: structuredClone(source), ...expiryFor(state, target.player, duration) });
       if (status === 'silenced' && entity.kind === 'minion') invalidateSourceStatusAuras(state, entity.value);
       if (!present) events.push({ type: 'statusGained', target: structuredClone(target), status, source: structuredClone(source) });

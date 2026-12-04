@@ -72,7 +72,7 @@ test.each(['destroy', 'silence'] as const)('growth reads active aura and modifie
   expect(silenced.error).toBeUndefined();
   const final = silenced.state.players[0].board[0]!;
   expect(final.statuses.some(s => s.status === 'silenced')).toBe(true);
-  expect([getMinionHealth(final), getStat(final.stats.health), final.damage]).toEqual([13, 15, 2]);
+  expect([getMinionHealth(final), getStat(final.stats.health), final.damage]).toEqual([5, 5, 0]);
 });
 
 test.each(['missingTarget', 'hero', 'missingEntity', 'mana'] as const)('invalid growth rejects atomically: %s', reason => {
