@@ -5,10 +5,10 @@ import { structureGeometry } from './structureGeometry';
 import { animateMatchEnd } from './animateMatchEnd';
 
 /** Choice rows keep their geometry; flights are transforms relative to their resting row. */
-export function animateStructure(scene: HTMLElement, step: AnimationStep, reduced: boolean) {
+export function animateStructure(scene: HTMLElement, step: AnimationStep, reduced: boolean, animations: Animation[] = []) {
   const data = step.structure;
   if (!data) return () => {};
-  const g = structureGeometry(scene), factor = motionFactor(reduced, step.speed);
+  const g = structureGeometry(scene, animations), factor = motionFactor(reduced, step.speed);
   const { number, find, box, place, play } = g;
   const handTarget = (player: PlayerId, cardId: string, instanceId?: number) => {
     const own = player === shownViewer.value, hand = match.value.players[player].hand;

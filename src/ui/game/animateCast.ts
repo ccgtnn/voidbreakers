@@ -4,8 +4,7 @@ import { ANIMATION_MS, characterKey, motionFactor, type AnimationStep } from './
 import { shown, shownViewer } from './store';
 
 /** Geometry adapter for card reveals, hand landings and the separate armor impact. */
-export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: boolean) {
-  const animations: Animation[] = [];
+export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: boolean, animations: Animation[] = []) {
   const styles = getComputedStyle(scene), rect = scene.getBoundingClientRect();
   const scale = rect.width / scene.clientWidth;
   const number = (name: string) => parseFloat(styles.getPropertyValue(name));

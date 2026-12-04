@@ -8,7 +8,7 @@ import Hero from './Hero.vue';
 import PointerLayer from './PointerLayer.vue';
 import BoardRow from './BoardRow.vue';
 import MatchOverlays from './MatchOverlays.vue';
-import { shown as match, shownViewer as viewer, animationBusy, inputBusy, skipAnimations, actions, lastError, heroes, act, restartMatch, mode, botBusy, goToMenu } from '../game/store';
+import { shown as match, shownViewer as viewer, animationBusy, animationPaused, inputBusy, skipAnimations, actions, lastError, heroes, act, restartMatch, mode, botBusy, goToMenu } from '../game/store';
 import { provideControls } from '../game/controls';
 import { battleSides, canEndTurn } from '../game/view';
 import HandRow from './HandRow.vue';
@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main @pointerup.capture="firstBattleTouch" class="battle-viewport" aria-label="Поле боя">
-    <div ref="scene" class="battle-scene" @click.capture="skipOnEmpty" :data-layout="layout">
+    <div ref="scene" class="battle-scene" @click.capture="skipOnEmpty" :data-layout="layout" :data-playback-paused="animationPaused || undefined">
       <div :inert="handoff || sandbox">
         <div class="battle-table" aria-hidden="true" @click="input({ kind: 'cancel' })"><span class="battle-rift" /></div>
         <TurnLog v-if="!sandbox" />

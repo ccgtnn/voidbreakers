@@ -3,6 +3,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { animateCast } from '../../src/ui/game/animateCast';
 import { animateMechanics } from '../../src/ui/game/animateMechanics';
 import { animateStructure } from '../../src/ui/game/animateStructure';
+import { animateStep } from '../../src/ui/game/animateStep';
+import { waveMatch, waveScene } from './waveFixture';
 import { createAnimationPlayback } from '../../src/ui/game/animationPlayback';
 import { buildAnimationQueue } from '../../src/ui/game/animationQueue';
 import { structureStep } from '../../src/ui/game/structureSteps';
@@ -15,6 +17,21 @@ beforeEach(() => {
   vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '10', transform: 'none', width: '100' }));
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+it.each(['cast', 'structure', 'wave'])('exposes every nested %s Animation to its existing layer owner', kind => {
+  const state = ready(), animations: Animation[] = [];
+  const step = kind === 'structure' ? structureStep('mulliganDeal', { player: 0, faceUp: true,
+    selected: [], choice: 'mulligan', cards: [{ cardId: 'neutral-01' }] }, false)
+    : buildAnimationQueue(kind === 'wave' ? waveMatch().events
+      : play(state, 'mage-06', { target: { kind: 'hero', player: 1 } }).events, false, { bot: 0, viewer: 1 })[0]!;
+  const { scene, calls } = kind === 'wave' ? waveScene(step) : sceneFixture();
+  const stop = animateStep(scene, step, false, animations);
+  expect(animations.length).toBeGreaterThan(0);
+  expect(animations).toHaveLength(calls.length);
+  const cancellations = animations.map(animation => vi.spyOn(animation, 'cancel'));
+  stop();
+  cancellations.forEach(cancel => expect(cancel).toHaveBeenCalledOnce());
+  expect(vi.getTimerCount()).toBe(0);
+});
 function sceneFixture() {
   const calls: { frames: Keyframe[]; duration: number; delay: number }[] = [];
   const timers = new Set<ReturnType<typeof setTimeout>>();

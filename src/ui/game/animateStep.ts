@@ -5,11 +5,10 @@ import type { EntityRef } from '../../effects/index';
 import { animationTarget, characterKey, type AnimationStep } from './animationQueue';
 
 /** DOM adapter. Only transform and opacity are animated. */
-export function animateStep(scene: HTMLElement, step: AnimationStep, reduced: boolean) {
-  const animations: Animation[] = [];
-  const stopStructure = animateStructure(scene, step, reduced);
-  const stopCast = animateCast(scene, step, reduced);
-  const stopMechanics = animateMechanics(scene, step, reduced);
+export function animateStep(scene: HTMLElement, step: AnimationStep, reduced: boolean, animations: Animation[] = []) {
+  animateStructure(scene, step, reduced, animations);
+  animateCast(scene, step, reduced, animations);
+  animateMechanics(scene, step, reduced, animations);
   const styles = getComputedStyle(scene);
   const number = (name: string) => parseFloat(styles.getPropertyValue(name));
   const windup = number('--attack-windup-distance');
@@ -48,5 +47,5 @@ export function animateStep(scene: HTMLElement, step: AnimationStep, reduced: bo
     }
     animations.push(element.animate(frames, { duration: step.duration, easing: 'ease-in-out', fill: 'forwards' }));
   }
-  return () => { stopStructure(); stopCast(); stopMechanics(); animations.forEach(animation => animation.cancel()); };
+  return () => { animations.forEach(animation => animation.cancel()); };
 }

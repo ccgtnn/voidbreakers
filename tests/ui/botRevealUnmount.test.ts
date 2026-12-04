@@ -9,7 +9,7 @@ vi.mock('../../src/ui/game/store', async () => {
   const { createAnimationPlayback } = await import('../../src/ui/game/animationPlayback');
   const { createMatchState } = await import('../../src/engine/index');
   const playback = createAnimationPlayback(createMatchState(), () => ({ combat: 10, effects: 4, choices: 10, service: 10 }));
-  return { testPlayback: playback, animationStep: playback.step, reducedMotion: () => false, skipAnimations: playback.skip };
+  return { testPlayback: playback, animationStep: playback.step, animationPaused: playback.paused, reducedMotion: () => false, skipAnimations: playback.skip };
 });
 vi.mock('../../src/ui/game/animateStep', () => ({ animateStep: animateCast }));
 vi.mock('../../src/ui/components/MechanicEffects.vue', () => ({ default: { render: () => null } }));

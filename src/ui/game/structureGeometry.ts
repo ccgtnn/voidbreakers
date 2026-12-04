@@ -1,5 +1,5 @@
 /** Logical scene coordinates; sizes/positions are set once, only transform/opacity animate. */
-export function structureGeometry(scene: HTMLElement) {
+export function structureGeometry(scene: HTMLElement, animations: Animation[] = []) {
   const rect = scene.getBoundingClientRect(), scale = rect.width / scene.clientWidth;
   const styles = getComputedStyle(scene);
   const number = (name: string) => parseFloat(styles.getPropertyValue(name));
@@ -20,7 +20,6 @@ export function structureGeometry(scene: HTMLElement) {
     probe.remove();
     return value;
   };
-  const animations: Animation[] = [];
   const play = (element: HTMLElement, frames: Keyframe[], duration: number, delay = 0) => {
     animations.push(element.animate(frames, { duration, delay, easing: 'ease-in-out', fill: 'both' }));
   };

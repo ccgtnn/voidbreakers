@@ -1,13 +1,23 @@
 import { nextTick, onBeforeUnmount, watch, type Ref } from 'vue';
 import { ANIMATION_MS, motionFactor } from './animationQueue';
 import { groupSpeed } from './animationSpeed';
-import { animationBusy, animationSpeeds, reducedMotion, retainBoardMotion } from './store';
+import { animationBusy, animationPaused, animationStep, animationSpeeds, reducedMotion, retainBoardMotion } from './store';
 
 export function useBoardMotion(row: Ref<HTMLElement | undefined>, ids: () => string) {
-  const animations = new Map<Animation, () => void>();
+  const animations = new Map<Animation, (cancelled?: boolean) => void>();
+  const settled = new Set<Animation>();
   let generation = 0;
-  function cancel() { generation++; animations.forEach((release, a) => { a.cancel(); release(); }); animations.clear(); }
+  function cancel() {
+    generation++;
+    const previous = [...animations]; settled.clear();
+    previous.forEach(([a, release]) => { a.onfinish = a.oncancel = null; a.cancel(); release(true); });
+  }
   watch(animationBusy, busy => { if (!busy) cancel(); }, { flush: 'sync' });
+  watch(animationStep, step => { if (!step) cancel(); }, { flush: 'sync' });
+  watch(animationPaused, paused => {
+    if (!paused) { for (const a of settled) animations.get(a)?.(); settled.clear(); }
+    animations.forEach((_, a) => paused ? a.pause() : a.play());
+  }, { flush: 'sync' });
   watch(ids, async () => {
     if (!animationBusy.value) { cancel(); return; }
     const version = ++generation, release = retainBoardMotion();
@@ -32,12 +42,15 @@ export function useBoardMotion(row: Ref<HTMLElement | undefined>, ids: () => str
     release(duration);
     let remaining = pending.length;
     for (const animation of pending) {
-      const done = () => {
+      const done = (cancelled = false) => {
+        if (!animations.has(animation)) return;
+        if (!cancelled && animationPaused.value) { settled.add(animation); return; }
         if (!animations.delete(animation)) return;
         if (!--remaining) release();
       };
       animations.set(animation, done);
-      animation.onfinish = done; animation.oncancel = done;
+      animation.onfinish = () => done(); animation.oncancel = () => done();
+      if (animationPaused.value) animation.pause();
     }
   });
   onBeforeUnmount(cancel);
