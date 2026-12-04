@@ -50,13 +50,13 @@ it('secondary and middle buttons never select a card or open its position mode',
   expect(highlights(selected, actions).positions).toEqual([0, 1]);
   expect(click(selected, { kind: 'position', position: 0 }, actions, 2)).toEqual({ selection: selected });
 });
-it('shows a real spell before its elemental projectile and consequences', () => {
+it('starts a human spell with its elemental projectile and preserves consequences', () => {
   const state = ready(), target = summon(state, 1, 'neutral-18');
   const result = play(state, 'mage-06', { target });
   const queue = buildAnimationQueue(result.events, false, { before: state, after: result.state, viewer: 0, bot: 1 });
-  expect(queue.map(s => s.kind)).toEqual(['castShow', 'projectile', 'impact', 'freeze']);
-  expect(queue[0]).toMatchObject({ duration: 400, items: [{ kind: 'castShow', large: false, element: 'frost' }] });
-  expect(queue[1]!.items[0]).toMatchObject({ kind: 'projectile', element: 'frost' });
+  expect(queue.map(s => s.kind)).toEqual(['projectile', 'impact', 'freeze']);
+  expect(queue[0]).toMatchObject({ duration: 350, items: [{ kind: 'projectile', element: 'frost' }] });
+  expect(queue[0]!.items[0]).toMatchObject({ kind: 'projectile', element: 'frost' });
   const enemy = buildAnimationQueue(result.events, false, { viewer: 1, bot: 0 });
   expect(enemy[0]!.items[0]).toMatchObject({ kind: 'castShow', large: true });
 });

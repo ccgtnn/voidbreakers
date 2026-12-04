@@ -18,7 +18,7 @@
 | minionTransformed | transform: вспышка в прежнем слоте с новым id | 300 |
 | minionDied / призыв эффектом | death / summon | 450 / 300 |
 | Существо из руки / легендарное из руки | summon с приземлением | 450 / 700 |
-| Свое заклинание / карта бота из руки | castShow перед остальными фазами | 400 / 1320 |
+| Карта бота из руки | castShow перед остальными фазами | 1320 |
 | statusGained frozen | freeze: нарастание льда | 300 |
 | statusLost frozen expired | thaw: трещины и осколки | 250 |
 | statusLost divineShield consumed | shieldPop: купол/осколки | 300 |

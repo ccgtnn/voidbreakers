@@ -25,7 +25,7 @@ it('waits for the flag when the wall-clock deadline has passed but playback is s
   const runner = createBotRunner({ read: () => ({ state: result.state, bot: done ? null : 0 }), catalog,
     act: send, error: () => undefined, isAnimating: () => playback.busy.value, onFailure: failed });
   runner.update();
-  vi.advanceTimersByTime(1549);
+  vi.advanceTimersByTime(1149);
   expect(choose).not.toHaveBeenCalled();
   vi.advanceTimersByTime(1);
   expect(playback.busy.value).toBe(false);

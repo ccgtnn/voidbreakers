@@ -33,7 +33,6 @@ it.each(['skip', 'reset', 'unmount'] as const)('%s cancels real projectile WAAPI
     const events: MatchEvent[] = [{ type: 'cardPlayed', player: 0, card: createCardInstance(1, 'mage-06'),
       target: { kind: 'hero', player: 1 } }];
     playback.start(state, state, events);
-    vi.advanceTimersByTime(playback.step.value!.duration);
     const { scene, calls } = projectileScene();
     Object.assign(scene, node());
     const app = renderer.createApp({ ...AnimationLayer,

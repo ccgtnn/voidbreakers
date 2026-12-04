@@ -16,10 +16,9 @@ export interface PlayedSummon {
 export function cardShow(event: MatchEvent, context: AnimationContext): CastItem | undefined {
   if (event.type !== 'cardPlayed') return;
   const card = catalog.get(event.card.cardId);
-  const large = event.player === context.bot || event.player !== (context.viewer ?? 0);
   const botReveal = event.player === context.bot && event.player !== (context.viewer ?? 0);
-  if (card && botReveal || card?.type === 'spell' || card?.type === 'minion' && large) {
-    return { kind: 'castShow', event, large, botReveal, element: spellElement(card) };
+  if (card && botReveal) {
+    return { kind: 'castShow', event, large: true, botReveal: true, element: spellElement(card) };
   }
 }
 export function playedSummon(event: Extract<MatchEvent, { type: 'minionSummoned' }>, events: readonly MatchEvent[], context: AnimationContext): PlayedSummon {

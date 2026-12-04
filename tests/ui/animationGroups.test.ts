@@ -28,12 +28,11 @@ it.each([false, true])('snapshots all groups and gives mixed wave children the p
   playback.startSteps(state, result.state, source);
   const snapshot = playback.speeds.value;
   settings.setAnimationSpeed('effects', 1); settings.setAnimationSpeed('service', 10);
-  vi.advanceTimersByTime(source[0]!.duration);
   expect(playback.step.value).toMatchObject({ kind: 'wave', speed: 1, duration: reduced ? 100 : 500 });
   expect(playback.step.value!.items.filter(i => i.kind === 'impact')).toHaveLength(3);
   expect(groupSpeed(snapshot, 'combat')).toBe(.1);
   expect(groupSpeed(snapshot, 'service')).toBe(.1);
-  vi.advanceTimersByTime(source[1]!.duration);
+  vi.advanceTimersByTime(source[0]!.duration);
   expect(playback.busy.value).toBe(false);
   playback.startSteps(state, result.state, source);
   expect(playback.step.value!.speed).toBe(.1);
