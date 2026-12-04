@@ -8,7 +8,7 @@ import Hero from './Hero.vue';
 import PointerLayer from './PointerLayer.vue';
 import BoardRow from './BoardRow.vue';
 import MatchOverlays from './MatchOverlays.vue';
-import { match, shownViewer as viewer, animationBusy, animationPaused, inputBusy, skipAnimations, actions, lastError, heroes, act, restartMatch, mode, botBusy, goToMenu } from '../game/store';
+import { match, shownViewer as viewer, animationPaused, inputBusy, actions, lastError, heroes, act, restartMatch, mode, botBusy, goToMenu } from '../game/store';
 import { provideControls } from '../game/controls';
 import { battleSides, canEndTurn } from '../game/view';
 import HandRow from './HandRow.vue';
@@ -97,7 +97,6 @@ onBeforeUnmount(() => {
         <RopeFuse v-if="!sandbox" :phase="turnTimer.phase" :fraction="turnTimer.fraction" />
         <EndTurnButton v-if="!sandbox" :enabled="canEnd && !handoff && !inputBusy" :bot-busy="botBusy" :only-end="actions.length === 1 && canEnd" @end="endTurn" />
       </div>
-      <button v-if="animationBusy && !sandbox" class="skip-playback" type="button" @click="skipAnimations">Пропустить показ</button>
       <slot />
       <AnimationLayer />
       <TurnBanner v-if="!sandbox" :handoff="handoff" />

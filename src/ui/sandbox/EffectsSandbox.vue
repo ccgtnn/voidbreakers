@@ -24,7 +24,6 @@ onBeforeUnmount(session.close);
       <div class="sandbox-buttons">
         <button type="button" :disabled="phase !== 'ready'" @click="session.play">Воспроизвести</button>
         <button type="button" @click="session.repeat">Повторить</button>
-        <button type="button" :disabled="phase !== 'running'" @click="session.skip">Пропустить</button>
         <button type="button" @click="session.reset">Сбросить</button>
         <button type="button" @click="menu">В меню</button>
       </div>

@@ -46,14 +46,14 @@ function mount() {
   function click(text: string) {
     const operations: Record<string, () => void> = { 'Воспроизвести': controls.session.play,
       'Повторить': controls.session.repeat, 'Сбросить': controls.session.reset,
-      'Пропустить': controls.session.skip, 'В меню': controls.menu };
+      'internal skip': controls.session.skip, 'В меню': controls.menu };
     operations[text]!();
   }
   return { app, click };
 }
 afterEach(() => { motions.cancel.length = 0; vi.useRealTimers(); });
 
-it.each(['Повторить', 'Сбросить', 'Пропустить', 'В меню', 'unmount'])(
+it.each(['Повторить', 'Сбросить', 'internal skip', 'В меню', 'unmount'])(
   '%s cancels active AnimationLayer effects and all timers without a browser', async action => {
     vi.useFakeTimers();
     const { app, click } = mount();

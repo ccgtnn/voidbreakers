@@ -10,10 +10,3 @@
 .historical-body { position: relative; width: var(--token-width); height: var(--token-height); }
 .animation-layer .historical-choice { pointer-events: none; background: none; }
 .historical-choice .mulligan-card { pointer-events: none; }
-.skip-playback {
-  position: absolute;
-  top: var(--history-inset);
-  left: var(--half-size);
-  transform: var(--center-x);
-  z-index: var(--animation-layer);
-}
