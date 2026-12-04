@@ -2,7 +2,8 @@ import { hasPresentedAction } from './presentation';
 import { playerSettings } from './playerSettings';
 import { turnExpired } from './turnTimerState';
 import { settingsOpen, setSettingsOpen } from './settingsPanelState';
-import type { PlayOrigin } from './castSteps';
+import { preplacement } from './preplacement';
+import type { PlayOrigin, Preplacement } from './castSteps';
 import { computed, shallowReactive, shallowReadonly, shallowRef } from 'vue';
 import { getHero, heroes as contentHeroes, type HeroDef } from '../../content/index';
 import { getStarterDeck, type MatchPicks } from './heroSelection';
@@ -32,6 +33,7 @@ let errorTimer: ReturnType<typeof setTimeout> | undefined;
 export const match = shallowReadonly(current);
 const playback = createAnimationPlayback(current.value, () => playerSettings.animationSpeeds.value);
 const presentedChoices = new Set<string>();
+export const committedPlacements = playback.preplacements;
 export const shown = playback.shown;
 export const animationAfter = playback.after;
 export const animationEvents = playback.events;
@@ -87,16 +89,16 @@ const runner = createBotRunner({
 });
 
 export function act(action: Action, source: 'bot'): BotActResult;
-export function act(action: Action, source?: 'player', origin?: PlayOrigin): boolean;
-export function act(action: Action, source: 'player' | 'bot' = 'player', origin?: PlayOrigin): boolean | BotActResult {
-  const result = attempt(action, source, origin);
+export function act(action: Action, source?: 'player', origin?: PlayOrigin, placed?: Preplacement): boolean;
+export function act(action: Action, source: 'player' | 'bot' = 'player', origin?: PlayOrigin, placed?: Preplacement): boolean | BotActResult {
+  const result = attempt(action, source, origin, placed);
   return source === 'bot' ? result : result === 'applied';
 }
 export function actOnTimeout(action: Action): boolean {
   return turnExpired.value && (action.type === 'choose' || action.type === 'endTurn')
     && attempt(action, 'timeout') === 'applied';
 }
-function attempt(action: Action, source: 'player' | 'bot' | 'timeout', origin?: PlayOrigin): BotActResult {
+function attempt(action: Action, source: 'player' | 'bot' | 'timeout', origin?: PlayOrigin, placed?: Preplacement): BotActResult {
   if (selectedMode.value === null || failedBot.value) return 'inactive';
   if (settingsOpen.value) return 'busy';
   if (source === 'player' && turnExpired.value) return 'inactive';
@@ -107,10 +109,10 @@ function attempt(action: Action, source: 'player' | 'bot' | 'timeout', origin?: 
       || action.player !== botSide.value)) return 'inactive';
   }
   if (source === 'player' && !hasPresentedAction(action)) return 'rejected';
-  return apply(action, origin) ? 'applied' : 'rejected';
+  return apply(action, origin, placed) ? 'applied' : 'rejected';
 }
 
-function apply(action: Action, origin?: PlayOrigin): boolean {
+function apply(action: Action, origin?: PlayOrigin, placed?: Preplacement): boolean {
   const result = dispatch(current.value, action, catalog);
   clearTimeout(errorTimer);
   error.value = result.error;
@@ -122,7 +124,7 @@ function apply(action: Action, origin?: PlayOrigin): boolean {
   // Hot-seat opening is presented after "Я готов", never behind the privacy curtain.
   if (action.type === 'startMatch' && botSide.value === null) playback.reset(result.state);
   else playback.enqueue(current.value, result.state, result.events, reducedMotion(), { viewer: viewer.value, bot: botSide.value,
-    ...(action.type === 'playCard' && action.position !== undefined ? { position: action.position } : {}), ...(origin ? { origin } : {}) });
+    ...(action.type === 'playCard' && action.position !== undefined ? { position: action.position } : {}), ...(origin ? { origin } : {}), ...(placed ? { preplacement: placed } : {}) });
   const pending = result.state.pendingChoices[0];
   if (pending?.kind === 'discover' && pending.player === viewer.value && pending.player === result.state.activePlayer
     && result.events.some(e => e.type === 'discoverOffered' && e.player === pending.player)) {
@@ -137,6 +139,7 @@ function apply(action: Action, origin?: PlayOrigin): boolean {
 
 function reset() {
   runner.stop();
+  preplacement.value = undefined;
   turnExpired.value = false;
   failedBot.value = false;
   clearTimeout(errorTimer);

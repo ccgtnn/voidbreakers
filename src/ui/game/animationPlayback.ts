@@ -16,6 +16,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
   type Packet = { before: MatchState; after: MatchState; steps: AnimationStep[];
     events: readonly MatchEvent[]; context: AnimationContext; speeds: AnimationSpeeds };
   const pending: Packet[] = [];
+  const preplacements = shallowRef<NonNullable<AnimationContext['preplacement']>[]>([]);
   const step = shallowRef<AnimationStep>();
   const contact = shallowRef(false);
   const visibleItems = computed(() => step.value?.items.filter(item =>
@@ -45,7 +46,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
     clearTimeout(timer); timer = undefined;
   }
   function finish() {
-    pending.length = 0;
+    pending.length = 0; preplacements.value = [];
     clearTimers(); contactDeadline = undefined; contact.value = false;
     stepDeadline = 0; motions.clear(); phaseMotions.clear(); drained = false; landingHeld = false;
     shown.value = after; afterSnapshot.value = after;
@@ -55,6 +56,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
     queue = []; deadline = 0;
   }
   function completePacket() {
+    preplacements.value = preplacements.value.filter(p => p !== packetContext.value.preplacement);
     if (!pending.length) { finish(); return; }
     activate(pending.shift()!);
   }
@@ -122,6 +124,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
     enqueueSteps(before, next, buildAnimationQueue(events, reduced, snapshot), events, snapshot);
   }
   function enqueueSteps(before: MatchState, next: MatchState, steps: AnimationStep[], events: readonly MatchEvent[] = [], context: AnimationContext = {}) {
+    if (context.preplacement) preplacements.value = [...preplacements.value, context.preplacement];
     const settings = parseAnimationSpeeds(readSpeeds());
     const scaled = steps.map(s => {
       const speed = groupSpeed(settings, STEP_GROUP[s.kind]);
@@ -175,7 +178,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
     if (step.value === expected && !arrived.value.includes(item)) arrived.value = [...arrived.value, item];
   }
   function reset(state: MatchState) { after = state; finish(); }
-  return { startVisual, arrive, arrived: shallowReadonly(arrived), visibleItems, shown: shallowReadonly(shown), step: shallowReadonly(step), completed: shallowReadonly(completed),
+  return { preplacements: shallowReadonly(preplacements), startVisual, arrive, arrived: shallowReadonly(arrived), visibleItems, shown: shallowReadonly(shown), step: shallowReadonly(step), completed: shallowReadonly(completed),
     completedSteps: shallowReadonly(completedSteps), after: shallowReadonly(afterSnapshot),
     events: shallowReadonly(packetEvents), context: shallowReadonly(packetContext), enqueue, enqueueSteps,
     speeds: shallowReadonly(speeds), retainMotion, busy, start, startSteps, paused, pause, resume,

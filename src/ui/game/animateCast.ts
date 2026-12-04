@@ -4,7 +4,8 @@ import { ANIMATION_MS, characterKey, motionFactor, type AnimationStep } from './
 import { shown, shownViewer, arriveAnimationItem } from './store';
 
 /** Geometry adapter for card reveals, hand landings and the separate armor impact. */
-export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: boolean, animations: Animation[] = []) {
+export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: boolean, animations: Animation[] = [],
+  arrive = arriveAnimationItem, effects: HTMLElement = scene) {
   const styles = getComputedStyle(scene), rect = scene.getBoundingClientRect();
   const scale = rect.width / scene.clientWidth;
   const number = (name: string) => parseFloat(styles.getPropertyValue(name));
@@ -21,7 +22,7 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
     animations.push(element.animate(frames, { duration, delay, fill: 'both', easing }));
   };
   for (const [index, item] of step.items.entries()) {
-    const effect = find(`[data-cast="${index}"]`);
+    const effect = effects.querySelector<HTMLElement>(`[data-cast="${index}"]`);
     if (!effect) continue;
     if (item.kind === 'castShow') {
       const width = number('--card-width-logical'), height = number('--card-height-logical');
@@ -68,7 +69,7 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
           { transform: `translate(${(i - 2.5) * drift / 3}px,${drift}px) rotate(${i * 25}deg)`, opacity: 0 }], duration);
       });
     }
-    if (item.kind === 'summon' && item.played) {
+    if (item.kind === 'summon' && item.played && !item.preplaced) {
       const target = find(`[data-character="${characterKey(item.event.target)}"]`);
       if (!target) continue;
       const to = box(target), player = item.event.player, own = player === shownViewer.value;
@@ -91,8 +92,8 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
           { transform: `translate(${dx}px,${dy - number('--summon-lift')}px) scale(${sx},${sy})`, opacity: 1, offset: .55 },
           { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, opacity: 1, offset: .75 },
           { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, opacity: 1 }], duration);
-      animations.at(-1)!.onfinish = () => arriveAnimationItem(step, item);
-      const burst = find(`[data-landing="${index}"]`);
+      animations.at(-1)!.onfinish = () => arrive(step, item);
+      const burst = effects.querySelector<HTMLElement>(`[data-landing="${index}"]`);
       if (burst) {
         place(burst, to.x, to.y, to.width, to.height);
         burst.querySelectorAll<HTMLElement>('i').forEach((particle, i) => {

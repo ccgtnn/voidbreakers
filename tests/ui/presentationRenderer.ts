@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { parse } from '@vue/compiler-sfc';
 import type { Click } from '../../src/ui/game/interaction';
 import { compile, h, nextTick, ssrContextKey, type Component, type VNode } from 'vue';
+import PreplacementLayer from '../../src/ui/components/PreplacementLayer.vue';
+import PointerLayer from '../../src/ui/components/PointerLayer.vue';
 import Deck from '../../src/ui/components/Deck.vue';
 import BattleScreen from '../../src/ui/components/BattleScreen.vue';
 import AnimationLayer from '../../src/ui/components/AnimationLayer.vue';
@@ -16,14 +18,14 @@ import StructureEffects from '../../src/ui/components/StructureEffects.vue';
 import ProjectileEffect from '../../src/ui/components/ProjectileEffect.vue';
 import { visualRenderer, VisualNode } from './presentationHost';
 
-const components = { Deck, BattleScreen, AnimationLayer, BattlecryAim, BoardRow, HandRow, Hero,
+const components = { PreplacementLayer, PointerLayer, Deck, BattleScreen, AnimationLayer, BattlecryAim, BoardRow, HandRow, Hero,
   MatchOverlays, CastEffects, MechanicEffects, StructureEffects, ProjectileEffect };
 const wrapped = new Map<string, Component>();
 function clientComponent(name: keyof typeof components): Component {
   if (wrapped.has(name)) return wrapped.get(name)!;
   // Vitest loads SSR SFCs; compile their actual templates for the existing custom renderer.
   const template = parse(readFileSync(`src/ui/components/${name}.vue`, 'utf8')).descriptor.template!.content;
-  const render = compile(template.replace(/!(?=[.\]})\s"'])/g, '')) as unknown as (context: object, cache: unknown[]) => VNode;
+  const render = compile(template.replace('<Teleport to="body">', '<Teleport to="body" disabled>').replace(/!(?=[.\]})\s"'])/g, '')) as unknown as (context: object, cache: unknown[]) => VNode;
   const component = { ...components[name], render(this: { $: { setupState: object }; $props: object }) {
     return render({ ...this.$.setupState, ...this.$props, $slots: {} }, []);
   } };
@@ -31,13 +33,13 @@ function clientComponent(name: keyof typeof components): Component {
   return component;
 }
 export const visualTick = async () => { await nextTick(); await nextTick(); };
-export function mountPresentation(handoff = false) {
+export function mountPresentation(handoff = false, pointer = false) {
   const root = new VisualNode();
   const app = visualRenderer.createApp(clientComponent('BattleScreen'));
   for (const name of Object.keys(components) as (keyof typeof components)[]) app.component(name, clientComponent(name));
   for (const name of ['CardView', 'MinionToken', 'CharacterNumbers', 'CardArt', 'Slot', 'StatBadge',
     'AimArrow', 'EffectChoice', 'WaveEffect', 'MatchResult', 'ManaColumn', 'RopeFuse',
-    'EndTurnButton', 'TurnLog', 'TurnBanner', 'PointerLayer']) app.component(name, { render: () => h('span') });
+    'EndTurnButton', 'TurnLog', 'TurnBanner', ...(pointer ? [] : ['PointerLayer'])]) app.component(name, { render: () => h('span') });
   app.config.warnHandler = () => {};
   app.provide(ssrContextKey, {});
   const vm = app.mount(root) as unknown as { $: { setupState: { handoff: boolean; input: (value: Click) => void } } };
