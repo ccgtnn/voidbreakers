@@ -18,6 +18,9 @@ export function planTurn(state: MatchState, catalog: CardCatalog, player: Player
   const score = (copy: MatchState) => evaluate(copy, catalog, player, weights);
   let beam: Node[] = [{ state, score: score(state) }];
   let best: Node | undefined;
+  // Pending scores guide expansion, but only back up a search with no resolved result.
+  let unfinished: Node | undefined;
+  const resultAction = () => best?.first ?? unfinished?.first ?? actions[0]!;
   let calls = 0;
   // Discover keeps v1's one-step comparison of every option, without planning beyond it.
   const choosing = state.pendingChoices[0]?.kind === 'discover'
@@ -28,12 +31,14 @@ export function planTurn(state: MatchState, catalog: CardCatalog, player: Player
       const candidates = (depth === 0 ? actions : legalActions(node.state, catalog, player))
         .slice().sort((a, b) => rank(a) - rank(b));
       for (const action of candidates) {
-        if (calls === budget) return best?.first ?? actions[0]!;
+        if (calls === budget) return resultAction();
         calls++;
         const result = dispatch(node.state, action, catalog);
         if (result.error) throw new Error(`Legal action failed: ${result.error}`);
         const child: Node = { state: result.state, first: node.first ?? action, score: score(result.state) };
-        if (!best || child.score > best.score) best = child;
+        if (!result.state.pendingChoices.length || result.state.winner !== null) {
+          if (!best || child.score > best.score) best = child;
+        } else if (!unfinished || child.score > unfinished.score) unfinished = child;
         if (child.score === Infinity) return child.first!;
         // endTurn may pause on chooseOne before the engine completes the turn.
         const pending = result.state.pendingChoices[0];
@@ -46,5 +51,5 @@ export function planTurn(state: MatchState, catalog: CardCatalog, player: Player
     beam = next.sort((a, b) => a.score === b.score ? 0 : a.score > b.score ? -1 : 1).slice(0, width);
     if (!beam.length) break;
   }
-  return best?.first ?? actions[0]!;
+  return resultAction();
 }
