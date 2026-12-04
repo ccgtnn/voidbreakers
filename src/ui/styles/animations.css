@@ -106,3 +106,8 @@
   0%, 100% { opacity: 0; transform: var(--center-both); }
   20%, 80% { opacity: 1; transform: var(--center-both); }
 }
+
+/* Scope playback CSS to the battle scene; settings live outside it. */
+.battle-viewport .battle-scene[data-playback-paused] *,
+.battle-viewport .battle-scene[data-playback-paused] *::before,
+.battle-viewport .battle-scene[data-playback-paused] *::after { animation-play-state: paused; }

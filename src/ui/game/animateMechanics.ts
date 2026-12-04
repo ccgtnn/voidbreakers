@@ -5,8 +5,7 @@ import { animateProjectile } from './animateProjectile';
 import { match, shownViewer } from './store';
 
 /** Geometry is read once per step; WAAPI animates only transform/opacity. */
-export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduced: boolean) {
-  const animations: Animation[] = [];
+export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduced: boolean, animations: Animation[] = []) {
   const styles = getComputedStyle(scene);
   const number = (name: string) => parseFloat(styles.getPropertyValue(name));
   const rect = scene.getBoundingClientRect(), scale = rect.width / scene.clientWidth;
