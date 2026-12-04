@@ -2,6 +2,8 @@ import type { DamageOptions } from './context';
 import { chooseOneOperation } from '../choices/effect-choice';
 import { discoverOperation } from '../choices/discover';
 import { readEntityStat, resolveEntity } from '../entities/resolve';
+import { getMinionHealth } from '../entities/create';
+import { getHeroHealth } from '../state';
 import type { EffectApi } from '../../effects/index';
 import type { MatchState } from '../state';
 import type { CardCatalog } from '../entities/types';
@@ -19,9 +21,14 @@ export function createEffectApi(state: MatchState, catalog: CardCatalog, events:
     discover: discoverOperation(context),
     chooseOne: chooseOneOperation(context),
     query: (filter, effectContext) => query(state, catalog, filter, effectContext),
-    readStat: (target, stat) => {
+    readStat: (target, stat, mode) => {
       const entity = resolveEntity(state, target);
-      return entity ? readEntityStat(entity, stat, catalog) : 0;
+      if (!entity) return 0;
+      if (stat === 'health' && mode === 'current') {
+        if (entity.kind === 'hero') return getHeroHealth(entity.value);
+        if (entity.kind === 'minion') return getMinionHealth(entity.value);
+      }
+      return readEntityStat(entity, stat, catalog);
     },
   };
 }
