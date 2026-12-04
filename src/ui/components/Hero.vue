@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { animationCompleted, animationStep, match } from '../game/store';
+import { animationCompleted, animationItems, animationStep, match } from '../game/store';
 import { heroPresentation, statusPresentation } from '../game/mechanicView';
 import { hasProperty } from '../../engine/index';
 import { impactDisplay, impactClasses } from '../game/animationView';
@@ -15,12 +15,12 @@ import CharacterNumbers from './CharacterNumbers.vue';
 import StatBadge from './StatBadge.vue';
 const props = defineProps<{ side: 'enemy' | 'player'; player: PlayerState; playerId: PlayerId; hero: HeroDef }>();
 const details = computed(() => heroPresentation(props.player, props.playerId, match.value.players[props.playerId],
-  animationCompleted.value, animationStep.value?.items ?? []));
+  animationCompleted.value, animationItems.value));
 const character = computed(() => ({ kind: 'hero' as const, player: props.playerId }));
 const statuses = computed(() => statusPresentation({
   frozen: hasProperty(props.player.hero, 'frozen'), divineShield: hasProperty(props.player.hero, 'divineShield'),
   stealth: hasProperty(props.player.hero, 'stealth'),
-}, character.value, animationCompleted.value, animationStep.value?.items ?? []));
+}, character.value, animationCompleted.value, animationItems.value));
 const weaponBreaking = computed(() => animationStep.value?.items.some(i => i.kind === 'weaponBreak' && i.event.player === props.playerId));
 const { available, selection, input, characterClasses } = useControls();
 const powerAvailable = computed(() => props.side === 'player' && available.value.heroPower);

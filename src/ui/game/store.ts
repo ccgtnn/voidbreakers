@@ -32,6 +32,7 @@ const playback = createAnimationPlayback(current.value, () => playerSettings.ani
 const presentedChoices = new Set<string>();
 export const shown = playback.shown;
 export const animationStep = playback.step;
+export const animationItems = playback.visibleItems;
 export const animationCompleted = playback.completed;
 export const animationCompletedSteps = playback.completedSteps;
 export const animationBusy = playback.busy;

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { EntityRef } from '../../effects/index';
-import { animationStep } from '../game/store';
+import { animationItems } from '../game/store';
 import { characterNumbers } from '../game/feedback';
 const props = defineProps<{ character: EntityRef }>();
-const numbers = computed(() => characterNumbers(animationStep.value?.items
-  .filter(item => item.kind === 'impact').map(item => item.event) ?? [], props.character));
+const numbers = computed(() => characterNumbers(animationItems.value
+  .filter(item => item.kind === 'impact').map(item => item.event), props.character));
 </script>
 <template>
   <span class="character-numbers" aria-live="polite">
