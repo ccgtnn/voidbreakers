@@ -25,12 +25,12 @@ test('cards render real names, descriptions and type-specific badges', async () 
   }
 });
 
-test('a service card renders neutral styling, fallback art and externally supplied cost color', async () => {
+test('coin renders neutral styling, its art and externally supplied cost color', async () => {
   const card = catalog.get('coin')!;
   const html = await renderToString(createSSRApp(CardView, { card, cost: card.cost + 1 }));
-  expect(html).toContain('art-fallback');
+  expect(html).not.toContain('art-fallback');
   expect(html).toContain('class-neutral');
-  expect(html).not.toContain('<img');
+  expect(html).toContain(`src="${import.meta.env.BASE_URL}art/coin/coin.webp"`);
   expect(html).toContain('badge-cost stat-decreased');
 });
 

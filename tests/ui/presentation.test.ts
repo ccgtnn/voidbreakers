@@ -8,13 +8,16 @@ describe('art URLs respect the deployment base', () => {
     const [faction, number] = id.split('-');
     expect(artUrl(id)).toBe(`${base}art/cards/${faction}/${number}.webp`);
   });
+  it('maps coin to its public art path', () => {
+    expect(artUrl('coin')).toBe(`${base}art/coin/coin.webp`);
+  });
   it.each(heroes)('maps hero $id to its public art path', ({ id, art }) => {
     expect(artUrl(id)).toBe(`${base}art/heroes/${art}.webp`);
   });
   it.each(['power-virgil', 'power-soladris', 'power-unknown', 'power-future-hero'])('maps hero power %s', (id) => {
     expect(artUrl(id)).toBe(`${base}art/powers/${id}.webp`);
   });
-  it.each(['unknown', 'power-', 'power-../virgil', 'power-virgil/extra', 'coin', '', 'warrior-1', '../mage-06', 'mage-06/extra'])('%s uses a fallback', (id) => {
+  it.each(['unknown', 'power-', 'power-../virgil', 'power-virgil/extra', 'coin-extra', 'Coin', 'coin/extra', '', 'warrior-1', '../mage-06', 'mage-06/extra'])('%s uses a fallback', (id) => {
     expect(artUrl(id)).toBeUndefined();
   });
 });

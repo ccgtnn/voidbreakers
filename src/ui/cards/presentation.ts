@@ -2,6 +2,7 @@ import { getHero } from '../../content/index';
 
 /** CardArt handles IDs without a URL and missing image files. */
 export function artUrl(id: string): string | undefined {
+  if (id === 'coin') return `${import.meta.env.BASE_URL}art/coin/coin.webp`;
   const hero = getHero(id);
   if (hero) return `${import.meta.env.BASE_URL}art/heroes/${hero.art}.webp`;
   if (/^power-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
