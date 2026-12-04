@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { animationStep } from '../game/store';
+import { animationItems, animationStep } from '../game/store';
 import { catalog } from '../game/catalog';
 import CardView from './CardView.vue';
 const effects = computed(() => (animationStep.value?.items ?? []).map((item, index) => ({ item, index }))
@@ -9,12 +9,12 @@ const effects = computed(() => (animationStep.value?.items ?? []).map((item, ind
 <template>
   <template v-for="{ item, index } in effects" :key="index">
     <div :data-cast="index" class="cast-effect" :class="[`cast-${item.kind}`,
-      { 'cast-large': item.kind === 'castShow' && item.large, 'armor-shattered': item.kind === 'armorHit' && item.shattered }]" aria-hidden="true">
+      { 'impact-wave': animationStep?.kind === 'wave', 'cast-large': item.kind === 'castShow' && item.large, 'armor-shattered': item.kind === 'armorHit' && item.shattered }]" aria-hidden="true">
       <CardView v-if="item.kind === 'castShow' && catalog.has(item.event.card.cardId)" :card="catalog.get(item.event.card.cardId)!" />
       <CardView v-if="item.kind === 'summon' && catalog.has(item.event.cardId)" :card="catalog.get(item.event.cardId)!" />
       <template v-if="item.kind === 'armorHit'">
-        <span class="armor-crack">⬟</span><strong class="damage-splat armor-splat">−{{ item.amount }}</strong>
-        <i v-for="shard in 6" :key="shard" class="armor-shard" />
+        <span class="armor-crack">⬟</span><strong v-if="animationStep?.kind !== 'wave' || animationItems.includes(item)" class="damage-splat armor-splat">−{{ item.amount }}</strong>
+        <i v-for="shard in animationStep?.kind === 'wave' ? 0 : 6" :key="shard" class="armor-shard" />
       </template>
     </div>
     <div v-if="item.kind === 'summon'" :data-landing="index" class="landing-burst"

@@ -37,7 +37,7 @@ export function buildAnimationQueue(events: readonly MatchEvent[], reduced = fal
     const duration = visual.kind === 'castShow' && visual.botReveal ? botRevealPhases(reduced).duration : (visual.kind === 'summon' && visual.played
       ? ANIMATION_MS[visual.entrance === 'legendary' ? 'legendaryLanding' : 'landing'] : ANIMATION_MS[visual.kind]) * factor;
     if (visual.kind === 'wave') wave = true;
-    if (wave && previous?.kind === 'wave' && (visual.kind === 'impact' || 'status' in visual.event)) {
+    if (wave && previous?.kind === 'wave' && (visual.kind === 'impact' || visual.kind === 'armorHit' || 'status' in visual.event)) {
       previous.items.push(visual); return;
     }
     const flight = visual.kind === 'draw' || visual.kind === 'burn';
