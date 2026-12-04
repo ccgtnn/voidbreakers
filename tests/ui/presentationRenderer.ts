@@ -2,6 +2,10 @@ import { readFileSync } from 'node:fs';
 import { parse } from '@vue/compiler-sfc';
 import type { Click } from '../../src/ui/game/interaction';
 import { compile, h, nextTick, ssrContextKey, type Component, type VNode } from 'vue';
+import CardView from '../../src/ui/components/CardView.vue';
+import MinionToken from '../../src/ui/components/MinionToken.vue';
+import CardArt from '../../src/ui/components/CardArt.vue';
+import StatBadge from '../../src/ui/components/StatBadge.vue';
 import PreplacementLayer from '../../src/ui/components/PreplacementLayer.vue';
 import PointerLayer from '../../src/ui/components/PointerLayer.vue';
 import Deck from '../../src/ui/components/Deck.vue';
@@ -18,7 +22,7 @@ import StructureEffects from '../../src/ui/components/StructureEffects.vue';
 import ProjectileEffect from '../../src/ui/components/ProjectileEffect.vue';
 import { visualRenderer, VisualNode } from './presentationHost';
 
-const components = { PreplacementLayer, PointerLayer, Deck, BattleScreen, AnimationLayer, BattlecryAim, BoardRow, HandRow, Hero,
+const components = { CardView, MinionToken, CardArt, StatBadge, PreplacementLayer, PointerLayer, Deck, BattleScreen, AnimationLayer, BattlecryAim, BoardRow, HandRow, Hero,
   MatchOverlays, CastEffects, MechanicEffects, StructureEffects, ProjectileEffect };
 const wrapped = new Map<string, Component>();
 function clientComponent(name: keyof typeof components): Component {
@@ -33,13 +37,16 @@ function clientComponent(name: keyof typeof components): Component {
   return component;
 }
 export const visualTick = async () => { await nextTick(); await nextTick(); };
-export function mountPresentation(handoff = false, pointer = false) {
+export function mountPresentation(handoff = false, pointer = false, realCards = false) {
   const root = new VisualNode();
   const app = visualRenderer.createApp(clientComponent('BattleScreen'));
   for (const name of Object.keys(components) as (keyof typeof components)[]) app.component(name, clientComponent(name));
   for (const name of ['CardView', 'MinionToken', 'CharacterNumbers', 'CardArt', 'Slot', 'StatBadge',
     'AimArrow', 'EffectChoice', 'WaveEffect', 'MatchResult', 'ManaColumn', 'RopeFuse',
-    'EndTurnButton', 'TurnLog', 'TurnBanner', ...(pointer ? [] : ['PointerLayer'])]) app.component(name, { render: () => h('span') });
+    'EndTurnButton', 'TurnLog', 'TurnBanner', ...(pointer ? [] : ['PointerLayer'])]) {
+    if (realCards && ['CardView', 'MinionToken', 'CardArt', 'StatBadge'].includes(name)) continue;
+    app.component(name, { render: () => h('span') });
+  }
   app.config.warnHandler = () => {};
   app.provide(ssrContextKey, {});
   const vm = app.mount(root) as unknown as { $: { setupState: { handoff: boolean; input: (value: Click) => void } } };

@@ -40,3 +40,6 @@
 .landing-legendary .landing-flash { background: var(--mechanic-shield-fill); }
 
 .landing-burst .landing-dust, .landing-burst .landing-flash { inset: var(--zero); }
+
+.landing-card { position: absolute; inset: var(--zero); }
+.landing-token { position: absolute; opacity: 0; }

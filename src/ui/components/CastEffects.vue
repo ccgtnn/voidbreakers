@@ -4,6 +4,8 @@ import { computed } from 'vue';
 import { animationItems, animationStep, animationArrived } from '../game/store';
 import { catalog } from '../game/catalog';
 import CardView from './CardView.vue';
+import MinionToken from './MinionToken.vue';
+import { boardMinion } from '../game/selectors';
 const props = defineProps<{ step?: AnimationStep; local?: boolean }>();
 const effects = computed(() => (props.step?.items ?? animationStep.value?.items ?? []).map((item, index) => ({ item, index }))
   .filter(({ item }) => (props.local || !animationArrived.value.includes(item)) && (item.kind === 'castShow' || item.kind === 'armorHit' || item.kind === 'summon' && item.played && !item.preplaced)));
@@ -13,7 +15,12 @@ const effects = computed(() => (props.step?.items ?? animationStep.value?.items 
     <div :data-cast="index" class="cast-effect" :class="[`cast-${item.kind}`,
       { 'impact-wave': animationStep?.kind === 'wave', 'cast-large': item.kind === 'castShow' && item.large, 'armor-shattered': item.kind === 'armorHit' && item.shattered }]" aria-hidden="true">
       <CardView v-if="item.kind === 'castShow' && catalog.has(item.event.card.cardId)" :card="catalog.get(item.event.card.cardId)!" />
-      <CardView v-if="item.kind === 'summon' && catalog.has(item.event.cardId)" :card="catalog.get(item.event.cardId)!" />
+      <template v-if="item.kind === 'summon' && catalog.has(item.event.cardId)">
+        <div class="landing-card"><CardView :card="catalog.get(item.event.cardId)!"
+          :attack="item.landing ? boardMinion(item.landing, []).attack : undefined"
+          :health="item.landing ? boardMinion(item.landing, []).health : undefined" /></div>
+        <div class="landing-token"><MinionToken v-if="item.landing" v-bind="boardMinion(item.landing, [])" /></div>
+      </template>
       <template v-if="item.kind === 'armorHit'">
         <span class="armor-crack">⬟</span><strong v-if="animationStep?.kind !== 'wave' || animationItems.includes(item)" class="damage-splat armor-splat">−{{ item.amount }}</strong>
         <i v-for="shard in animationStep?.kind === 'wave' ? 0 : 6" :key="shard" class="armor-shard" />
