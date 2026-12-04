@@ -66,8 +66,10 @@ export function buildAnimationQueue(events: readonly MatchEvent[], reduced = fal
     const visual = item(event) ?? mechanicItem(event, events.slice(index + 1), catalog);
     if (!visual) continue;
     if (visual.kind === 'summon') Object.assign(visual, playedSummon(visual.event, events, context));
-    append(visual);
-    if (visual.kind === 'summon') {
+    if (visual.kind === 'summon' && visual.preplaced) {
+      steps.push({ kind: 'summon', items: [visual], duration: 0 });
+    } else append(visual);
+    if (visual.kind === 'summon' && !visual.preplaced) {
       const aim = battlecryAim(visual.event, events);
       if (aim) append(aim);
     }

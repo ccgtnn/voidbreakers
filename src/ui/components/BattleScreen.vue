@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { calculateSceneScale, isPortrait, selectBattleLayout, type BattleLayout } from '../layout';
 import { createFullscreenTouch } from '../fullscreen';
+import PreplacementLayer from './PreplacementLayer.vue';
 import AnimationLayer from './AnimationLayer.vue';
 import TurnBanner from './TurnBanner.vue';
 import Hero from './Hero.vue';
@@ -106,6 +107,7 @@ onBeforeUnmount(() => {
       </div>
       <slot />
       <AnimationLayer />
+      <PreplacementLayer />
       <TurnBanner v-if="!sandbox" :handoff="handoff" />
       <PointerLayer v-if="!sandbox" />
       <MatchOverlays v-if="!sandbox" :handoff="handoff" @ready="handoff = false" @restart="restart" @menu="goToMenu" />

@@ -1,10 +1,12 @@
+import { preplacement } from './preplacement';
+import { characterKey } from './animationQueue';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type Ref } from 'vue';
 import { getStat } from '../../engine/index';
 import { match, viewer } from './store';
 import { catalog } from './catalog';
 import { useControls } from './controls';
 import { beginDrag, crossedDragThreshold, dropDrag, noDrag, scenePoint, type DragState } from './drag';
-import { highlights, type Click } from './interaction';
+import type { Click } from './interaction';
 import { createCardHold } from './cardHold';
 import { settingsOpen } from './settingsPanelState';
 import { controlElement, controlInput, geometry } from './pointerGeometry';
@@ -31,11 +33,17 @@ export function usePointer(scene: Ref<HTMLElement | undefined>) {
   const arrow = computed(() => {
     if (preview.value) return false;
     const selection = controls.selection.value;
-    const targets = highlights(selection, controls.presentedActions.value).targets;
+    const targets = controls.available.value.targets;
     return targets.length > 0 && (drag.value.kind === 'dragging'
       ? selection.kind !== 'card' || selection.position !== undefined || point.value.y < (measuring?.handY ?? 0)
       : selection.kind === 'card' && selection.position !== undefined);
   });
+  watch(() => preplacement.value?.landed, landed => {
+    const placed = preplacement.value;
+    if (!landed || !placed || !scene.value) return;
+    const element = scene.value.querySelector<HTMLElement>(`[data-character="${characterKey({ kind: 'minion', player: placed.player, instanceId: placed.minion.instanceId })}"]`);
+    if (element) origin.value = geometry(scene.value).center(element);
+  }, { flush: 'post' });
   function clearTimer() { hold.move(); }
   function reset() {
     if (pending && scene.value?.hasPointerCapture(pending.id)) scene.value.releasePointerCapture(pending.id);
@@ -77,7 +85,7 @@ export function usePointer(scene: Ref<HTMLElement | undefined>) {
     if (!crossedDragThreshold(pending, { x: event.clientX, y: event.clientY }) && drag.value.kind === 'idle') return;
     clearTimer(); consumed = true;
     if (drag.value.kind === 'idle') {
-      if (controls.isBlocked.value) return;
+      if (controls.isBlocked.value || preplacement.value && !preplacement.value.landed) return;
       measuring = geometry(scene.value);
       const selected = controls.selection.value;
       drag.value = selected.kind === 'card' && selected.position !== undefined
@@ -114,7 +122,7 @@ export function usePointer(scene: Ref<HTMLElement | undefined>) {
     reset();
   }
   function cancel() {
-    if (drag.value.kind === 'dragging') controls.input({ kind: 'cancel' });
+    controls.cancelSelection();
     reset();
   }
   function click(event: MouseEvent) {

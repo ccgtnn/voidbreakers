@@ -22,9 +22,27 @@ export class VisualNode {
   offsetWidth = 100;
   offsetHeight = 140;
   constructor(readonly tag = 'div') { markRaw(this); }
-  get dataset() { return { token: this.props['data-token'] }; }
+  get dataset(): Record<string, string> {
+    return Object.fromEntries(Object.entries(this.props).filter(([key, value]) => key.startsWith('data-') && value !== undefined)
+      .map(([key, value]) => [key.slice(5), String(value)]));
+  }
+  listeners = new Map<string, EventListener>();
+  addEventListener(name: string, listener: EventListener) { this.listeners.set(name, listener); }
+  removeEventListener(name: string) { this.listeners.delete(name); }
+  setAttribute(name: string, value: string) { this.props[name] = value; }
+  removeAttribute(name: string) { delete this.props[name]; }
+  hasPointerCapture() { return false; }
+  setPointerCapture() {}
+  releasePointerCapture() {}
   get classList() { return { contains: (value: string) => this.matches(`.${value}`) }; }
   matches(selector: string): boolean {
+    if (selector.includes(',')) return selector.split(',').some(s => this.matches(s.trim()));
+    if (!selector.startsWith('[') && selector.includes(' ')) {
+      const parts = selector.split(' '), last = parts.pop()!;
+      return this.matches(last) && !!this.parentElement?.closest(parts.join(' '));
+    }
+    if (selector.includes(':not(')) selector = selector.replace(/:not\([^)]+\)/g, '');
+    if (/^\.[\w-]+\./.test(selector)) return selector.split('.').filter(Boolean).every(c => this.matches(`.${c}`));
     if (selector.startsWith('.')) return String(this.props.class ?? '').split(' ').includes(selector.slice(1));
     const attr = selector.match(/^\[([^=\]]+)(?:="([^"]*)")?\]$/);
     return attr ? this.props[attr[1]!] !== undefined
