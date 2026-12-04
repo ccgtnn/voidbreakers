@@ -72,7 +72,8 @@ export const viewer = computed<PlayerId>(() => botSide.value === null
 export const shownViewer = computed<PlayerId>(() => botSide.value === null
   ? watchingPlayer(shown.value) : (1 - botSide.value) as PlayerId);
 export const botBusy = computed(() => selectedMode.value === 'bot' && !failedBot.value && needsBot(current.value, botSide.value));
-export const canOpenSettings = computed(() => !animationBusy.value && !botBusy.value);
+export const canOpenSettings = computed(() => !animationBusy.value && !botBusy.value
+  && (!preplacement.value || preplacement.value.landed));
 export const inputBusy = computed(() => settingsOpen.value || turnExpired.value || failedBot.value || botBusy.value
   || selectedMode.value === 'hot-seat' && viewer.value !== shownViewer.value);
 export const actions = computed(() => selectedMode.value === null || inputBusy.value

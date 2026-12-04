@@ -1,4 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { createSSRApp } from 'vue';
+import { renderToString } from 'vue/server-renderer';
+import SettingsPanel from '../../src/ui/components/SettingsPanel.vue';
+import { settingsOpen } from '../../src/ui/game/settingsPanelState';
+import { mountSettings } from './settingsFixture';
 import * as engine from '../../src/engine/index';
 import * as store from '../../src/ui/game/store';
 import { preplacement } from '../../src/ui/game/preplacement';
@@ -145,4 +150,33 @@ it('keeps an untargeted minion on its ordinary one-dispatch landing path', async
   expect(preplacement.value).toBeUndefined(); expect(dispatch).toHaveBeenCalledTimes(1);
   expect(f.body().visible()).toBe(false); expect(store.animationStep.value?.kind).toBe('summon');
   vi.advanceTimersByTime(450); await visualTick(); expect(f.body().visible()).toBe(true);
+});
+
+it.each([
+  { finish: 'land', fifo: false }, { finish: 'cancel', fifo: false },
+  { finish: 'land', fifo: true }, { finish: 'cancel', fifo: true },
+])('blocks settings during flight, then respects FIFO after $finish (FIFO=$fifo)', async ({ finish, fifo }) => {
+  const f = await setup(false, ['neutral-12', 'mage-06']), settings = mountSettings();
+  try {
+    if (fifo) { expect(f.play(1, { target: { kind: 'hero', player: f.enemy } })).toBe(true); await visualTick(); }
+    f.click(f.hand()); await visualTick(); f.click(f.root.querySelector('[data-position="0"]')!); await visualTick();
+    const disabled = async () => (await renderToString(createSSRApp(SettingsPanel)))
+      .match(/<button[^>]*>/)?.[0]?.includes('disabled');
+    expect(preplacement.value?.landed).toBe(false);
+    expect(store.canOpenSettings.value).toBe(false); expect(await disabled()).toBe(true);
+    expect(store.inputBusy.value).toBe(false); // No extra game-input lock.
+    await settings.api.show(); expect(settingsOpen.value).toBe(false);
+    expect(settings.closeFocus).not.toHaveBeenCalled(); expect(preplacement.value).toBeDefined();
+    if (finish === 'land') { vi.advanceTimersByTime(450); await visualTick(); expect(preplacement.value?.landed).toBe(true); }
+    else { mounted!.input({ kind: 'cancel' }); await visualTick(); expect(preplacement.value).toBeUndefined(); }
+    expect(store.canOpenSettings.value).toBe(!fifo); expect(await disabled()).toBe(fifo);
+    if (fifo) {
+      expect(store.animationBusy.value).toBe(true);
+      await settings.api.show(); expect(settingsOpen.value).toBe(false);
+      store.skipAnimations(); await visualTick();
+    }
+    expect(store.canOpenSettings.value).toBe(true); expect(await disabled()).toBe(false);
+    await settings.api.show(); expect(settingsOpen.value).toBe(true);
+    expect(settings.closeFocus).toHaveBeenCalledOnce();
+  } finally { settings.app.unmount(); }
 });
