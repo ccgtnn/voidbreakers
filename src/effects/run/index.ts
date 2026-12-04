@@ -21,6 +21,9 @@ export const effectHandlers: EffectHandlers = Object.freeze({
   damage: (effect, context) => { damage(effect, context); },
   heal, gainArmor, loseArmor, draw, gainManaCrystal, discard, destroy, modifyStat, addKeyword, addStatus, removeStatus,
   summon, equipWeapon, createCard, destroyWeapon, addTrigger,
+  takeControl: (effect, context) => {
+    for (const target of resolveTargets(effect.target, context)) context.api.takeControl(context.player, target);
+  },
   copyFromDeck: (effect, context) => {
     if (!context.api.copyFromDeck) throw new UnsupportedEffectError('copyFromDeck');
     context.api.copyFromDeck(context.player, playerFor(effect.side, context), evaluateValue(effect.count, context));

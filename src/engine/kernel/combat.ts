@@ -8,6 +8,7 @@ import { damageHero } from '../damage';
 import { invalidateSourceAuras } from '../auras/statuses';
 import type { KernelContext } from './context';
 import { quantity } from './context';
+import { currentReference } from '../entities/reference';
 
 export function combatOperations({ state, catalog, events, deferWinner, sourceType, lifesteal }: KernelContext,
   spellDamage: EffectApi['spellDamage']): Pick<EffectApi, 'damage' | 'heal' | 'destroy'> {
@@ -38,7 +39,8 @@ export function combatOperations({ state, catalog, events, deferWinner, sourceTy
       events.push({ type: 'minionDamaged', source: structuredClone(source), target: structuredClone(target), amount, ...(damageType ? { sourceType: damageType } : {}) });
     }
     // Keep attribution for a lethally hit or poisoned defender's simultaneous retaliation.
-    const owner = state.players[source.player];
+    const liveSource = currentReference(state, source);
+    const owner = state.players[liveSource.player];
     const weapon = owner.weapon;
     const weaponKeywords = weapon && !weapon.destroyed && getStat(weapon.stats.durability) > 0
       && damageType !== 'heroPower' ? catalog.get(weapon.cardId)?.keywords ?? [] : [];
@@ -48,7 +50,7 @@ export function combatOperations({ state, catalog, events, deferWinner, sourceTy
     if (damageType !== 'heroPower' && origin && hasProperty(origin, 'poisonous') && entity.kind === 'minion') entity.value.destroyed = true;
     if (entity.kind === 'minion') invalidateSourceAuras(state, entity.value);
     if (allowLifesteal && damageType !== 'heroPower' && origin && hasProperty(origin, 'lifesteal')) {
-      const healing: HealingOrigin = { player: source.player, source, lifesteal: true,
+      const healing: HealingOrigin = { player: liveSource.player, source, lifesteal: true,
         sourceType: effectType ?? damageType ?? (source.kind === 'minion' ? 'minion' : 'weapon') };
       (lifesteal ?? operations.heal)({ kind: 'hero', player: healing.player }, amount, healing);
     }

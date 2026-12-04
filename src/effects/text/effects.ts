@@ -8,6 +8,7 @@ import { durationText, lowerFirst, sentence, signed, statusNames } from './words
 import { poolSummonText, summonText, transformText } from './summon';
 import { isSourceAttack, prefixEffects } from './triggers';
 import { addKeywordText, buffTarget, modifyStatText } from './stats';
+import { controlText } from './control';
 
 export interface TextContext {
   lookup?: ((cardId: string) => CardDef | undefined) | undefined;
@@ -62,6 +63,7 @@ const handlers: TextHandlers = {
     return `Сбросьте ${countedText(e.count, ['случайную карту', 'случайные карты', 'случайных карт'])}`;
   },
   destroy: (e, ctx) => `Уничтожьте ${target(e.target, ctx, true)}`,
+  takeControl: (e) => controlText(e.target),
   modifyStat: modifyStatText,
   addKeyword: addKeywordText,
   addStatus: (e, ctx) => e.status === 'frozen'

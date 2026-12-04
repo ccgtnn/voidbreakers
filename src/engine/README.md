@@ -26,5 +26,6 @@ CardCatalog = ReadonlyMap<string, CardDef> из effects, вне MatchState. crea
 - [Преобразование лечения в урон](docs/healing-to-damage.md) — порядок расчёта, происхождение и Lifesteal.
 - [Множитель заклинаний и силы героя](docs/spell-power-multiplier.md) — база 1, формулы и взаимодействие с преобразованием.
 - [Розыгрыш, бой и смерти](docs/combat-and-deaths.md) — playCard, attack, оружие, turnEnd/turnStart и волны deaths.
+- [Постоянный контроль существа](docs/take-control.md) — перенос, ссылки, сроки, готовность и полный стол.
 - [Триггеры](docs/triggers.md) — регистрация, порядок FIFO, контекст и таблица событий.
 - [Производительность](docs/performance.md) — bench, профиль, копирование и временные данные.

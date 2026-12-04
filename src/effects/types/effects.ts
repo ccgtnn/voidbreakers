@@ -23,6 +23,7 @@ export type Effect =
   | { type: 'gainManaCrystal'; count: number; full: false }
   | { type: 'discard'; count: Value; random: true }
   | { type: 'destroy'; target: TargetSpec }
+  | { type: 'takeControl'; target: TargetSpec }
   | { type: 'modifyStat'; target: TargetSpec; stat: StatName; op: StatOp;
       value: Value; duration: Duration }
   | { type: 'addKeyword'; target: TargetSpec; keyword: KeywordName; duration: Duration }

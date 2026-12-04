@@ -4,6 +4,7 @@ import type { MatchState } from '../state';
 import type { CardCatalog } from '../entities/types';
 import { readEntityStat, resolveEntity, sameEntity } from '../entities/resolve';
 import type { ResolvedEntity } from '../entities/resolve';
+import { currentReference } from '../entities/reference';
 
 export function references(state: MatchState, zone?: EntityRef['zone']): EntityRef[] {
   const result: EntityRef[] = [];
@@ -59,6 +60,6 @@ function matches(entity: ResolvedEntity, filter: Filter, player: PlayerId,
 export function query(state: MatchState, catalog: CardCatalog, filter: Filter, context: EffectContext): EntityRef[] {
   return references(state, filter.zone ?? 'board').filter((ref) => {
     const entity = resolveEntity(state, ref);
-    return entity && matches(entity, filter, context.player, context.source, state, catalog);
+    return entity && matches(entity, filter, context.player, currentReference(state, context.source), state, catalog);
   });
 }

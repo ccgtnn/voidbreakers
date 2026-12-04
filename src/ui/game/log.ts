@@ -6,6 +6,7 @@ const labels: Record<MatchEvent['type'], string> = {
   mulliganOffered: '↻ Выбор руки', mulliganDone: '✓ Рука готова',
   overloaded: '◈ Перегрузка', manaLocked: '◈ Мана заблокирована',
   minionTransformed: '✧ Превращение',
+  minionControlChanged: 'Смена контроля',
   manaGained: '◈ Мана', cardDrawn: '▣ Добор', cardBurned: '♨ Карта сгорела',
   cardDiscarded: '▣ Сброс карты',
   cardCreated: '✧ Новая карта', fatigueDamage: '☠ Усталость', heroDamaged: '♥ Урон герою',

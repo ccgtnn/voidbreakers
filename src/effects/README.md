@@ -19,6 +19,7 @@
 - [Кирпичики, значения и EffectApi](docs/bricks.md) — эффекты, Value, пулы, Раскопка и временная мана.
 - [Копирование из колоды](docs/copy-from-deck.md) — контракт effects → engine; engine ещё не подключён, настоящая карта не добавлена.
 - [Цели и фильтры](docs/targets-and-filters.md) — target, query, requiresTarget и validTargets.
+- [Постоянный контроль существа](docs/take-control.md) — takeControl, цели и текущие ссылки.
 - [Статусы, триггеры и ауры](docs/triggers-and-auras.md) — длительности, addTrigger и resolveAuraTargets.
 - [Лечение вместо здоровья наносит урон](docs/healing-to-damage.md) — аура, происхождение heal и массовые эффекты.
 - [Множитель заклинаний и силы героя](docs/spell-power-multiplier.md) — урон, лечение и взаимодействие с Lifesteal.

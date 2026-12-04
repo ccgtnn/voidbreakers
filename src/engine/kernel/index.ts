@@ -12,6 +12,8 @@ import { combatOperations } from './combat';
 import { modifierOperations } from './modifiers';
 import { resourceOperations } from './resources';
 import { query } from './query';
+import { currentReference } from '../entities/reference';
+import { takeControl } from '../entities/control';
 
 /** Mutates a working state; callers outside dispatch must explicitly clone first. */
 export function createEffectApi(state: MatchState, catalog: CardCatalog, events: MatchEvent[], deferWinner = false, damageOptions: DamageOptions = {}): EffectApi {
@@ -19,11 +21,13 @@ export function createEffectApi(state: MatchState, catalog: CardCatalog, events:
   const modifiers = modifierOperations(context);
   return {
     ...combatOperations(context, modifiers.spellDamage), ...modifiers, ...resourceOperations(context),
+    takeControl: (player, target) => takeControl(state, catalog, events, player, target),
+    currentRef: (target) => resolveEntity(state, currentReference(state, target))?.ref,
     discover: discoverOperation(context),
     chooseOne: chooseOneOperation(context),
     query: (filter, effectContext) => query(state, catalog, filter, effectContext),
     readStat: (target, stat, mode) => {
-      const entity = resolveEntity(state, target);
+      const entity = resolveEntity(state, currentReference(state, target));
       if (!entity) return 0;
       if (stat === 'health' && mode === 'current') {
         if (entity.kind === 'hero') return getHeroHealth(entity.value);

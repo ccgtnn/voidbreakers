@@ -24,10 +24,12 @@ export function pickDistinct<T>(items: readonly T[], count: number, random: () =
 }
 
 export function resolveTargets(target: TargetSpec, context: EffectContext): EntityRef[] {
-  const { api, chosenTarget } = context;
+  const { api } = context;
+  const current = (ref: EntityRef): EntityRef => api.currentRef?.(ref) ?? ref;
+  const chosenTarget = context.chosenTarget && current(context.chosenTarget);
   if (typeof target === 'string') {
-    if (target === 'source') return [context.source];
-    if (target === 'eventTarget') return context.eventTarget ? [context.eventTarget] : [];
+    if (target === 'source') return [current(context.source)];
+    if (target === 'eventTarget') return context.eventTarget ? [current(context.eventTarget)] : [];
     const side = target.startsWith('friendly') ? 'friendly' : 'enemy';
     const kind = target.endsWith('Hero') ? 'hero' : 'player';
     return [{ kind, player: playerFor(side, context) }];
