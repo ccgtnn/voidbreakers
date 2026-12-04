@@ -33,7 +33,6 @@ it('real freeze wave reveals numbers and health together, with no early damage',
   const playback = await playbackFixture(), result = waveMatch(), target = result.targets[0]!;
   Object.assign(match, { value: result.state });
   playback.start(result.before, result.state, result.events);
-  vi.advanceTimersByTime(400);
   const render = () => renderToString(createSSRApp({ render: () => h(CharacterNumbers, { character: target }) }));
   expect(impactDisplay(target)).toBeUndefined();
   expect(impactClasses(target)['impact-playing']).toBe(false);
@@ -52,9 +51,9 @@ it('successive real waves show cumulative health only when each contact occurs',
   const first = play(before, 'warrior-03'), second = play(first.state, 'warrior-03');
   Object.assign(match, { value: second.state });
   playback.start(before, second.state, [...first.events, ...second.events]);
-  vi.advanceTimersByTime(400 + 300);
+  vi.advanceTimersByTime(300);
   expect(impactDisplay(targets[0]!)?.health).toBe(base - 1);
-  vi.advanceTimersByTime(200 + 400 + 299);
+  vi.advanceTimersByTime(200 + 299);
   expect(impactDisplay(targets[0]!)?.health).toBe(base - 1);
   vi.advanceTimersByTime(1); expect(impactDisplay(targets[0]!)?.health).toBe(base - 2);
   playback.skip(); expect(vi.getTimerCount()).toBe(0);
@@ -93,7 +92,6 @@ it('shield loss and freeze share contact without phantom damage numbers', async 
   const result = play(before, 'mage-14');
   const tokens = before.players[1].board.map(m => boardMinion(m, []));
   playback.start(before, result.state, result.events);
-  vi.advanceTimersByTime(400);
   const rows = () => projectBoardTokens(tokens, 1, result.state, playback.completed.value, playback.visibleItems.value);
   expect(rows().every(r => r.entry.divineShield)).toBe(true);
   vi.advanceTimersByTime(299); expect(rows().every(r => r.entry.divineShield)).toBe(true);

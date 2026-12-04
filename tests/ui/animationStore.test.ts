@@ -35,7 +35,7 @@ it('keeps shown before dispatch, blocks controls and store, then commits shown a
   expect(shown.value).toBe(before);
   expect(shown.value).toEqual(immutable);
   expect(after).not.toBe(before);
-  expect(animationStep.value?.kind).toBe('castShow');
+  expect(animationStep.value?.kind).toBe('projectile');
   expect(actions.value.some(a => a.type === 'endTurn')).toBe(true);
   expect(act({ type: 'endTurn', player: viewer.value })).toBe(false);
   expect(lastEvents.value).toBe(events);
@@ -46,7 +46,7 @@ it('keeps shown before dispatch, blocks controls and store, then commits shown a
   controls.selection.value = selected;
   controls.input({ kind: 'cancel' });
   expect(controls.selection.value).toBe(selected);
-  vi.advanceTimersByTime(1549);
+  vi.advanceTimersByTime(1149);
   expect(shown.value).toBe(before);
   vi.advanceTimersByTime(1);
   expect(animationBusy.value).toBe(false);
@@ -76,8 +76,8 @@ it('uses .2 durations for reduced motion without DOM', () => {
   vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
   expect(reducedMotion()).toBe(true);
   expect(act(spell())).toBe(true);
-  expect(animationStep.value?.duration).toBe(80);
-  vi.advanceTimersByTime(310);
+  expect(animationStep.value?.duration).toBe(70);
+  vi.advanceTimersByTime(230);
   expect(shown.value).toBe(match.value);
 });
 
@@ -91,7 +91,7 @@ it('keeps a dead token through impact and removes it through the queued death ph
   expect(act({ ...action, target: { kind: 'minion', player: enemy, instanceId: minion.instanceId } })).toBe(true);
   expect(match.value.players[enemy].board).toHaveLength(0);
   expect(rows.value[0]!.dying).toBe(false);
-  vi.advanceTimersByTime(1250);
+  vi.advanceTimersByTime(850);
   expect(rows.value[0]!.dying).toBe(true);
   expect(shown.value.players[enemy].board).toHaveLength(1);
   vi.advanceTimersByTime(450);
@@ -124,7 +124,7 @@ it('keeps damage colour for a buffed minion even above its printed health', () =
   const target = { kind: 'minion' as const, player: enemy, instanceId: minion.instanceId };
   expect(act({ ...action, target })).toBe(true);
   expect(impactDisplay(target)).toBeUndefined();
-  vi.advanceTimersByTime(750);
+  vi.advanceTimersByTime(350);
   expect(impactDisplay(target)).toEqual({ health: 5, damaged: true });
   expect(shown.value.players[enemy].board[0]!.damage).toBe(0);
   vi.advanceTimersByTime(800);

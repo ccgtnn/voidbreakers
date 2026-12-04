@@ -4,7 +4,6 @@ import { animateCast } from '../../src/ui/game/animateCast';
 import { botRevealPosition } from '../../src/ui/game/botCardReveal';
 import { buildAnimationQueue } from '../../src/ui/game/animationQueue';
 import { createAnimationPlayback } from '../../src/ui/game/animationPlayback';
-import { playedHandIds } from '../../src/ui/game/handPresentation';
 import { play, ready } from './animationFixture';
 
 const css = readFileSync('src/ui/styles/cast-vfx.css', 'utf8');
@@ -114,19 +113,14 @@ it('reveals only the publicly played bot weapon, preserving the own weapon rule'
   expect(buildAnimationQueue(f.events, false, f.context)[0]).toMatchObject({ kind: 'castShow', duration: 1320 });
   expect(buildAnimationQueue(f.events, false, { viewer: 0, bot: 1 })).toEqual([]);
 });
-it('keeps own spell timing, central position and hand privacy; own minions have no reveal', () => {
+it('keeps human spells out of castShow and bot minions before landing', () => {
   const f = fixture(), context = { viewer: 0 as const, bot: 1 as const };
   for (const reduced of [false, true]) {
-    const step = buildAnimationQueue(f.events, reduced, context)[0]!, s = sceneFixture(1);
-    const stop = animateCast(s.scene, step, reduced);
-    expect(step.duration).toBe(reduced ? 80 : 400);
-    expect(s.effect.style).toMatchObject({ left: '810px', top: '315px' });
-    expect(playedHandIds(0, step.items)).toEqual(new Set([f.before.players[0].hand[0]!.instanceId]));
-    expect(playedHandIds(1, step.items)).toEqual(new Set());
-    stop();
+    const step = buildAnimationQueue(f.events, reduced, context)[0]!;
+    expect(step).toMatchObject({ kind: 'projectile', duration: reduced ? 70 : 350 });
   }
   const minion = fixture(0, 'neutral-01');
   expect(buildAnimationQueue(minion.events, false, context).map(s => s.kind)).toEqual(['summon']);
   expect(buildAnimationQueue(minion.events, false, minion.context).map(s => [s.kind, s.duration])).toEqual([['castShow', 1320], ['summon', 450]]);
-  expect(buildAnimationQueue(f.events, false, { viewer: 1 })[0]!.duration).toBe(400);
+  expect(buildAnimationQueue(f.events, false, { viewer: 1 }).some(s => s.kind === 'castShow')).toBe(false);
 });

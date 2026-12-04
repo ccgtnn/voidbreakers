@@ -65,7 +65,7 @@ it.each(['Повторить', 'Сбросить', 'Пропустить', 'В �
     await nextTick(); await nextTick();
     expect(previous.every(cancel => cancel.mock.calls.length > 0)).toBe(true);
     if (action === 'Повторить') {
-      expect(animationStep.value?.kind).toBe('castShow');
+      expect(animationStep.value?.kind).toBe('projectile');
       click('Сбросить'); await nextTick(); await nextTick();
     }
     if (action !== 'unmount') app.unmount();

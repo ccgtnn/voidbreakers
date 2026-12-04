@@ -37,7 +37,7 @@ function sceneFixture() {
 it.each([.5, .4, 1])('VFX reveal and cancellation use queue speed %s', speed => {
   const state = ready(), result = play(state, 'mage-06', { target: { kind: 'hero', player: 1 } });
   const playback = createAnimationPlayback(state, () => uniformSpeeds(speed));
-  playback.start(state, result.state, result.events, false, { viewer: 0 });
+  playback.start(state, result.state, result.events, false, { viewer: 1, bot: 0 });
   const { scene, calls } = sceneFixture();
   const stop = animateCast(scene, playback.step.value!, false);
   expect(calls[0]!.duration).toBeCloseTo(playback.step.value!.duration);
@@ -77,7 +77,6 @@ it.each([false, true])('mixed wave WAAPI uses effects speed for impacts and stat
   const result = play(state, 'mage-14');
   const playback = createAnimationPlayback(state, () => ({ combat: 1, effects: 10, choices: 4, service: 1 }));
   playback.start(state, result.state, result.events, reduced);
-  vi.advanceTimersByTime(playback.step.value!.duration);
   const { scene, calls } = sceneFixture(), step = playback.step.value!;
   const stop = animateMechanics(scene, step, reduced);
   expect(step).toMatchObject({ kind: 'wave', speed: 1, duration: reduced ? 100 : 500 });

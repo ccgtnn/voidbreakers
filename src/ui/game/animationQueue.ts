@@ -31,9 +31,11 @@ export function buildAnimationQueue(events: readonly MatchEvent[], reduced = fal
   const steps: AnimationStep[] = [];
   const structure = structurePlan(events, context, reduced);
   const factor = motionFactor(reduced);
-  let wave = false;
+  let wave = false, newCast = false;
   function append(visual: AnimationItem) {
-    const previous = steps.at(-1);
+    // Each play starts a phase even when a human has no reveal between spells.
+    const previous = newCast ? undefined : steps.at(-1);
+    newCast = false;
     const duration = visual.kind === 'castShow' && visual.botReveal ? botRevealPhases(reduced).duration : (visual.kind === 'summon' && visual.played
       ? ANIMATION_MS[visual.entrance === 'legendary' ? 'legendaryLanding' : 'landing'] : ANIMATION_MS[visual.kind]) * factor;
     if (visual.kind === 'wave') wave = true;
@@ -55,6 +57,7 @@ export function buildAnimationQueue(events: readonly MatchEvent[], reduced = fal
     if (part.armor) append(part.armor);
     const event = part.event;
     if (!event) continue;
+    if (event.type === 'cardPlayed') newCast = true;
     steps.push(...(structure.steps.get(event) ?? []));
     if (structure.consumed.has(event)) continue;
     if (event.type === 'spellResolved' || event.type === 'minionDied' || event.type === 'minionSummoned') wave = false;

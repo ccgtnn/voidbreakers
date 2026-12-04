@@ -67,7 +67,6 @@ it.each(['repeat', 'reset', 'select', 'skip', 'close'] as const)(
     vi.useFakeTimers();
     for (const fraction of [.1, .4, .8]) {
       session?.close(); session = createSandboxSession(scenes[1]!); session.play();
-      vi.advanceTimersByTime(animationStep.value!.duration);
       expect(animationStep.value!.kind).toBe('wave');
       vi.advanceTimersByTime(animationStep.value!.duration * fraction);
       if (operation === 'select') session.select(scenes[4]!); else session[operation]();

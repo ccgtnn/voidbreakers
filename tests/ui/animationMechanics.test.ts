@@ -10,7 +10,7 @@ it('plays real freeze gain, then expiration once at the end of the owner turn', 
   const before = ready(), target = summon(before, 1, 'neutral-18');
   const frozen = play(before, 'mage-06', { target });
   expect(buildAnimationQueue(frozen.events).map(s => [s.kind, s.duration])).toEqual([
-    ['castShow', 400], ['projectile', 350], ['impact', 500], ['freeze', 300],
+    ['projectile', 350], ['impact', 500], ['freeze', 300],
   ]);
   const other = run(frozen.state, { type: 'endTurn', player: 0 });
   expect(buildAnimationQueue(other.events)).toEqual([]);
@@ -78,11 +78,11 @@ it('combines the real three-target AoE wave with damage and freeze on that half'
   const state = ready();
   for (let i = 0; i < 3; i++) summon(state, 1, 'neutral-18');
   const queue = buildAnimationQueue(play(state, 'mage-14').events);
-  expect(queue.map(s => s.kind)).toEqual(['castShow', 'wave']);
-  expect(queue[1]!.duration).toBe(500);
-  expect(queue[1]!.items[0]).toMatchObject({ kind: 'wave', players: [1] });
-  expect(queue[1]!.items.filter(i => i.kind === 'impact')).toHaveLength(3);
-  expect(queue[1]!.items.filter(i => i.kind === 'freeze')).toHaveLength(3);
+  expect(queue.map(s => s.kind)).toEqual(['wave']);
+  expect(queue[0]!.duration).toBe(500);
+  expect(queue[0]!.items[0]).toMatchObject({ kind: 'wave', players: [1] });
+  expect(queue[0]!.items.filter(i => i.kind === 'impact')).toHaveLength(3);
+  expect(queue[0]!.items.filter(i => i.kind === 'freeze')).toHaveLength(3);
 });
 it('flips the real hero power, flies armor in, and breaks an exhausted weapon', () => {
   const before = ready();

@@ -34,7 +34,6 @@ it.each((['skip', 'reset', 'unmount'] as const).flatMap(action => [false, true].
   for (const fraction of [.1, .4, .8]) {
     const { before, state, events } = armorWave(1);
     playback.start(before, state, events, reduced);
-    vi.advanceTimersByTime(playback.step.value!.duration);
     const { scene, calls } = armorScene(playback.step.value!);
     Object.assign(scene, node());
     const app = renderer.createApp({ ...AnimationLayer,

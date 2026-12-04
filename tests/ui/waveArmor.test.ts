@@ -30,10 +30,10 @@ it.each([1, 2, 4])('dispatch area damage with %i armor remains a single wave', a
   expect(events.find(e => e.type === 'heroDamaged')).toMatchObject({ amount: 2,
     armorAbsorbed: Math.min(armor, 2), healthDamage: Math.max(0, 2 - armor) });
   const queue = buildAnimationQueue(events, false, { before, after: state });
-  expect(queue.map(s => [s.kind, s.duration])).toEqual([['castShow', 400], ['wave', 500]]);
-  expect(queue[1]!.items[0]).toMatchObject({ kind: 'wave', players: [1] });
-  expect(queue[1]!.items.filter(i => i.kind === 'armorHit')).toHaveLength(1);
-  expect(queue[1]!.items.filter(i => i.kind === 'impact')).toHaveLength(armor === 1 ? 3 : 2);
+  expect(queue.map(s => [s.kind, s.duration])).toEqual([['wave', 500]]);
+  expect(queue[0]!.items[0]).toMatchObject({ kind: 'wave', players: [1] });
+  expect(queue[0]!.items.filter(i => i.kind === 'armorHit')).toHaveLength(1);
+  expect(queue[0]!.items.filter(i => i.kind === 'impact')).toHaveLength(armor === 1 ? 3 : 2);
   expect(state.players[1].board.map(m => m.damage)).toEqual([2, 2]);
   expect(JSON.stringify(events)).toBe(source);
 });
@@ -46,7 +46,6 @@ it.each(cases)('armor=$armor effects=$effects combat=$combat reduced=$reduced sh
   store.testSpeeds.effects = effects; store.testSpeeds.combat = combat; store.match.value = state;
   playback.start(before, state, events, reduced);
   store.testSpeeds.effects = effects === 1 ? 10 : 1; // Active queue keeps the snapshot.
-  vi.advanceTimersByTime(playback.step.value!.duration);
   const step = playback.step.value!, { scene, calls } = armorScene(step);
   const stop = animateCast(scene, step, reduced), duration = (reduced ? 1000 : 5000) / effects;
   expect(step).toMatchObject({ kind: 'wave', speed: effects / 10, duration });

@@ -21,7 +21,6 @@ const positions = ([0, 1] as const).flatMap(player => ([0, 1] as const).flatMap(
 it.each(positions)('source and contact use scene coordinates: $player → $targetPlayer / $kind / $viewport', ({ player, targetPlayer, kind, viewport }) => {
   const state = ready(), playback = createAnimationPlayback(state, () => ({ effects: 10, combat: 10, choices: 10, service: 10 }));
   playback.start(state, state, events(player, kind, targetPlayer));
-  vi.advanceTimersByTime(playback.step.value!.duration); // cast reveal
   const { scene, calls, effect, contact, origin, target } = projectileScene(player, kind, viewport, targetPlayer);
   const stop = animateMechanics(scene, playback.step.value!, false);
   expect(effect.style.left).toBe(`${origin.x - 14}px`);
@@ -43,7 +42,6 @@ it.each([1, 4, 10])('keeps effects speed snapshot %s separate from combat and ca
   const playback = createAnimationPlayback(state, () => speeds);
   playback.start(state, state, events());
   speeds.effects = 10;
-  vi.advanceTimersByTime(playback.step.value!.duration);
   const step = playback.step.value!, { scene, calls } = projectileScene();
   const stop = animateMechanics(scene, step, false);
   expect(step.duration).toBe(3500 / effects);
@@ -60,7 +58,6 @@ it.each((['frost', 'arcane', 'fire', 'shadow', 'heal', 'physical', 'armor'] as S
   '$element / $effects stays inside projectile interval and reduced motion is a stationary recipient mark', ({ element, effects }) => {
     const state = ready(), playback = createAnimationPlayback(state, () => ({ effects, combat: 10, choices: 10, service: 10 }));
     playback.start(state, state, events(), true);
-    vi.advanceTimersByTime(playback.step.value!.duration);
     const step = playback.step.value!;
     const item = step.items[0]!;
     if (item.kind !== 'projectile') throw new Error('Missing projectile');

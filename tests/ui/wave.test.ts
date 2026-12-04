@@ -14,7 +14,6 @@ it.each([{ players: [1], player: 0 }, { players: [0], player: 1 }, { players: [0
     const { before, state, events, targets } = waveMatch(players as PlayerId[], 3, player as PlayerId);
     const playback = createAnimationPlayback(before, () => ({ combat: 10, effects: 10, choices: 10, service: 10 }));
     playback.start(before, state, events);
-    vi.advanceTimersByTime(playback.step.value!.duration);
     const step = playback.step.value!, { scene, calls, halves } = waveScene(step);
     const stop = animateMechanics(scene, step, false);
     expect(step.duration).toBe(500);
@@ -41,7 +40,6 @@ it.each([false, true].flatMap(reduced => [1, 4, 10].map(effects => ({ reduced, e
     const playback = createAnimationPlayback(before, () => settings);
     const queue = buildAnimationQueue(events, reduced), source = JSON.stringify(queue);
     playback.startSteps(before, state, queue); settings.effects = 10;
-    vi.advanceTimersByTime(playback.step.value!.duration);
     const step = playback.step.value!, { scene, calls } = waveScene(step);
     const stop = animateMechanics(scene, step, reduced);
     expect(step.duration).toBe((reduced ? 1000 : 5000) / effects);
@@ -61,11 +59,11 @@ it('two real waves keep their 500ms windows, event order and deaths after the se
   const one = play(first.before, 'warrior-03'), two = play(one.state, 'warrior-03');
   const events = [...one.events, ...two.events], source = JSON.stringify(events);
   const queue = buildAnimationQueue(events);
-  expect(queue.map(s => s.kind)).toEqual(['castShow', 'wave', 'castShow', 'wave', 'death', 'move']);
+  expect(queue.map(s => s.kind)).toEqual(['wave', 'wave', 'death', 'move']);
   expect(queue.filter(s => s.kind === 'wave').map(s => s.duration)).toEqual([500, 500]);
   const playback = createAnimationPlayback(first.before, () => ({ combat: 10, effects: 10, choices: 10, service: 10 }));
   playback.startSteps(first.before, two.state, queue);
-  vi.advanceTimersByTime(400 + 500 + 400);
+  vi.advanceTimersByTime(500);
   expect(playback.step.value!.kind).toBe('wave');
   expect(playback.completed.value.filter(i => i.kind === 'impact')).toHaveLength(3);
   expect(playback.completed.value.some(i => i.kind === 'death')).toBe(false);
