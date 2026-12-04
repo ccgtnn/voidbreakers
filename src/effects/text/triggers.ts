@@ -6,6 +6,7 @@ const triggerNames: Record<TriggerEvent, string> = {
   battlecry: 'Боевой клич', spell: '', deathrattle: 'Предсмертный хрип',
   beforeAttack: 'Перед атакой',
   damaged: 'При получении урона', dealtDamage: 'После нанесения урона', afterAttack: 'После атаки',
+  healed: 'При получении исцеления',
   turnStart: 'В начале хода', turnEnd: 'В конце хода', afterSpell: 'После заклинания',
   cardDrawn: 'При взятии карты', cardPlayed: 'После розыгрыша карты',
   minionSummoned: 'После призыва существа', minionDied: 'После гибели существа',
@@ -22,6 +23,10 @@ export function isSourceAttack(trigger: Trigger): boolean {
 export function triggerText(trigger: Trigger, sourceType?: CardType, next = false): string {
   const activeIn = trigger.activeIn ?? ['board'];
   const ordinary = boardOnly(trigger);
+  if (ordinary && trigger.on === 'healed' && trigger.who === 'any' && trigger.targetKind === 'minion'
+      && !trigger.tribe && (!trigger.whose || trigger.whose === 'any')) {
+    return 'Каждый раз, когда любое существо получает исцеление,';
+  }
   if (ordinary && trigger.tribe && trigger.who === 'friendly'
       && (!trigger.whose || trigger.whose === 'friendly')
       && (!trigger.targetKind || trigger.targetKind === 'minion' || trigger.targetKind === 'character')) {

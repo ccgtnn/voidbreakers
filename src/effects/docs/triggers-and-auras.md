@@ -1,7 +1,7 @@
 # Статусы, триггеры и ауры
 
 Статусы: frozen, immune, stealth, poisonous, lifesteal, silenced, bleeding, dormant. Длительности: permanent, thisTurn, nextTurn, {turns}, whileSourceAlive; nextTurn — следующий ход владельца цели. Семантика/истечение — engine.
-Триггеры: battlecry/spell/deathrattle, damaged/dealtDamage/beforeAttack/afterAttack, turnStart/turnEnd/afterSpell, cardDrawn/cardPlayed/minionSummoned/minionDied; who — участник, whose — владелец события, targetKind — вид цели; activeIn по умолчанию ['board']. Диспетчеризация — engine.
+Триггеры: battlecry/spell/deathrattle, damaged/healed/dealtDamage/beforeAttack/afterAttack, turnStart/turnEnd/afterSpell, cardDrawn/cardPlayed/minionSummoned/minionDied; who — участник, whose — владелец события, targetKind — вид цели; activeIn по умолчанию ['board']. Диспетчеризация — engine.
 addTrigger {ability, owner: 'source' | 'player', once}: только регистрация через api.addTrigger(ownerRef, ability, once, source); вложенные эффекты не исполняются и не требуют цели при розыгрыше. Для player ownerRef = сам игрок, регистрация не зависит от жизни источника; engine при once удаляет её после первого подходящего события (turnStart/whose: friendly — следующий свой ход).
 Aura.scope: Filter | 'source'; source — только источник, например attack/add/+3/whileDamaged или +2/opponentTurn. resolveAuraTargets выбирает цели без применения ауры; условия, пересчёт и модификаторы остаются в engine.
 
@@ -13,3 +13,19 @@ Aura — union: {stat, op, value, scope, condition?} | {keyword, scope, conditio
 Aura.scope {adjacentToSource: true} выбирает соседей существа-источника через общий фильтр. Состав соседей определяется позицией при каждом пересчёте в engine.
 
 Аура «Ваш герой обладает Неуязвимостью»: `{status: 'immune', scope: {kind: 'hero', side: 'friendly'}}`. Это минимальный статусный вариант Aura: другие StatusName пока не поддерживаются; цели — герои/существа (включая source), условия общие. validateCard отвергает другие статусы, смешение вариантов и явно не-персонажные цели. Срок действия задаёт активность источника в engine, а не duration.
+
+## healed — контракт для следующего engine-PR
+
+Контракт подготовлен в effects; подключение событий engine — следующий PR.
+Послушница Маяка ещё не работает в игре; настоящая карта не добавлена.
+Субъект события и eventTarget — исцелённый персонаж, а не источник лечения.
+who относится к исцелённому персонажу, whose — к его владельцу.
+Событие соответствует фактическому восстановлению здоровья > 0.
+Одна реакция на одно исцеление персонажа, не на каждую единицу здоровья.
+Лечение полностью здорового персонажа не создаёт реакцию.
+targetKind: minion исключает героев; who: any включает самого носителя.
+activeIn ограничивает зону носителя способности, по умолчанию ['board'].
+Форма способности Послушницы (1 мана, существо 1/3):
+`{trigger: {on: 'healed', who: 'any', targetKind: 'minion'}, effects: [{type: 'draw', count: 1}]}`.
+Общие ограничения validateCard сохраняются: eventTarget допустим,
+выбранная игроком цель недоступна, включая вложенные эффекты и addTrigger.
