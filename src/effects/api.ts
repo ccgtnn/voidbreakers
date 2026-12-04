@@ -4,12 +4,22 @@ import type {
   KeywordName, CardType, Duration, EntityRef, Filter, PlayerId, StatName, StatOp, StatusName,
 } from './types/entities';
 
+/** Provenance belongs to the effect owner, independently of the target and historical source. */
+export interface HealingOrigin {
+  player: PlayerId;
+  source: EntityRef;
+  sourceType: CardType;
+  /** Secondary Lifesteal healing/damage cannot generate Lifesteal again. */
+  lifesteal?: true;
+}
+
 /** Engine owns state, legality, filtering, trigger dispatch and duration expiry. */
 export interface EffectApi {
   query(filter: Filter, context: EffectContext): EntityRef[];
   random(): number;
   damage(source: EntityRef, target: EntityRef, amount: number): void;
-  heal(target: EntityRef, amount: number): void;
+  /** A target list is one healing effect: snapshot conversion and amount before its hits. */
+  heal(target: EntityRef | readonly EntityRef[], amount: number, origin?: HealingOrigin): void;
   getArmor(player: PlayerId): number;
   gainArmor(player: PlayerId, amount: number): void;
   loseArmor(player: PlayerId, amount: number): void;
