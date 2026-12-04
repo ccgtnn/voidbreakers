@@ -19,7 +19,8 @@ export interface EffectApi {
   chooseOne?(options: ChooseOption[], then: EffectContinuation[], context: EffectContext): boolean;
   discover?(player: PlayerId, pool: DiscoverPool, then: Effect[], context: EffectContext, continuation?: EffectContinuation[]): boolean | void;
   destroy(target: EntityRef): void;
-  readStat(target: EntityRef, stat: StatName): number;
+  /** Without mode, read the characteristic; current reads remaining health of a hero/minion. */
+  readStat(target: EntityRef, stat: StatName, mode?: 'current'): number;
   addModifier(target: EntityRef, stat: StatName, op: StatOp, value: number,
     duration: Duration, source: EntityRef): void;
   addKeyword(target: EntityRef, keyword: KeywordName, duration: Duration, source: EntityRef): void;

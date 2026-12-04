@@ -28,9 +28,9 @@ type TextHandlers = { [K in Effect['type']]: (effect: Extract<Effect, { type: K 
 const handlers: TextHandlers = {
   damage: (e, ctx) => {
     const armor = typeof e.amount === 'object' && e.amount.type === 'armor' ? e.amount : undefined;
-    const targetStat = typeof e.amount === 'object' && e.amount.type === 'targetStat';
+    const targetStat = typeof e.amount === 'object' && e.amount.type === 'targetStat' ? e.amount : undefined;
     const amount = armor ? `урон, равный ${armorText(armor)}`
-      : targetStat ? 'урон, равный его атаке' : countedText(e.amount, damageForms);
+      : targetStat ? `урон, равный ${targetStat.stat === 'health' ? 'текущему здоровью выбранной цели' : 'его атаке'}` : countedText(e.amount, damageForms);
     if (e.split && e.amount === 1) return `Нанесите ${amount} ${singleSplitTarget(e.target)}`;
     if (e.split) return `Нанесите ${amount}, ${armor || targetStat ? 'распределённый' : 'распределённые'} случайным образом между ${splitTargetText(e.target)}${armor?.max === undefined ? '' : ` (не больше ${armor.max})`}`;
     let to = target(e.target, ctx);

@@ -7,6 +7,12 @@ import { countedText, modificationText, setStatText } from './values';
 import { durationText } from './words';
 
 export function modifyStatText(e: Extract<Effect, { type: 'modifyStat' }>, ctx: TextContext): string {
+  if (e.stat === 'health' && e.op === 'add' && e.duration === 'permanent'
+      && typeof e.value === 'object' && e.value.type === 'targetStat' && e.value.stat === 'health'
+      && typeof e.target !== 'string' && e.target.type === 'chosen' && e.target.filter.kind === 'minion'
+      && (!e.target.filter.zone || e.target.filter.zone === 'board')) {
+    return `Удвойте текущее здоровье ${targetText(e.target, 'genitive')}`;
+  }
   if (e.op === 'set') {
     const possessive = e.target === 'eventTarget';
     const owner = possessive ? ctx.eventNoun === 'Она' ? 'её' : 'его' : targetText(e.target, 'genitive');
