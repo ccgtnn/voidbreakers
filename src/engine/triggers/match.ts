@@ -8,6 +8,7 @@ import type { TriggerSource } from './sources';
 interface Signal { on: Trigger['on']; subject?: EntityRef | undefined; target?: EntityRef; player: 0 | 1 }
 function signal(event: MatchEvent, on: Trigger['on']): Signal | undefined {
   switch (event.type) {
+    case 'healed': return { on: 'healed', subject: event.target, target: event.target, player: event.target.player };
     case 'minionDamaged': case 'heroDamaged': {
       if (on !== 'damaged' && on !== 'dealtDamage') return;
       const target: EntityRef = event.type === 'heroDamaged' ? { kind: 'hero', player: event.player } : event.target;
