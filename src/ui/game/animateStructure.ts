@@ -1,6 +1,6 @@
 import type { PlayerId } from '../../engine/index';
 import { ANIMATION_MS, motionFactor, type AnimationStep } from './animationQueue';
-import { match, shownViewer } from './store';
+import { animationAfter, shownViewer } from './store';
 import { structureGeometry } from './structureGeometry';
 import { animateMatchEnd } from './animateMatchEnd';
 
@@ -11,7 +11,7 @@ export function animateStructure(scene: HTMLElement, step: AnimationStep, reduce
   const g = structureGeometry(scene, animations), factor = motionFactor(reduced, step.speed);
   const { number, find, box, place, play } = g;
   const handTarget = (player: PlayerId, cardId: string, instanceId?: number) => {
-    const own = player === shownViewer.value, hand = match.value.players[player].hand;
+    const own = player === shownViewer.value, hand = animationAfter.value.players[player].hand;
     const index = instanceId === undefined ? hand.map(c => c.cardId).lastIndexOf(cardId) : hand.findIndex(c => c.instanceId === instanceId);
     const width = own ? g.length('--player-card-width') : number('--enemy-card-width');
     const height = own ? g.length('--player-card-height') : number('--enemy-card-height');

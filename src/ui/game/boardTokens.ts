@@ -1,6 +1,6 @@
 import { computed } from 'vue';
 import { createMinion, type MatchState, type PlayerId } from '../../engine/index';
-import { animationCompleted, animationItems, match } from './store';
+import { animationCompleted, animationItems, animationAfter } from './store';
 import { catalog } from './catalog';
 import { boardMinion } from './selectors';
 import { statusPresentation } from './mechanicView';
@@ -9,7 +9,7 @@ import { animationTarget, type AnimationItem } from './animationQueue';
 type Token = ReturnType<typeof boardMinion>;
 /** Presentation tokens only. shown and match are never mutated or reconstructed. */
 export function useBoardTokens(current: () => Token[], player: () => PlayerId) {
-  return computed(() => projectBoardTokens(current(), player(), match.value, animationCompleted.value, animationItems.value));
+  return computed(() => projectBoardTokens(current(), player(), animationAfter.value, animationCompleted.value, animationItems.value));
 }
 export function projectBoardTokens(tokens: Token[], player: PlayerId, finalState: MatchState,
   completed: readonly AnimationItem[], active: readonly AnimationItem[]) {

@@ -1,0 +1,108 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { watch } from 'vue';
+import { createAnimationPlayback } from '../../src/ui/game/animationPlayback';
+import type { AnimationStep } from '../../src/ui/game/animationQueue';
+import { createBotRunner } from '../../src/ui/game/botRunner';
+import { catalog } from '../../src/ui/game/catalog';
+import * as ai from '../../src/ai/index';
+import { ready, run } from './animationFixture';
+import { uniformSpeeds } from './speedFixture';
+
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(0); });
+afterEach(() => { expect(vi.getTimerCount()).toBe(0); vi.restoreAllMocks(); vi.useRealTimers(); });
+const move = (duration = 100): AnimationStep[] => [{ kind: 'move', items: [], duration }];
+function fixture() {
+  const a = ready(), b = run(a, { type: 'endTurn', player: 0 }).state;
+  const c = run(b, { type: 'endTurn', player: 1 }).state;
+  const d = run(c, { type: 'endTurn', player: 0 }).state;
+  let speeds = uniformSpeeds(1);
+  const p = createAnimationPlayback(a, () => speeds);
+  return { a, b, c, d, p, slow: () => { speeds = uniformSpeeds(.5); } };
+}
+it('runs A → empty → B → C without replacing steps, repeating steps or dropping busy', () => {
+  const { a, b, c, d, p, slow } = fixture();
+  const busy: boolean[] = [], phases: AnimationStep[] = [];
+  const stop = watch(p.busy, value => busy.push(value), { flush: 'sync' });
+  const stopStep = watch(p.step, value => { if (value) phases.push(value); }, { flush: 'sync' });
+  p.enqueueSteps(a, b, move());
+  const first = p.step.value;
+  p.enqueueSteps(b, b, []);
+  slow(); p.enqueueSteps(b, c, move());
+  p.enqueueSteps(c, d, move());
+  expect(p.step.value).toBe(first);
+  expect(p.after.value).toBe(b); expect(p.shown.value).toBe(a);
+  expect(p.speeds.value.service).toBe(10);
+  vi.advanceTimersByTime(100);
+  expect(p.shown.value).toBe(b); expect(p.after.value).toBe(c);
+  expect(p.step.value?.duration).toBe(200); expect(p.completed.value).toEqual([]);
+  vi.advanceTimersByTime(200);
+  expect(p.shown.value).toBe(c); expect(p.after.value).toBe(d);
+  vi.advanceTimersByTime(200);
+  expect(p.shown.value).toBe(d); expect(busy).toEqual([true, false]);
+  expect(phases).toHaveLength(3); expect(new Set(phases).size).toBe(3);
+  stop(); stopStep();
+});
+it('keeps the tail and frozen settings while paused, including drained motion', () => {
+  const { a, b, c, p, slow } = fixture();
+  p.enqueueSteps(a, b, move()); const release = p.retainMotion();
+  vi.advanceTimersByTime(100); p.pause(); slow();
+  p.enqueueSteps(b, c, move()); release();
+  vi.advanceTimersByTime(5000);
+  expect(p.shown.value).toBe(a); expect(p.paused.value).toBe(true);
+  expect(p.step.value?.duration).toBe(100);
+  p.resume(); expect(p.shown.value).toBe(b);
+  expect(p.step.value?.duration).toBe(200);
+  vi.advanceTimersByTime(200); expect(p.shown.value).toBe(c);
+});
+it.each(['skip', 'reset'] as const)('%s discards the tail and invalidates old callbacks and motion', action => {
+  const schedule = vi.spyOn(globalThis, 'setTimeout');
+  const { a, b, c, d, p } = fixture();
+  p.enqueueSteps(a, b, move());
+  const old = schedule.mock.calls.map(([callback]) => callback as () => void);
+  const release = p.retainMotion();
+  p.enqueueSteps(b, c, move()); p.enqueueSteps(c, d, []); p.pause();
+  if (action === 'skip') p.skip(); else p.reset(a);
+  expect(p.shown.value).toBe(action === 'skip' ? d : a);
+  expect(p.busy.value).toBe(false); expect(p.paused.value).toBe(false);
+  p.enqueueSteps(a, b, move()); const active = p.step.value;
+  const newRelease = p.retainMotion();
+  old.forEach(callback => callback()); release(50000); release();
+  expect(p.step.value).toBe(active); expect(p.remaining()).toBe(100);
+  vi.advanceTimersByTime(100); expect(p.busy.value).toBe(true);
+  newRelease(); expect(p.shown.value).toBe(b); expect(p.busy.value).toBe(false);
+});
+it('keeps bot decisions behind the entire tail after endTurn, including final FLIP', () => {
+  const { a, b, c, d, p } = fixture();
+  p.enqueueSteps(a, b, move()); p.enqueueSteps(b, c, []); p.enqueueSteps(c, d, move());
+  const choose = vi.spyOn(ai, 'chooseAction').mockReturnValue({ type: 'endTurn', player: 1 });
+  let done = false;
+  const send = vi.fn(() => { done = true; return true; });
+  const runner = createBotRunner({ read: () => ({ state: d, bot: done ? null : 1 }), catalog,
+    act: send, error: () => undefined, isAnimating: () => p.busy.value });
+  runner.update(); vi.advanceTimersByTime(100);
+  const release = p.retainMotion(); vi.advanceTimersByTime(1000);
+  expect(choose).not.toHaveBeenCalled(); expect(send).not.toHaveBeenCalled();
+  release(); vi.advanceTimersByTime(750);
+  expect(send).toHaveBeenCalledOnce(); expect(p.shown.value).toBe(d);
+  runner.stop(); p.skip();
+});
+it('preserves the landing → battlecry FLIP boundary with another accepted packet waiting', async () => {
+  const { play } = await import('./animationFixture');
+  const before = ready(); before.players[0].hero.damage = 5;
+  const result = play(before, 'neutral-12', { target: { kind: 'hero', player: 0 } });
+  const next = run(result.state, { type: 'endTurn', player: 0 });
+  const p = createAnimationPlayback(before, () => uniformSpeeds(1));
+  const origin = { instanceId: before.players[0].hand[0]!.instanceId, x: 20, y: 30 };
+  p.enqueue(before, result.state, result.events, false, { viewer: 0, bot: 1, origin });
+  origin.x = 99;
+  const landing = p.step.value, release = p.retainMotion();
+  p.enqueue(result.state, next.state, next.events, true, { viewer: 1, bot: 0 });
+  expect(p.context.value).toMatchObject({ viewer: 0, bot: 1, origin: { x: 20 } });
+  expect(p.events.value).toEqual(result.events);
+  vi.advanceTimersByTime(1000); expect(p.step.value).toBe(landing);
+  p.pause(); release(); vi.advanceTimersByTime(5000);
+  expect(p.step.value).toBe(landing); p.resume();
+  expect(p.step.value?.kind).toBe('battlecryAim');
+  expect(p.after.value).toBe(result.state);
+  vi.runAllTimers(); expect(p.shown.value).toBe(next.state);
+});

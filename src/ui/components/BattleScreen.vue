@@ -18,7 +18,7 @@ import EndTurnButton from './EndTurnButton.vue';
 import TurnLog from './TurnLog.vue';
 import RopeFuse from './RopeFuse.vue';
 import { useBattleTimer } from '../game/useBattleTimer';
-import { match as logical, animationCompletedSteps } from '../game/store';
+import { animationAfter, animationCompletedSteps } from '../game/store';
 import { settingsOpen } from '../game/settingsPanelState';
 import { structureHand, hideStructureHand } from '../game/structureHand';
 import { handCard } from '../game/selectors';
@@ -34,7 +34,7 @@ watch(viewer, () => { handoff.value = mode.value === 'hot-seat' && match.value.w
 const turnTimer = props.sandbox ? ref({ phase: 'hidden' as const, fraction: 0 })
   : useBattleTimer(cancelSelection, () => handoff.value);
 const sides = computed(() => battleSides(match.value, actions.value, heroes, viewer.value).map(entry => {
-  const hand = structureHand(match.value, logical.value, entry.id, animationCompletedSteps.value);
+  const hand = structureHand(match.value, animationAfter.value, entry.id, animationCompletedSteps.value);
   return { ...entry, hand: entry.side === 'player' ? hand.map(c => handCard(c, actions.value)) : [], count: hand.length,
     hideHand: handoff.value || hideStructureHand(match.value, entry.id, animationCompletedSteps.value) };
 }));

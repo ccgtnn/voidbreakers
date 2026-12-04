@@ -10,7 +10,7 @@ vi.mock('../../src/ui/game/store', async () => {
   const { createMatchState } = await import('../../src/engine/index');
   const state = createMatchState();
   const playback = createAnimationPlayback(state, () => ({ combat: 10, effects: 10, choices: 10, service: 10 }));
-  return { testPlayback: playback, animationStep: playback.step, animationPaused: playback.paused,
+  return { testPlayback: playback, animationAfter: playback.after, animationStep: playback.step, animationPaused: playback.paused,
     match: { value: state }, shown: playback.shown, shownViewer: { value: 0 },
     reducedMotion: () => false, skipAnimations: playback.skip };
 });
