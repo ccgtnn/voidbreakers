@@ -64,7 +64,8 @@ export function runEffects(effects: readonly Effect[], context: EffectContext,
         context, tail(index + 1));
     }
     if (effect.type === 'destroy' && typeof effect.target !== 'string' && effect.target.type === 'chosen'
-        && next?.type === 'damage' && typeof next.amount === 'object' && next.amount.type === 'targetStat') {
+        && next?.type === 'damage' && typeof next.amount === 'object' && next.amount.type === 'targetStat'
+        && next.amount.stat === 'attack') {
       const [target] = resolveTargets(effect.target, context);
       if (target) {
         const amount = context.api.readStat(target, next.amount.stat);
