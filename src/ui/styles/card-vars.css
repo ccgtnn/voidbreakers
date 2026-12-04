@@ -130,6 +130,10 @@
   --shield-fill: radial-gradient(ellipse at 35% 20%, #fff8d14d, #e9b83e12 60%, #f7da785e);
   --shield-shadow: inset 0 0 16px #ffe59699, 0 0 12px #f2c65988;
   --hand-layer: 10;
+  --bot-hand-transition: 140ms ease-out;
+  --bot-hand-shift-x: 0px;
+  --bot-hand-lift: -12px;
+  --bot-hand-shadow: 0 0 8px #a7f8ec66;
   --hand-hover-layer: 11;
   --hand-focus-outline: #a7f8ec;
   --hand-focus-offset: 6px;

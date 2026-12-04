@@ -10,7 +10,7 @@ import { catalog } from './catalog';
 import { watchingPlayer } from './selectors';
 import { createAnimationPlayback } from './animationPlayback';
 import { choiceEntrance, choiceKey } from './structureSteps';
-import { createBotRunner, needsBot, type BotActResult } from './botRunner';
+import { createBotRunner, needsBot, type BotActResult, type BotHandIntent } from './botRunner';
 
 const defaultHeroes = [getHero('virgil')!, getHero('soladris')!] as const;
 const activeHeroes = shallowReactive<[HeroDef, HeroDef]>([...defaultHeroes]);
@@ -62,7 +62,10 @@ export const botBusy = computed(() => selectedMode.value === 'bot' && !failedBot
 export const inputBusy = computed(() => turnExpired.value || failedBot.value || botBusy.value || animationBusy.value);
 export const actions = computed(() => selectedMode.value === null || turnExpired.value || failedBot.value || botBusy.value
   ? [] : legalActions(current.value, catalog, viewer.value));
+const handIntent = shallowRef<BotHandIntent | null>(null);
+export const botHandIntent = shallowReadonly(handIntent);
 const runner = createBotRunner({
+  onIntent: intent => { handIntent.value = intent; },
   read: () => ({ state: current.value, bot: failedBot.value ? null : botSide.value }), catalog,
   isAnimating: () => animationBusy.value,
   skipAnimations: playback.skip,

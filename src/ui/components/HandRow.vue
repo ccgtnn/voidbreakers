@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { animationCompleted, animationStep } from '../game/store';
+import { animationCompleted, animationStep, botHandIntent } from '../game/store';
 import { drawnCards, playedHandIds } from '../game/handPresentation';
 import { handCard as projectCard } from '../game/selectors';
 import type { PlayerId } from '../../engine/index';
@@ -31,7 +31,7 @@ function choose(instanceId: number, button = 0) {
       </div>
     </template>
     <template v-else>
-      <div v-for="card in visibleCount" :key="card" class="card-back" aria-hidden="true"><span /></div>
+      <div v-for="card in visibleCount" :key="card" class="card-back" :class="{ 'bot-touched': botHandIntent?.player === playerId && botHandIntent.position === card - 1 }" aria-hidden="true"><span /></div>
     </template>
   </div>
 
