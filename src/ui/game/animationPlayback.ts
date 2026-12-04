@@ -1,5 +1,6 @@
 import { groupSpeed, parseAnimationSpeeds, type AnimationSpeeds } from './animationSpeed';
 import { STEP_GROUP } from './animationGroups';
+import { botRevealPhases } from './botCardReveal';
 import { speedDuration } from './animationTiming';
 import type { AnimationContext } from './castSteps';
 import { computed, shallowReadonly, shallowRef } from 'vue';
@@ -49,7 +50,9 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
     speeds.value = parseAnimationSpeeds(readSpeeds());
     queue = steps.map(s => {
       const speed = groupSpeed(speeds.value, STEP_GROUP[s.kind]);
-      return { ...s, speed, duration: speedDuration(s.duration, speed),
+      // Bot reading time is already real time; only its transitions scale.
+      const duration = s.botReveal ? botRevealPhases(s.botReveal.reduced, speed).duration : speedDuration(s.duration, speed);
+      return { ...s, speed, duration,
         items: s.items.map(item => 'delay' in item ? { ...item, delay: speedDuration(item.delay, speed) } : item) };
     });
     index = 0;

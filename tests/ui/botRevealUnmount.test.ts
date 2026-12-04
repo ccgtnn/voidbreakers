@@ -26,7 +26,7 @@ const renderer = createRenderer<Host, Host>({
   parentNode: child => child.parentElement ?? null, nextSibling: () => null,
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); cancel.mockClear(); });
-it.each([100, 2000, 5500])('unmount at %i ms cancels the bot reveal WAAPI and queue', async elapsed => {
+it.each([100, 900, 1600])('unmount at %i ms cancels the bot reveal WAAPI and queue', async elapsed => {
   vi.useFakeTimers();
   const { testPlayback: playback } = await vi.importMock<{ testPlayback: ReturnType<typeof createAnimationPlayback> }>('../../src/ui/game/store');
   const state = createMatchState();
@@ -49,7 +49,7 @@ it.each([100, 2000, 5500])('unmount at %i ms cancels the bot reveal WAAPI and qu
   });
   app.provide(ssrContextKey, {}); app.mount(scene);
   await nextTick(); await nextTick();
-  expect(playback.step.value?.duration).toBe(5800);
+  expect(playback.step.value?.duration).toBe(1800);
   vi.advanceTimersByTime(elapsed);
   app.unmount();
   expect(cancel).toHaveBeenCalledOnce();
