@@ -15,7 +15,7 @@ export interface EntityRef {
 
 export type StatName = 'attack' | 'health' | 'cost' | 'durability' | 'maxMana'
   | 'manaPerTurn' | 'handLimit' | 'boardSlots' | 'drawsPerTurn' | 'turnTime'
-  | 'spellDamage' | 'heroPowerCost' | 'tempMana';
+  | 'spellDamage' | 'heroPowerCost' | 'tempMana' | 'healingToDamage';
 export type StatOp = 'add' | 'set' | 'multiply' | 'min' | 'max';
 export type Duration = 'permanent' | 'thisTurn' | 'nextTurn'
   | { turns: number } | 'whileSourceAlive';

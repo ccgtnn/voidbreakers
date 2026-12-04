@@ -16,8 +16,9 @@ import { query } from './query';
 /** Mutates a working state; callers outside dispatch must explicitly clone first. */
 export function createEffectApi(state: MatchState, catalog: CardCatalog, events: MatchEvent[], deferWinner = false, damageOptions: DamageOptions = {}): EffectApi {
   const context = { state, catalog, events, deferWinner, ...damageOptions };
+  const modifiers = modifierOperations(context);
   return {
-    ...combatOperations(context), ...modifierOperations(context), ...resourceOperations(context),
+    ...combatOperations(context, modifiers.spellDamage), ...modifiers, ...resourceOperations(context),
     discover: discoverOperation(context),
     chooseOne: chooseOneOperation(context),
     query: (filter, effectContext) => query(state, catalog, filter, effectContext),

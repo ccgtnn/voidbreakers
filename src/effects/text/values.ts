@@ -45,6 +45,7 @@ const setStatSubjects: Record<StatName, readonly [string, 'равным' | 'ра
   boardSlots: ['количество мест на столе', 'равным'], drawsPerTurn: ['количество карт за ход', 'равным'],
   turnTime: ['время хода в секундах', 'равным'], spellDamage: ['урон от заклинаний', 'равным'],
   heroPowerCost: ['стоимость силы героя', 'равной'], tempMana: ['временная мана', 'равной'],
+  healingToDamage: ['преобразование лечения в урон', 'равным'],
 };
 
 export function setStatText(stat: StatName, owner: string, value: Value, possessive = false): string {

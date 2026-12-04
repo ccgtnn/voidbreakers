@@ -20,5 +20,6 @@
 - [Копирование из колоды](docs/copy-from-deck.md) — контракт effects → engine; engine ещё не подключён, настоящая карта не добавлена.
 - [Цели и фильтры](docs/targets-and-filters.md) — target, query, requiresTarget и validTargets.
 - [Статусы, триггеры и ауры](docs/triggers-and-auras.md) — длительности, addTrigger и resolveAuraTargets.
+- [Лечение вместо здоровья наносит урон](docs/healing-to-damage.md) — аура, происхождение heal и массовые эффекты.
 - [Генератор текста](docs/text-generator.md) — describeCard, шаблоны, согласование и объединение эффектов.
 - [Покрытие механик и план расширений](docs/mechanics-coverage.md) — таблица существующих выражений и необходимых расширений.

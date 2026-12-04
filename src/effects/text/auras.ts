@@ -12,6 +12,12 @@ export function describeAuras(auras: readonly Aura[]): string[] {
     const next = auras[i + 1];
     const condition = aura.condition === 'whileDamaged' ? 'Пока это существо ранено, '
       : aura.condition === 'opponentTurn' ? 'Во время хода противника ' : '';
+    if (aura.stat === 'healingToDamage' && aura.op === 'add' && typeof aura.value === 'number'
+        && aura.value > 0 && aura.scope !== 'source' && aura.scope.kind === 'player'
+        && Object.keys(aura.scope).length === 2 && aura.scope.side === 'friendly') {
+      parts.push(sentence(`${condition}ваши карты и сила героя, восстанавливающие здоровье, вместо этого наносят урон`));
+      continue;
+    }
     const singular = aura.scope === 'source' || (aura.status !== undefined && aura.scope.kind === 'hero'
       && (aura.scope.side === 'friendly' || aura.scope.side === 'enemy'));
     const subject = aura.scope === 'source' ? 'это существо' : filterText(aura.scope, 'nominative', !singular);

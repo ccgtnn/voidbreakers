@@ -60,7 +60,10 @@ export class FakeApi implements EffectApi {
     return value;
   }
   damage(...args: Parameters<EffectApi['damage']>): void { this.calls.push(['damage', ...args]); }
-  heal(...args: Parameters<EffectApi['heal']>): void { this.calls.push(['heal', ...args]); }
+  heal(target: Parameters<EffectApi['heal']>[0], amount: number): void {
+    if ('kind' in target) this.calls.push(['heal', target, amount]);
+    else for (const entry of target) this.heal(entry, amount);
+  }
   getArmor(player: PlayerId): number {
     this.calls.push(['getArmor', player]);
     return this.armor[player];

@@ -32,7 +32,8 @@ export function damage(effect: Extract<Effect, { type: 'damage' }>, context: Eff
 
 export const heal: EffectHandler<'heal'> = (effect, context) => {
   const amount = Math.max(0, Math.floor(evaluateValue(effect.amount, context)));
-  for (const target of resolveTargets(effect.target, context)) context.api.heal(target, amount);
+  context.api.heal(resolveTargets(effect.target, context), amount,
+    { player: context.player, source: context.source, sourceType: context.sourceType });
 };
 
 export const destroy: EffectHandler<'destroy'> = (effect, context) => {

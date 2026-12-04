@@ -18,6 +18,13 @@ export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef
   }
   if (card.tribes !== undefined && card.type !== 'minion') errors.push(`${card.id}: tribes require a minion`);
   card.auras.forEach((aura, index) => {
+    if (aura.stat === 'healingToDamage') {
+      const path = `${card.id}.auras[${index}]`;
+      if (aura.scope === 'source' || aura.scope.kind !== 'player') errors.push(`${path}: healingToDamage requires player targets`);
+      if (aura.op !== 'add' || typeof aura.value !== 'number' || !Number.isSafeInteger(aura.value) || aura.value <= 0) {
+        errors.push(`${path}: healingToDamage requires add and a positive safe integer`);
+      }
+    }
     if (aura.status === undefined) return;
     const path = `${card.id}.auras[${index}]`;
     if (aura.status !== 'immune') errors.push(`${path}: status aura supports only immune`);
