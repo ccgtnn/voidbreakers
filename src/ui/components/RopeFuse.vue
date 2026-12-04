@@ -13,10 +13,11 @@ defineProps<{ phase: TimerPhase; fraction: number }>();
 .rope-fuse {
   position: absolute;
   pointer-events: none;
-  left: var(--end-turn-x);
-  top: var(--timer-y);
-  width: var(--end-turn-width);
+  left: var(--rope-x);
+  top: var(--rope-y);
+  width: var(--rope-width);
   height: var(--rope-height);
+  transform: var(--center-both);
   border-radius: var(--rope-radius);
   background: var(--rope-track);
   overflow: hidden;
