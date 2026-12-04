@@ -19,6 +19,7 @@ export type Effect =
   | { type: 'gainArmor'; amount: Value }
   | { type: 'loseArmor'; amount: Value }
   | { type: 'draw'; count: Value }
+  | { type: 'copyFromDeck'; side: Side; count: Value }
   | { type: 'gainManaCrystal'; count: number; full: false }
   | { type: 'discard'; count: Value; random: true }
   | { type: 'destroy'; target: TargetSpec }

@@ -17,6 +17,7 @@
 
 - [Выберите эффект](docs/choose-one.md) — варианты, цели и продолжения исполнения.
 - [Кирпичики, значения и EffectApi](docs/bricks.md) — эффекты, Value, пулы, Раскопка и временная мана.
+- [Копирование из колоды](docs/copy-from-deck.md) — контракт effects → engine; engine ещё не подключён, настоящая карта не добавлена.
 - [Цели и фильтры](docs/targets-and-filters.md) — target, query, requiresTarget и validTargets.
 - [Статусы, триггеры и ауры](docs/triggers-and-auras.md) — длительности, addTrigger и resolveAuraTargets.
 - [Генератор текста](docs/text-generator.md) — describeCard, шаблоны, согласование и объединение эффектов.

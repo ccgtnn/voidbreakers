@@ -4,8 +4,8 @@ import type { EffectHandlers } from './handlers';
 import { damage, destroy, heal } from './combat';
 import { addKeyword, addStatus, modifyStat, removeStatus } from './modifiers';
 import { createCard, discard, equipWeapon, destroyWeapon, draw, gainManaCrystal, gainArmor, loseArmor, summon } from './resources';
-import { matchesCondition } from './values';
-import { resolveTargets } from './targets';
+import { evaluateValue, matchesCondition } from './values';
+import { playerFor, resolveTargets } from './targets';
 import { addTrigger } from './triggers';
 import { isSingleMinionDamage } from './target-died';
 
@@ -21,6 +21,10 @@ export const effectHandlers: EffectHandlers = Object.freeze({
   damage: (effect, context) => { damage(effect, context); },
   heal, gainArmor, loseArmor, draw, gainManaCrystal, discard, destroy, modifyStat, addKeyword, addStatus, removeStatus,
   summon, equipWeapon, createCard, destroyWeapon, addTrigger,
+  copyFromDeck: (effect, context) => {
+    if (!context.api.copyFromDeck) throw new UnsupportedEffectError('copyFromDeck');
+    context.api.copyFromDeck(context.player, playerFor(effect.side, context), evaluateValue(effect.count, context));
+  },
   transform: (effect, context) => {
     for (const target of resolveTargets(effect.target, context)) {
       context.api.transform(target, effect.cardId);

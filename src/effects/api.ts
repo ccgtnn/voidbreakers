@@ -14,6 +14,8 @@ export interface EffectApi {
   gainArmor(player: PlayerId, amount: number): void;
   loseArmor(player: PlayerId, amount: number): void;
   draw(player: PlayerId, count: number): void;
+  /** Copy random deck instances into player's hand; engine owns RNG, cloning and capacity. */
+  copyFromDeck?(player: PlayerId, fromPlayer: PlayerId, count: number): void;
   gainManaCrystal(player: PlayerId, count: number, full: false): void;
   discardRandom(player: PlayerId, count: number): void;
   chooseOne?(options: ChooseOption[], then: EffectContinuation[], context: EffectContext): boolean;
