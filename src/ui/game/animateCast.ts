@@ -72,7 +72,7 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
     if (item.kind === 'summon' && item.played && !item.preplaced) {
       const target = find(`[data-character="${characterKey(item.event.target)}"]`);
       if (!target) continue;
-      const to = box(target), player = item.event.player, own = player === shownViewer.value;
+      const to = box(target.querySelector<HTMLElement>('.minion-token') ?? target), player = item.event.player, own = player === shownViewer.value;
       const hand = shown.value.players[player].hand, cardIndex = hand.findIndex(c => c.instanceId === item.event.target.instanceId);
       const width = number('--card-width-logical'), height = number('--card-height-logical');
       const probe = document.createElement('div');
@@ -83,13 +83,26 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
       probe.remove();
       const from = item.origin ?? { x: number('--hand-x') + (Math.max(0, cardIndex) - (hand.length - 1) / 2) * (handWidth + number(own ? '--player-hand-gap' : '--enemy-hand-gap')),
         y: number(own ? '--player-hand-y' : '--enemy-hand-y') + handHeight / 2 };
-      place(effect, from.x, from.y, width, height);
+      place(effect, reduced ? to.x : from.x, reduced ? to.y : from.y, width, height);
       const dx = to.x - from.x, dy = to.y - from.y;
       const duration = ANIMATION_MS[item.entrance === 'legendary' ? 'legendaryLanding' : 'landing'] * motionFactor(reduced, step.speed);
-      const sx = to.width / width, sy = to.height / height;
+      const sx = to.width / width, sy = to.height / height, lift = number('--summon-lift');
+      const card = effect.querySelector<HTMLElement>('.landing-card');
+      const token = effect.querySelector<HTMLElement>('.landing-token');
+      if (token) {
+        place(token, width / 2, height / 2, to.width, to.height);
+        token.style.transform = `scale(${1 / sx},${1 / sy})`;
+        play(token, [{ opacity: 0 }, { opacity: 0, offset: .35 },
+          { opacity: 1, offset: .65 }, { opacity: 1 }], duration);
+      }
+      if (card) play(card, [{ opacity: 1 }, { opacity: 1, offset: .3 },
+        { opacity: 0, offset: .6 }, { opacity: 0 }], duration);
+      // Reduced motion still morphs in place, at the exact destination geometry.
+      if (reduced) effect.style.transform = `scale(${sx},${sy})`;
       play(effect, reduced ? [{ opacity: 1 }, { opacity: 1 }]
         : [{ transform: `translate(0,0) scale(${handWidth / width},${handHeight / height})`, opacity: 1 },
-          { transform: `translate(${dx}px,${dy - number('--summon-lift')}px) scale(${sx},${sy})`, opacity: 1, offset: .55 },
+          { transform: `translate(${dx * .6}px,${dy * .6 - lift}px) scale(${sx},${sy})`, opacity: 1, offset: .3 },
+          { transform: `translate(${dx}px,${dy - lift}px) scale(${sx},${sy})`, opacity: 1, offset: .55 },
           { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, opacity: 1, offset: .75 },
           { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, opacity: 1 }], duration);
       animations.at(-1)!.onfinish = () => arrive(step, item);
@@ -99,7 +112,7 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
         burst.querySelectorAll<HTMLElement>('i').forEach((particle, i) => {
           const centered = particle.classList.contains('landing-dust') || particle.classList.contains('landing-flash');
           const angle = i * Math.PI / 4, distance = reduced || centered ? 0 : number('--landing-particle-travel') * (item.entrance === 'legendary' ? 1.5 : 1);
-          play(particle, [{ transform: 'scale(.2)', opacity: 0 }, { opacity: 0, offset: .65 },
+          play(particle, [{ transform: 'scale(.2)', opacity: 0 }, { opacity: 0, offset: .75 },
             { transform: `translate(${Math.cos(angle) * distance}px,${Math.sin(angle) * distance}px) scale(1.5)`, opacity: 1, offset: .8 },
             { transform: `translate(${Math.cos(angle) * distance * 1.3}px,${Math.sin(angle) * distance * 1.3}px) scale(2)`, opacity: 0 }], duration);
         });
@@ -107,7 +120,7 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
       const table = find('.battle-table');
       if (table && !reduced) {
         const shift = number('--landing-table-shake');
-        play(table, [{ transform: 'translate(0,0)' }, { transform: 'translate(0,0)', offset: .7 },
+        play(table, [{ transform: 'translate(0,0)' }, { transform: 'translate(0,0)', offset: .75 },
           { transform: `translate(${shift}px,${shift}px)`, offset: .8 }, { transform: `translate(${-shift}px,0)`, offset: .9 }, { transform: 'translate(0,0)' }], duration);
       }
     }
