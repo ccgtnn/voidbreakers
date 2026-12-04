@@ -46,11 +46,6 @@
   --mana-step: 32px;
   --enemy-mana-y: 150px;
   --player-mana-y: 930px;
-  --menu-display: flex;
-  --menu-x: 50px;
-  --menu-y: 110px;
-  --menu-width: 90px;
-  --menu-height: 80px;
 }
 
 /* Phone: 2520 × 1080; the player's hand extends below the scene. */
@@ -103,9 +98,4 @@
   --mana-step: 34px;
   --enemy-mana-y: 120px;
   --player-mana-y: 940px;
-  --menu-display: flex;
-  --menu-x: 50px;
-  --menu-y: 110px;
-  --menu-width: 90px;
-  --menu-height: 80px;
 }
