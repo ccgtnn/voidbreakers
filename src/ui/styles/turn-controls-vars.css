@@ -1,0 +1,38 @@
+:root {
+  --rope-height: 8px;
+  --rope-band-height: 20px;
+  --rope-radius: 4px;
+  --rope-track: #211c1a;
+  --rope-fiber-light: #be9b64;
+  --rope-fiber-dark: #624329;
+  --rope-fill: repeating-linear-gradient(115deg, var(--rope-fiber-dark) 0 2px, var(--rope-fiber-light) 2px 4px, var(--rope-fiber-dark) 4px 6px);
+  --rope-ember-size: 8px;
+  --rope-ember-fill: #fff1ae;
+  --rope-glow: 0 0 4px 2px #ff8739;
+  --rope-flame-width: 10px;
+  --rope-flame-height: 10px;
+  --rope-flame-fill: linear-gradient(0deg, #fff1ae, #ffad32 45%, #e64e1b);
+  --rope-flame-radius: 70% 30% 55% 45%;
+  --rope-flame-shift: -3px;
+  --rope-flicker-time: .45s;
+  --rope-flicker-scale: .8;
+  --rope-spark-size: 2px;
+  --rope-spark-color: #ffd375;
+  --rope-spark-rise: -8px;
+  --rope-spark-drift: 5px;
+  --rope-spark-time: .9s;
+  --rope-spark-delay: -.3s;
+  --end-turn-fill: linear-gradient(#302b25, #17191f);
+  --end-turn-pressed-fill: #151419;
+  --end-turn-text: #ffe2a1;
+  --end-turn-edge: #bc934d;
+  --end-turn-cut: 12px;
+  --end-turn-shape: polygon(var(--end-turn-cut) 0, calc(100% - var(--end-turn-cut)) 0, 100% var(--end-turn-cut), 100% calc(100% - var(--end-turn-cut)), calc(100% - var(--end-turn-cut)) 100%, var(--end-turn-cut) 100%, 0 calc(100% - var(--end-turn-cut)), 0 var(--end-turn-cut));
+  --end-turn-font: 700 22px / 1.1 system-ui, sans-serif;
+  --end-turn-glow: drop-shadow(0 0 6px #dfb44f66);
+  --end-turn-press-shift: 2px;
+  --end-turn-focus: #fff4cd;
+  --end-turn-focus-width: 4px;
+  --end-turn-touch-size: 44px;
+}
+[data-layout='phone'] { --end-turn-font: 700 30px / 1.1 system-ui, sans-serif; }
