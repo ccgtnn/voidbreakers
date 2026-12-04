@@ -1,0 +1,58 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { createRenderer, h, nextTick, ssrContextKey } from 'vue';
+import type { createAnimationPlayback } from '../../src/ui/game/animationPlayback';
+import { animateMechanics } from '../../src/ui/game/animateMechanics';
+import AnimationLayer from '../../src/ui/components/AnimationLayer.vue';
+import { waveMatch, waveScene } from './waveFixture';
+
+vi.mock('../../src/ui/game/store', async () => {
+  const { createAnimationPlayback } = await import('../../src/ui/game/animationPlayback');
+  const { createMatchState } = await import('../../src/engine/index');
+  const reduced = { value: false };
+  const playback = createAnimationPlayback(createMatchState(), () => ({ combat: 10, effects: 1, choices: 10, service: 10 }));
+  return { testPlayback: playback, testReduced: reduced, animationStep: playback.step, reducedMotion: () => reduced.value, skipAnimations: playback.skip, shownViewer: { value: 0 }, heroes: [{ powerCardId: 'power-warrior' }, { powerCardId: 'power-mage' }] };
+});
+vi.mock('../../src/ui/game/animateStep', () => ({ animateStep: animateMechanics }));
+vi.mock('../../src/ui/components/MechanicEffects.vue', () => ({ default: { render: () => null } }));
+vi.mock('../../src/ui/components/CastEffects.vue', () => ({ default: { render: () => null } }));
+vi.mock('../../src/ui/components/StructureEffects.vue', () => ({ default: { render: () => null } }));
+interface Host { parentElement?: Host; style: { setProperty: () => void } }
+const node = (): Host => ({ style: { setProperty: () => {} } });
+const renderer = createRenderer<Host, Host>({
+  createElement: node, createText: node, createComment: node,
+  insert: (child, parent) => { child.parentElement = parent; },
+  remove: () => {}, setText: () => {}, setElementText: () => {}, patchProp: () => {},
+  parentNode: child => child.parentElement ?? null, nextSibling: () => null,
+});
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+it.each((['skip', 'reset', 'unmount'] as const).flatMap(action => [false, true].map(reduced => ({ action, reduced }))))(
+  '$action / reduced=$reduced cancels real wave WAAPI and queue in every phase', async ({ action, reduced }) => {
+  vi.useFakeTimers();
+  const { testPlayback: playback, testReduced } = await vi.importMock<{ testPlayback: ReturnType<typeof createAnimationPlayback>; testReduced: { value: boolean } }>('../../src/ui/game/store');
+  testReduced.value = reduced;
+  for (const fraction of [.1, .4, .8]) {
+    const { before, state, events } = waveMatch();
+    playback.start(before, state, events, reduced);
+    vi.advanceTimersByTime(playback.step.value!.duration);
+    const { scene, calls } = waveScene(playback.step.value!);
+    Object.assign(scene, node());
+    const app = renderer.createApp({ ...AnimationLayer,
+      render(this: { $: { setupState: { layer: Host | null } } }) {
+        return h('div', { ref: element => { this.$.setupState.layer = element as unknown as Host | null; } });
+      },
+    });
+    app.provide(ssrContextKey, {}); app.mount(scene as unknown as Host);
+    await nextTick(); await nextTick();
+    expect(calls).toHaveLength(12);
+    vi.advanceTimersByTime(playback.step.value!.duration * fraction);
+    if (action === 'unmount') app.unmount();
+    else {
+      if (action === 'skip') playback.skip(); else playback.reset(state);
+      await nextTick(); await nextTick();
+      app.unmount();
+    }
+    expect(calls.every(c => c.cancel.mock.calls.length >= 1)).toBe(true);
+    expect(playback.busy.value).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+  }
+});

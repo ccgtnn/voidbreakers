@@ -4,6 +4,7 @@ import { animationStep, heroes, shown, shownViewer } from '../game/store';
 import { isFaceUpDraw } from '../game/handPresentation';
 import { catalog } from '../game/catalog';
 import CardView from './CardView.vue';
+import WaveEffect from './WaveEffect.vue';
 import ProjectileEffect from './ProjectileEffect.vue';
 import { classColor } from '../cards/presentation';
 import CardArt from './CardArt.vue';
@@ -13,7 +14,7 @@ const effects = computed(() => (animationStep.value?.items ?? []).map((item, ind
 <template>
   <template v-for="{ item, index } in effects" :key="`${animationStep?.kind}-${index}`">
     <div :data-mechanic="index" class="mechanic-effect" :class="[`mechanic-${item.kind}`, 'element' in item ? `element-${item.element}` : '',
-      item.kind === 'projectile' ? `class-${classColor(heroes[item.event.player])}` : '',
+      (item.kind === 'projectile' || item.kind === 'wave') ? `class-${classColor(heroes[item.event.player])}` : '',
       { 'side-player': 'player' in item.event && item.event.player === shownViewer,
         'side-enemy': 'player' in item.event && item.event.player !== shownViewer }]" aria-hidden="true">
       <template v-if="item.kind === 'draw' || item.kind === 'burn'">
@@ -21,12 +22,10 @@ const effects = computed(() => (animationStep.value?.items ?? []).map((item, ind
         <div v-else class="card-back"><span /></div>
       </template>
       <span v-if="item.kind === 'burn'" class="mechanic-burn-flash" />
-      <template v-if="item.kind === 'wave'">
-        <div v-for="player in item.players" :key="player" class="mechanic-wave-half" :data-wave-player="player" />
-      </template>
+      <WaveEffect v-if="item.kind === 'wave'" :players="item.players" />
       <span v-if="item.kind === 'armor'" class="mechanic-armor-symbol">⬟</span>
       <ProjectileEffect v-if="item.kind === 'projectile'" />
-      <template v-else><i v-for="shard in 6" :key="shard" class="mechanic-shard"><CardArt v-if="item.kind === 'weaponBreak'" :card-id="item.event.cardId" /></i></template>
+      <template v-else-if="animationStep?.kind !== 'wave'"><i v-for="shard in 6" :key="shard" class="mechanic-shard"><CardArt v-if="item.kind === 'weaponBreak'" :card-id="item.event.cardId" /></i></template>
     </div>
   </template>
 </template>

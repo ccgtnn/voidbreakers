@@ -42,7 +42,7 @@
   clip-path: var(--splat-shape);
   font: var(--splat-font);
   filter: drop-shadow(var(--splat-shadow));
-  animation: damage-splat var(--animation-step-ms) ease-out both;
+  animation: damage-splat var(--animation-impact-ms, var(--animation-step-ms)) ease-out both;
 }
 .damage-splat.healing { background: var(--healing-color); color: var(--scene-background); }
 @keyframes damage-splat {
@@ -53,7 +53,7 @@
 .impact-playing .badge-health > span, .impact-playing .hero-health > span {
   display: inline-block;
   color: var(--control-enemy);
-  animation: health-pulse var(--animation-step-ms) ease-in-out;
+  animation: health-pulse var(--animation-impact-ms, var(--animation-step-ms)) ease-in-out;
 }
 .impact-healing .badge-health > span, .impact-healing .hero-health > span { color: var(--healing-color); }
 @keyframes health-pulse { 50% { transform: scale(var(--health-pulse-scale)); } }
@@ -96,3 +96,13 @@
   .end-turn.only-end::after { animation: none; opacity: var(--end-pulse-low); }
 }
 @keyframes banner-fade { 0%, 100% { opacity: var(--control-hidden); transform: var(--center-both); } 20%, 80% { opacity: var(--full-opacity); transform: var(--center-both); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .impact-wave .badge-health > span, .impact-wave .hero-health > span { animation-name: wave-health-fade; }
+  .impact-wave .damage-splat { animation-name: wave-number-fade; }
+}
+@keyframes wave-health-fade { 50% { opacity: .65; } }
+@keyframes wave-number-fade {
+  0%, 100% { opacity: 0; transform: var(--center-both); }
+  20%, 80% { opacity: 1; transform: var(--center-both); }
+}

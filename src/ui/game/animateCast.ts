@@ -1,3 +1,4 @@
+import { wavePhases } from './wavePhases';
 import { botRevealFrames, botRevealPhases, botRevealPosition } from './botCardReveal';
 import { ANIMATION_MS, characterKey, motionFactor, type AnimationStep } from './animationQueue';
 import { shown, shownViewer } from './store';
@@ -17,8 +18,8 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
   const place = (element: HTMLElement, x: number, y: number, width: number, height: number) => {
     Object.assign(element.style, { left: `${x - width / 2}px`, top: `${y - height / 2}px`, width: `${width}px`, height: `${height}px` });
   };
-  const play = (element: HTMLElement, frames: Keyframe[], duration: number, easing = 'ease-in-out') => {
-    animations.push(element.animate(frames, { duration, fill: 'both', easing }));
+  const play = (element: HTMLElement, frames: Keyframe[], duration: number, easing = 'ease-in-out', delay = 0) => {
+    animations.push(element.animate(frames, { duration, delay, fill: 'both', easing }));
   };
   for (const [index, item] of step.items.entries()) {
     const effect = find(`[data-cast="${index}"]`);
@@ -51,6 +52,12 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
       if (!armor) continue;
       const target = box(armor), duration = ANIMATION_MS.armorHit * motionFactor(reduced, step.speed);
       place(effect, target.x, target.y, target.width, target.height);
+      if (step.kind === 'wave') {
+        // Cache the old badge position: full absorption removes that badge at contact.
+        const { contact, aftermath } = wavePhases(step.duration);
+        play(effect, [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], aftermath, 'ease-in-out', contact);
+        continue;
+      }
       const shift = reduced ? 0 : number('--armor-hit-shift');
       play(armor, [{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${-shift}px)`, offset: .25 },
         { transform: `translateX(${shift}px)`, offset: .55 }, { transform: 'translateX(0)', opacity: item.shattered ? 0 : 1 }], duration);

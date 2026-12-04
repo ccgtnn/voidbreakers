@@ -1,4 +1,6 @@
 import { ANIMATION_MS, animationTarget, characterKey, motionFactor, type AnimationStep } from './animationQueue';
+import { animateWave } from './animateWave';
+import { wavePhases } from './wavePhases';
 import { animateProjectile } from './animateProjectile';
 import { match, shownViewer } from './store';
 
@@ -26,8 +28,9 @@ export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduce
   probe.style.position = 'absolute'; probe.style.visibility = 'hidden';
   scene.append(probe);
   const length = (name: string) => { probe.style.width = `var(${name})`; return parseFloat(getComputedStyle(probe).width); };
+  const wave = step.kind === 'wave' ? wavePhases(step.duration) : undefined;
   for (const [index, item] of step.items.entries()) {
-    const duration = ANIMATION_MS[item.kind] * motionFactor(reduced, step.speed);
+    const duration = wave && item.kind !== 'wave' ? wave.aftermath : ANIMATION_MS[item.kind] * motionFactor(reduced, step.speed);
     if (item.kind === 'power') {
       const power = find(`[data-power="${item.event.player}"]`);
       const base = power ? getComputedStyle(power).transform : 'none';
@@ -39,24 +42,7 @@ export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduce
     const effect = find(`[data-mechanic="${index}"]`);
     if (!effect) continue;
     if (item.kind === 'wave') {
-      for (const half of Array.from(effect.querySelectorAll<HTMLElement>('[data-wave-player]'))) {
-        const player = Number(half.dataset.wavePlayer), friendly = player === shownViewer.value;
-        const x = number('--table-x'), y = number('--table-y');
-        const width = number('--table-width'), height = number('--table-height') / 2;
-        place(half, x, y + (friendly ? height : 0), width, height);
-        play(half, reduced ? [{ opacity: 0 }, { opacity: .7 }, { opacity: 0 }]
-          : [{ transform: 'scaleY(0)', opacity: 0 }, { transform: 'scaleY(1)', opacity: .8, offset: .5 },
-            { transform: 'scaleY(1.1)', opacity: 0 }], duration);
-      }
-      effect.querySelectorAll<HTMLElement>('.mechanic-shard').forEach((particle, i) => {
-        const half = effect.querySelector<HTMLElement>('[data-wave-player]');
-        if (!half) return;
-        place(particle, parseFloat(half.style.left) + (i + 1) * parseFloat(half.style.width) / 7,
-          parseFloat(half.style.top) + parseFloat(half.style.height) / 2, number('--mechanic-projectile-size'), number('--mechanic-projectile-size'));
-        const lift = item.element === 'heal' ? -number('--mechanic-shard-travel') : number('--mechanic-shard-travel');
-        play(particle, [{ transform: 'translateY(0) scale(.4)', opacity: 0 }, { opacity: 1, offset: .4 },
-          { transform: `translateY(${reduced ? 0 : lift}px) scale(1.5)`, opacity: 0 }], duration);
-      });
+      animations.push(...animateWave(effect, step.duration, reduced, shownViewer.value, styles));
       continue;
     }
     const ref = animationTarget(item);
@@ -68,7 +54,7 @@ export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduce
     const target = point(anchor);
     place(effect, target.x - target.width / 2, target.y - target.height / 2, target.width, target.height);
     let frames: Keyframe[] = [{ opacity: 0 }, { opacity: .9 }, { opacity: 0 }];
-    let delay = 0;
+    let delay = wave?.contact ?? 0;
     if (item.kind === 'draw' || item.kind === 'burn') {
       const player = item.event.player, own = player === shownViewer.value;
       const hand = match.value.players[player].hand;
@@ -104,12 +90,17 @@ export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduce
     } else if (['thaw', 'shieldPop', 'smoke', 'weaponBreak'].includes(item.kind)) {
       frames = [{ transform: 'scale(1)', opacity: 1 }, { transform: `scale(${reduced ? 1 : number('--mechanic-pop-scale')})`, opacity: 0 }];
     }
+    if (wave) {
+      // Backwards fill must hide even status-loss overlays until the common contact.
+      if (frames[0]?.opacity !== 0) frames = [{ opacity: 0, offset: 0 }, { ...frames[0], offset: .01 }, ...frames.slice(1)];
+      if (reduced) frames = frames.map(({ transform: _transform, ...frame }) => frame);
+    }
     play(effect, frames, duration, delay);
     if (item.kind === 'burn') {
       const flash = effect.querySelector<HTMLElement>('.mechanic-burn-flash');
       if (flash) play(flash, [{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1, offset: .65 }, { opacity: 0 }], duration, delay);
     }
-    if (['thaw', 'shieldPop', 'weaponBreak', 'burn', 'smoke'].includes(item.kind)) {
+    if (!wave && ['thaw', 'shieldPop', 'weaponBreak', 'burn', 'smoke'].includes(item.kind)) {
       const shards = effect.querySelectorAll<HTMLElement>('.mechanic-shard');
       shards.forEach((shard, shardIndex) => {
         const angle = shardIndex / shards.length * Math.PI * 2;

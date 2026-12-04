@@ -1,0 +1,37 @@
+.mechanic-wave[class*='element-'] {
+  --vfx-color: var(--class-color);
+  --wave-edge: color-mix(in srgb, var(--class-color), var(--projectile-light) 35%);
+}
+.mechanic-effect.mechanic-wave .mechanic-wave-half { background: none; overflow: hidden; border-radius: var(--wave-radius); }
+.wave-boundary, .wave-front, .wave-flash { position: absolute; inset: var(--zero); opacity: 0; pointer-events: none; }
+.wave-boundary { border: var(--wave-line) solid var(--vfx-color); border-radius: inherit; }
+.wave-front {
+  border-top: var(--wave-front-line) solid var(--wave-edge);
+  border-bottom: var(--wave-front-line) solid var(--wave-edge);
+  background: linear-gradient(0deg, var(--vfx-color), transparent 18%, transparent 82%, var(--vfx-color));
+  transform-origin: var(--wave-origin);
+}
+.wave-flash { border: var(--wave-front-line) solid var(--vfx-color); border-radius: inherit; }
+.wave-particle {
+  position: absolute;
+  width: var(--wave-particle-size);
+  height: var(--wave-particle-size);
+  background: var(--vfx-color);
+  border: var(--projectile-line) solid var(--wave-edge);
+  border-radius: var(--oval-radius);
+  opacity: 0;
+  pointer-events: none;
+}
+.element-frost .wave-front { clip-path: var(--wave-front-shape); }
+.element-frost .wave-particle { clip-path: var(--projectile-crystal); border-radius: var(--zero); }
+.element-arcane .wave-front { border-radius: var(--oval-radius); background: none; border-left: var(--wave-line) solid var(--vfx-color); }
+.element-arcane .wave-particle { background: none; }
+.element-fire .wave-particle { border-radius: var(--projectile-drop); }
+.element-shadow .wave-front { clip-path: var(--projectile-ragged); }
+.element-shadow .wave-particle { clip-path: var(--projectile-ragged); }
+.element-heal .wave-front { border-radius: var(--oval-radius); filter: blur(var(--projectile-line)); }
+.element-heal .wave-particle { background: radial-gradient(ellipse, var(--vfx-color), transparent); border: none; }
+.element-physical .wave-particle { clip-path: var(--projectile-slash); }
+.element-armor .wave-particle { clip-path: var(--armor-shape); }
+/* No recipient fill: preserve stats, portraits and damage numbers at common contact. */
+@media (prefers-reduced-motion: reduce) { .wave-front, .wave-particle { visibility: hidden; } }

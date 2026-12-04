@@ -81,7 +81,7 @@ it.each([false, true])('mixed wave WAAPI uses effects speed for impacts and stat
   const { scene, calls } = sceneFixture(), step = playback.step.value!;
   const stop = animateMechanics(scene, step, reduced);
   expect(step).toMatchObject({ kind: 'wave', speed: 1, duration: reduced ? 100 : 500 });
-  expect(calls.some(c => c.duration === (reduced ? 60 : 300))).toBe(true);
+  expect(calls.some(c => c.duration === (reduced ? 40 : 200))).toBe(true);
   expect(Math.max(...calls.map(c => c.duration + c.delay))).toBe(step.duration);
   vi.advanceTimersByTime(step.duration);
   expect(playback.busy.value).toBe(false);

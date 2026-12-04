@@ -1,3 +1,4 @@
+import { wavePhases } from './wavePhases';
 import { groupSpeed, parseAnimationSpeeds, type AnimationSpeeds } from './animationSpeed';
 import { STEP_GROUP } from './animationGroups';
 import { botRevealPhases } from './botCardReveal';
@@ -10,6 +11,10 @@ import { buildAnimationQueue, type AnimationItem, type AnimationStep } from './a
 export function createAnimationPlayback(initial: MatchState, readSpeeds: () => AnimationSpeeds = () => parseAnimationSpeeds(null)) {
   const shown = shallowRef(initial);
   const step = shallowRef<AnimationStep>();
+  const contact = shallowRef(false);
+  const visibleItems = computed(() => step.value?.items.filter(item =>
+    step.value?.kind !== 'wave' || contact.value || item.kind === 'wave') ?? []);
+  let contactTimer: ReturnType<typeof setTimeout> | undefined;
   const completed = shallowRef<AnimationItem[]>([]);
   const completedSteps = shallowRef<AnimationStep[]>([]);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -21,6 +26,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
   let index = 0, deadline = 0;
   const busy = computed(() => step.value !== undefined);
   function finish() {
+    clearTimeout(contactTimer); contactTimer = undefined; contact.value = false;
     clearTimeout(timer); timer = undefined; motions.clear(); drained = false;
     shown.value = after;
     step.value = undefined; completed.value = []; completedSteps.value = [];
@@ -36,13 +42,18 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
       completed.value = [...completed.value, ...step.value.items];
       completedSteps.value = [...completedSteps.value, step.value];
     }
+    clearTimeout(contactTimer); contactTimer = undefined; contact.value = false;
     step.value = queue[index++];
+    if (step.value!.kind === 'wave') contactTimer = setTimeout(() => {
+      contactTimer = undefined; contact.value = true;
+    }, wavePhases(step.value!.duration).contact);
     timer = setTimeout(advance, step.value!.duration);
   }
   function start(before: MatchState, next: MatchState, events: readonly MatchEvent[], reduced = false, context: AnimationContext = {}) {
     startSteps(before, next, buildAnimationQueue(events, reduced, { ...context, before, after: next }));
   }
   function startSteps(before: MatchState, next: MatchState, steps: AnimationStep[]) {
+    clearTimeout(contactTimer); contactTimer = undefined; contact.value = false;
     clearTimeout(timer); motions.clear(); drained = false;
     after = next;
     shown.value = before; step.value = undefined; completed.value = []; completedSteps.value = [];
@@ -71,7 +82,7 @@ export function createAnimationPlayback(initial: MatchState, readSpeeds: () => A
     };
   }
   function reset(state: MatchState) { after = state; finish(); }
-  return { shown: shallowReadonly(shown), step: shallowReadonly(step), completed: shallowReadonly(completed),
+  return { visibleItems, shown: shallowReadonly(shown), step: shallowReadonly(step), completed: shallowReadonly(completed),
     completedSteps: shallowReadonly(completedSteps),
     speeds: shallowReadonly(speeds), retainMotion, busy, start, startSteps, skip: finish, reset, remaining: () => Math.max(0, deadline - Date.now()) };
 }
