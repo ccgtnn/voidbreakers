@@ -78,9 +78,6 @@
   --rift-shape: polygon(0 50%, 28% 25%, 38% 60%, 55% 0, 68% 48%, 100% 50%, 66% 75%, 53% 40%, 40% 100%, 26% 65%);
   --mana-size: 18px;
   --timer-height: 6px;
-  --menu-line-width: 38px;
-  --menu-line-height: 3px;
-  --menu-gap: 10px;
 }
 
 .side-enemy {

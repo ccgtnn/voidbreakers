@@ -58,30 +58,6 @@ body { margin: var(--zero); background: var(--outer-background); }
   clip-path: var(--rift-shape);
 }
 
-.battle-menu {
-  position: absolute;
-  left: var(--menu-x);
-  top: var(--menu-y);
-  width: var(--menu-width);
-  height: var(--menu-height);
-  display: var(--menu-display);
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--menu-gap);
-  padding: var(--zero);
-  border: var(--line-width) solid var(--steel-edge);
-  border-radius: var(--slot-radius);
-  background: var(--panel-fill);
-  opacity: var(--full-opacity);
-}
-
-.battle-menu span {
-  width: var(--menu-line-width);
-  height: var(--menu-line-height);
-  background: var(--steel-edge);
-}
-
 .rotation-overlay {
   position: absolute;
   inset: var(--zero);

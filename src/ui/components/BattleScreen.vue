@@ -94,9 +94,6 @@ onBeforeUnmount(() => {
     <div ref="scene" class="battle-scene" @click.capture="skipOnEmpty" :data-layout="layout">
       <div :inert="handoff || sandbox">
         <div class="battle-table" aria-hidden="true" @click="input({ kind: 'cancel' })"><span class="battle-rift" /></div>
-        <button v-if="!sandbox" class="battle-menu" type="button" aria-label="В меню" @click="goToMenu">
-          <span /><span /><span />
-        </button>
         <TurnLog v-if="!sandbox" />
         <template v-for="entry in sides" :key="`${viewer}-${entry.side}`">
           <Hero :side="entry.side" :player="entry.player" :player-id="entry.id" :hero="entry.hero" />
