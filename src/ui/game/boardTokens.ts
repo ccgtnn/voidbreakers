@@ -35,10 +35,8 @@ export function projectBoardTokens(tokens: Token[], player: PlayerId, finalState
       const owner = finalState.players[player];
       const final = owner.board.find(m => m.instanceId === ref.instanceId);
       const card = catalog.get(item.event.cardId)!;
-      const entry: Token = item.landing ? boardMinion(item.landing, []) : final ? boardMinion(final, []) : { card, instanceId: ref.instanceId!,
-        attack: card.attack ?? 0, health: card.health ?? 0, taunt: false, divineShield: false,
-        stealth: false, frozen: false, canAttack: false, legendary: card.rarity === 'legendary', damaged: false };
-      const position = final ? owner.board.indexOf(final) : rows.length;
+      const entry = boardMinion(item.landing ?? createMinion(ref.instanceId!, card, player, 0), []);
+      const position = item.position ?? (final ? owner.board.indexOf(final) : rows.length);
       rows.splice(Math.min(position, rows.length), 0, { entry, position, dying: false });
     }
   }

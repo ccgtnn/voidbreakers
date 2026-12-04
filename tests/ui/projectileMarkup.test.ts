@@ -5,7 +5,7 @@ import MechanicEffects from '../../src/ui/components/MechanicEffects.vue';
 import { animationStep } from '../../src/ui/game/store';
 import type { SpellElement } from '../../src/ui/game/vfx';
 
-vi.mock('../../src/ui/game/store', () => ({
+vi.mock('../../src/ui/game/store', () => ({ animationArrived: { value: [] },
   animationStep: shallowRef(), shown: shallowRef(), shownViewer: shallowRef(0),
   heroes: [{ class: 'mage' }, { class: 'warlock' }],
 }));

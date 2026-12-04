@@ -1,7 +1,7 @@
 import { wavePhases } from './wavePhases';
 import { botRevealFrames, botRevealPhases, botRevealPosition } from './botCardReveal';
 import { ANIMATION_MS, characterKey, motionFactor, type AnimationStep } from './animationQueue';
-import { shown, shownViewer } from './store';
+import { shown, shownViewer, arriveAnimationItem } from './store';
 
 /** Geometry adapter for card reveals, hand landings and the separate armor impact. */
 export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: boolean, animations: Animation[] = []) {
@@ -86,15 +86,12 @@ export function animateCast(scene: HTMLElement, step: AnimationStep, reduced: bo
       const dx = to.x - from.x, dy = to.y - from.y;
       const duration = ANIMATION_MS[item.entrance === 'legendary' ? 'legendaryLanding' : 'landing'] * motionFactor(reduced, step.speed);
       const sx = to.width / width, sy = to.height / height;
-      play(effect, reduced ? [{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }]
+      play(effect, reduced ? [{ opacity: 1 }, { opacity: 1 }]
         : [{ transform: `translate(0,0) scale(${handWidth / width},${handHeight / height})`, opacity: 1 },
           { transform: `translate(${dx}px,${dy - number('--summon-lift')}px) scale(${sx},${sy})`, opacity: 1, offset: .55 },
           { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, opacity: 1, offset: .75 },
-          { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, opacity: 0 }], duration);
-      const retained = find(`[data-historical-key="${characterKey(item.event.target)}"]`);
-      if (retained) play(retained, [{ transform: 'translateY(0) scale(.9)', opacity: 0 }, { opacity: 0, offset: .7 },
-        { transform: `translateY(${reduced ? 0 : number('--summon-bounce')}px) scale(${item.entrance === 'legendary' ? 1.12 : 1.05})`, opacity: 1, offset: .85 },
-        { transform: 'translateY(0) scale(1)', opacity: 1 }], duration);
+          { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, opacity: 1 }], duration);
+      animations.at(-1)!.onfinish = () => arriveAnimationItem(step, item);
       const burst = find(`[data-landing="${index}"]`);
       if (burst) {
         place(burst, to.x, to.y, to.width, to.height);

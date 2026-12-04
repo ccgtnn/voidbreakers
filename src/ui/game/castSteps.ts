@@ -5,14 +5,14 @@ import { entranceKind, spellElement, type EntranceKind, type SpellElement } from
 
 export interface PlayOrigin { instanceId: number; x: number; y: number }
 export interface AnimationContext {
-  before?: MatchState; after?: MatchState; viewer?: PlayerId; bot?: PlayerId | null; origin?: PlayOrigin;
+  before?: MatchState; after?: MatchState; viewer?: PlayerId; bot?: PlayerId | null; origin?: PlayOrigin; position?: number;
 }
 export type CastItem =
   | { kind: 'battlecryAim'; event: Extract<MatchEvent, { type: 'cardPlayed' }>; source: EntityRef }
   | { kind: 'castShow'; event: Extract<MatchEvent, { type: 'cardPlayed' }>; large: boolean; botReveal: boolean; element: SpellElement }
   | { kind: 'armorHit'; event: Extract<MatchEvent, { type: 'heroDamaged' }>; amount: number; remaining: number; shattered: boolean };
 export interface PlayedSummon {
-  played?: boolean; entrance?: EntranceKind; origin?: PlayOrigin; landing?: MinionState;
+  played?: boolean; entrance?: EntranceKind; origin?: PlayOrigin; landing?: MinionState; position?: number;
 }
 export function cardShow(event: MatchEvent, context: AnimationContext): CastItem | undefined {
   if (event.type !== 'cardPlayed') return;
@@ -29,7 +29,7 @@ export function playedSummon(event: Extract<MatchEvent, { type: 'minionSummoned'
   const card = catalog.get(event.cardId);
   const landing = card && createMinion(event.target.instanceId!, card, event.player, context.before?.turn ?? 0);
   if (landing) Object.assign(landing.stats, played.card.stats);
-  return { played: true, entrance: card ? entranceKind(card) : 'default',
+  return { played: true, ...(context.position !== undefined ? { position: context.position } : {}), entrance: card ? entranceKind(card) : 'default',
     ...(landing ? { landing } : {}),
     ...(context.origin?.instanceId === event.target.instanceId ? { origin: context.origin } : {}) };
 }

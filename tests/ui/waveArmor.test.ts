@@ -18,7 +18,8 @@ vi.mock('../../src/ui/game/store', async () => {
   const { createMatchState } = await import('../../src/engine/index');
   const speeds = { combat: 1, effects: 10, choices: 10, service: 10 };
   const playback = createAnimationPlayback(createMatchState(), () => speeds);
-  return { testPlayback: playback, animationAfter: playback.after, testSpeeds: speeds, match: shallowRef(), shown: playback.shown,
+  return { testPlayback: playback, retainBoardMotion: playback.retainMotion, startVisualPhase: playback.startVisual,
+    arriveAnimationItem: playback.arrive, animationArrived: playback.arrived, animationAfter: playback.after, testSpeeds: speeds, match: shallowRef(), shown: playback.shown,
     animationStep: playback.step, animationItems: playback.visibleItems, shownViewer: shallowRef(0),
     animationCompleted: playback.completed, animationCompletedSteps: playback.completedSteps };
 });

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { animationStep, heroes, shown, shownViewer } from '../game/store';
+import { animationStep, animationArrived, heroes, shown, shownViewer } from '../game/store';
 import { isFaceUpDraw } from '../game/handPresentation';
 import { catalog } from '../game/catalog';
 import CardView from './CardView.vue';
@@ -9,7 +9,7 @@ import ProjectileEffect from './ProjectileEffect.vue';
 import { classColor } from '../cards/presentation';
 import CardArt from './CardArt.vue';
 const effects = computed(() => (animationStep.value?.items ?? []).map((item, index) => ({ item, index }))
-  .filter(({ item }) => !['attack', 'impact', 'death', 'summon', 'power', 'castShow', 'armorHit', 'battlecryAim'].includes(item.kind)));
+  .filter(({ item }) => !animationArrived.value.includes(item) && (!['attack', 'impact', 'death', 'summon', 'power', 'castShow', 'armorHit', 'battlecryAim'].includes(item.kind))));
 </script>
 <template>
   <template v-for="{ item, index } in effects" :key="`${animationStep?.kind}-${index}`">

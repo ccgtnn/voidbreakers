@@ -10,7 +10,8 @@ vi.mock('../../src/ui/game/store', async () => {
   const { createMatchState } = await import('../../src/engine/index');
   const reduced = { value: false };
   const playback = createAnimationPlayback(createMatchState(), () => ({ combat: 10, effects: 1, choices: 10, service: 10 }));
-  return { testPlayback: playback, testReduced: reduced, animationStep: playback.step, animationPaused: playback.paused, reducedMotion: () => reduced.value, skipAnimations: playback.skip, shownViewer: { value: 0 }, heroes: [{ powerCardId: 'power-warrior' }, { powerCardId: 'power-mage' }] };
+  return { testPlayback: playback, retainBoardMotion: playback.retainMotion, startVisualPhase: playback.startVisual,
+    arriveAnimationItem: playback.arrive, animationArrived: playback.arrived, testReduced: reduced, animationStep: playback.step, animationPaused: playback.paused, reducedMotion: () => reduced.value, skipAnimations: playback.skip, shownViewer: { value: 0 }, heroes: [{ powerCardId: 'power-warrior' }, { powerCardId: 'power-mage' }] };
 });
 vi.mock('../../src/ui/game/animateStep', () => ({ animateStep: animateMechanics }));
 vi.mock('../../src/ui/components/MechanicEffects.vue', () => ({ default: { render: () => null } }));

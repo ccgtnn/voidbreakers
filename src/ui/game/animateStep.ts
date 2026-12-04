@@ -1,6 +1,7 @@
 import { animateStructure } from './animateStructure';
 import { animateCast } from './animateCast';
 import { animateMechanics } from './animateMechanics';
+import { arriveAnimationItem } from './store';
 import type { EntityRef } from '../../effects/index';
 import { animationTarget, characterKey, type AnimationStep } from './animationQueue';
 
@@ -47,9 +48,8 @@ export function animateStep(scene: HTMLElement, step: AnimationStep, reduced: bo
     }
     const options = { duration: step.duration, easing: 'ease-in-out', fill: 'forwards' as const };
     animations.push(element.animate(frames, options));
-    // The hidden snapshot body survives a later dispatch removing the live source.
-    const retained = scene.querySelector<HTMLElement>(`[data-historical-key="${characterKey(animationTarget(item))}"]`);
-    if (retained && retained !== element) animations.push(retained.animate(frames, options));
+    if (item.kind === 'summon') animations.at(-1)!.onfinish = () => arriveAnimationItem(step, item);
+
   }
   return () => { animations.forEach(animation => animation.cancel()); };
 }

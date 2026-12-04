@@ -10,6 +10,10 @@ import BoardRow from './BoardRow.vue';
 import MatchOverlays from './MatchOverlays.vue';
 import { match, shownViewer as viewer, animationPaused, inputBusy, actions, lastError, heroes, act, restartMatch, mode, botBusy, goToMenu } from '../game/store';
 import { provideControls } from '../game/controls';
+import { presentedPlayers, presentedHand } from '../game/presentation';
+import { shown, animationCompletedSteps } from '../game/store';
+import { manaCrystals } from '../game/selectors';
+import { hideStructureHand } from '../game/structureHand';
 import { battleSides, canEndTurn } from '../game/view';
 import HandRow from './HandRow.vue';
 import ManaColumn from './ManaColumn.vue';
@@ -30,9 +34,12 @@ function restart() {
 watch(viewer, () => { handoff.value = mode.value === 'hot-seat' && match.value.winner === null; }, { flush: 'sync' });
 const turnTimer = props.sandbox ? ref({ phase: 'hidden' as const, fraction: 0 })
   : useBattleTimer(cancelSelection, () => handoff.value);
-const sides = computed(() => battleSides(match.value, actions.value, heroes, viewer.value).map(entry => ({
-  ...entry, count: entry.player.hand.length,
-  hideHand: handoff.value || match.value.pendingChoices.some(c => c.kind === 'mulligan' && c.player === entry.id),
+const sides = computed(() => battleSides(shown.value, actions.value, heroes, viewer.value).map(entry => ({
+  ...entry, hand: presentedHand(entry.id, actions.value), board: presentedPlayers.value[entry.id]!.board.map(minion => ({ ...minion,
+    canAttack: actions.value.some(a => a.type === 'attack' && a.attacker.instanceId === minion.instanceId) })),
+  mana: manaCrystals(match.value.players[entry.id]),
+  count: presentedPlayers.value[entry.id]!.hand.length,
+  hideHand: handoff.value || hideStructureHand(shown.value, entry.id, animationCompletedSteps.value),
 })));
 const canEnd = computed(() => canEndTurn(actions.value));
 function endTurn() {

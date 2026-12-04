@@ -2,7 +2,7 @@ import { ANIMATION_MS, animationTarget, characterKey, motionFactor, type Animati
 import { animateWave } from './animateWave';
 import { wavePhases } from './wavePhases';
 import { animateProjectile } from './animateProjectile';
-import { animationAfter, shownViewer } from './store';
+import { animationAfter, shownViewer, arriveAnimationItem } from './store';
 
 /** Geometry is read once per step; WAAPI animates only transform/opacity. */
 export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduced: boolean, animations: Animation[] = []) {
@@ -95,6 +95,7 @@ export function animateMechanics(scene: HTMLElement, step: AnimationStep, reduce
       if (reduced) frames = frames.map(({ transform: _transform, ...frame }) => frame);
     }
     play(effect, frames, duration, delay);
+    if (item.kind === 'draw') animations.at(-1)!.onfinish = () => arriveAnimationItem(step, item);
     if (item.kind === 'burn') {
       const flash = effect.querySelector<HTMLElement>('.mechanic-burn-flash');
       if (flash) play(flash, [{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1, offset: .65 }, { opacity: 0 }], duration, delay);

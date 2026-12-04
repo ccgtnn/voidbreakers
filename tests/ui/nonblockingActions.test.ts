@@ -6,7 +6,7 @@ import { act, actions, animationAfter, animationBusy, animationStep, canOpenSett
 import { createControls } from '../../src/ui/game/controls';
 import { battleSides, heroDetails } from '../../src/ui/game/view';
 import { heroes } from '../../src/ui/game/store';
-import { historicalCharacters } from '../../src/ui/game/historicalCharacters';
+import { presentedPlayers } from '../../src/ui/game/presentation';
 import { humanPosition } from './nonblockingFixture';
 import { setAllSpeeds } from './speedFixture';
 
@@ -27,13 +27,15 @@ it('accepts two human actions before the first presentation ends, with current a
   expect(animationAfter.value).toBe(b); expect(animationBusy.value).toBe(true);
   skipAnimations(); expect(shown.value).toBe(b);
 });
-it('draws a card and plays it immediately; spent cards cannot be reused and phases preserve a new selection', () => {
+it('waits for a draw to arrive before playing it; spent cards cannot be reused and phases preserve a new selection', () => {
   const f = humanPosition(['mage-09', 'mage-06']);
   f.owner.deck = ['neutral-01', 'neutral-02'].map(id => createCardInstance(match.value.nextInstanceId++, id));
   expect(f.play(0)).toBe(true);
   const drawn = match.value.players[f.player].hand.find(c => c.cardId === 'neutral-01')!;
   expect(drawn).toBeDefined(); expect(animationBusy.value).toBe(true);
   expect(actions.value.some(a => a.type === 'playCard' && a.instanceId === drawn.instanceId)).toBe(true);
+  expect(act({ type: 'playCard', player: f.player, instanceId: drawn.instanceId, position: 0 })).toBe(false);
+  vi.advanceTimersByTime(animationStep.value!.duration);
   expect(act({ type: 'playCard', player: f.player, instanceId: drawn.instanceId, position: 0 })).toBe(true);
   const state = match.value, events = lastEvents.value, step = animationStep.value;
   expect(act({ type: 'playCard', player: f.player, instanceId: drawn.instanceId, position: 0 })).toBe(false);
@@ -56,6 +58,8 @@ it('uses new mana, modified costs and newly summoned targets while previous effe
   expect(f.play(2, { position: 0 })).toBe(true);
   const target = { kind: 'minion' as const, player: f.player, instanceId: f.cards[2]!.instanceId };
   expect(actions.value).toContainEqual(expect.objectContaining({ type: 'playCard', instanceId: f.cards[3]!.instanceId, target: expect.objectContaining(target) }));
+  expect(f.play(3, { target })).toBe(false);
+  vi.advanceTimersByTime(700); // armor, empty coin packet, then landing
   expect(f.play(3, { target })).toBe(true);
   expect(getMinionHealth(match.value.players[f.player].board[0]!)).toBeGreaterThan(1);
   skipAnimations();
@@ -76,8 +80,9 @@ it('keeps exact historical identities for a target killed while an earlier proje
   expect(f.play(1, { target })).toBe(true);
   expect(match.value.players[f.enemy].board).toEqual([]);
   expect(animationStep.value).toBe(first);
-  const ghosts = historicalCharacters(shown.value, animationAfter.value, match.value, [], first!.items);
-  expect(ghosts.map(g => g.ref)).toEqual([target]);
+  const bodies = presentedPlayers.value[f.enemy]!.board;
+  expect(bodies.map(m => m.instanceId)).toEqual([target.instanceId]);
+  expect(bodies[0]!.interactive).toBe(false);
   expect(canOpenSettings.value).toBe(false);
   skipAnimations(); expect(canOpenSettings.value).toBe(true);
 });
@@ -92,8 +97,8 @@ it('keeps a transformed projectile target as an exact-id ghost while later actio
   expect(replacement.instanceId).not.toBe(target.instanceId);
   expect(f.play(1)).toBe(true); expect(animationStep.value).toBe(active);
   expect(match.value.players[f.enemy].board.map(m => m.instanceId)).toEqual([replacement.instanceId]);
-  const ghosts = historicalCharacters(shown.value, animationAfter.value, match.value, [], active.items);
-  expect(ghosts.map(g => g.ref)).toEqual([target]);
-  expect(ghosts.every(g => g.entry.instanceId !== replacement.instanceId)).toBe(true);
+  const bodies = presentedPlayers.value[f.enemy]!.board;
+  expect(bodies.map(m => m.instanceId)).toEqual([target.instanceId]);
+  expect(bodies.every(m => m.instanceId !== replacement.instanceId)).toBe(true);
   skipAnimations();
 });

@@ -1,3 +1,4 @@
+import { hasPresentedAction } from './presentation';
 import { playerSettings } from './playerSettings';
 import { turnExpired } from './turnTimerState';
 import { settingsOpen, setSettingsOpen } from './settingsPanelState';
@@ -44,6 +45,9 @@ export const pauseAnimations = playback.pause;
 export const resumeAnimations = playback.resume;
 export const animationSpeeds = computed(() => playback.busy.value ? playback.speeds.value : playerSettings.animationSpeeds.value);
 export const retainBoardMotion = playback.retainMotion;
+export const startVisualPhase = playback.startVisual;
+export const arriveAnimationItem = playback.arrive;
+export const animationArrived = playback.arrived;
 export const skipAnimations = playback.skip;
 /** Enter choices only after privacy handoff; replay uses the existing queue without dispatch. */
 export function presentChoice() {
@@ -102,6 +106,7 @@ function attempt(action: Action, source: 'player' | 'bot' | 'timeout', origin?: 
     if (source === 'bot' && (!needsBot(current.value, botSide.value) || !('player' in action)
       || action.player !== botSide.value)) return 'inactive';
   }
+  if (source === 'player' && !hasPresentedAction(action)) return 'rejected';
   return apply(action, origin) ? 'applied' : 'rejected';
 }
 
@@ -116,7 +121,8 @@ function apply(action: Action, origin?: PlayOrigin): boolean {
   if (action.type === 'choose') presentedChoices.delete(choiceKey(current.value, action.player));
   // Hot-seat opening is presented after "Я готов", never behind the privacy curtain.
   if (action.type === 'startMatch' && botSide.value === null) playback.reset(result.state);
-  else playback.enqueue(current.value, result.state, result.events, reducedMotion(), { viewer: viewer.value, bot: botSide.value, ...(origin ? { origin } : {}) });
+  else playback.enqueue(current.value, result.state, result.events, reducedMotion(), { viewer: viewer.value, bot: botSide.value,
+    ...(action.type === 'playCard' && action.position !== undefined ? { position: action.position } : {}), ...(origin ? { origin } : {}) });
   const pending = result.state.pendingChoices[0];
   if (pending?.kind === 'discover' && pending.player === viewer.value && pending.player === result.state.activePlayer
     && result.events.some(e => e.type === 'discoverOffered' && e.player === pending.player)) {

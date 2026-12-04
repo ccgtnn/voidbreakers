@@ -1,5 +1,6 @@
 import { computed, watch } from 'vue';
 import { actions, animationBusy, presentChoice, inputBusy, match, viewer, shownViewer, mode } from './store';
+import { hasPresentedChoice } from './presentation';
 import { choiceScene } from './structureSteps';
 import type { MatchState } from '../../engine/index';
 
@@ -16,9 +17,9 @@ export function useChoicePresentation(handoff: () => boolean) {
     const data = choiceScene(match.value, viewer.value);
     return data ? { ...data, token } : undefined;
   });
-  const interactive = computed(() => !handoff() && !inputBusy.value && !!scene.value);
+  const interactive = computed(() => !handoff() && !inputBusy.value && !!scene.value && hasPresentedChoice());
   const isCurrent = (token: Choice | undefined) => token !== undefined && token === match.value.pendingChoices[0];
-  const chooseAction = (index: number, token = scene.value?.token) => isCurrent(token)
+  const chooseAction = (index: number, token = scene.value?.token) => isCurrent(token) && hasPresentedChoice()
     ? actions.value.find(a => a.type === 'choose' && a.index === index) : undefined;
   return { scene, interactive, chooseAction, isCurrent };
 }

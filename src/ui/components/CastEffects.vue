@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { animationItems, animationStep } from '../game/store';
+import { animationItems, animationStep, animationArrived } from '../game/store';
 import { catalog } from '../game/catalog';
 import CardView from './CardView.vue';
 const effects = computed(() => (animationStep.value?.items ?? []).map((item, index) => ({ item, index }))
-  .filter(({ item }) => item.kind === 'castShow' || item.kind === 'armorHit' || item.kind === 'summon' && item.played));
+  .filter(({ item }) => !animationArrived.value.includes(item) && (item.kind === 'castShow' || item.kind === 'armorHit' || item.kind === 'summon' && item.played)));
 </script>
 <template>
   <template v-for="{ item, index } in effects" :key="index">
