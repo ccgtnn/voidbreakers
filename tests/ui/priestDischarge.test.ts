@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { bufferSize, curve, point, reveal, DISCHARGE as S } from '../../src/ui/game/discharge/model';
-import { drawDischarge } from '../../src/ui/game/discharge/draw';
+import { bufferSize, curve, point, reveal, DISCHARGE as S } from '../../src/ui/discharge/model';
+import { drawDischarge } from '../../src/ui/discharge/draw';
 const origin = { x: 900, y: 540 }, target = { x: 470, y: 395 };
 function paint(progress: number, count = 14, reduced = false, healing = 0) {
   const gradients: number[][] = [], curves: number[][] = [];

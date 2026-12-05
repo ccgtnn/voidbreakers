@@ -1,5 +1,5 @@
 import { animationTarget, characterKey, type AnimationStep } from './animationQueue';
-import { DISCHARGE as S } from './discharge/model';
+import { DISCHARGE as S } from '../discharge/model';
 import { WAVE_PHASES } from './wavePhases';
 /** Only actual consequences of the active package; no match/rule lookup. */
 export function waveTargets(step: AnimationStep) {

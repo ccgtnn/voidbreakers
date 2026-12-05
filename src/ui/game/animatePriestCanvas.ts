@@ -1,5 +1,5 @@
 import { waveTargets, dischargeProgress } from './priestWaveModel';
-import { drawDischarge } from './discharge/draw';
+import { drawDischarge } from '../discharge/draw';
 import type { AnimationStep } from './animationQueue';
 import { canvasSize, type Point } from './priestCanvasModel';
 import { drawPriestCanvas } from './drawPriestCanvas';

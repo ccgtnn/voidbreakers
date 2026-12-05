@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { animatePriestCanvas, preparePriestCanvas } from '../../src/ui/game/animatePriestCanvas';
 import { finishVisualPhase } from '../../src/ui/game/phaseAnimations';
-import { drawDischarge } from '../../src/ui/game/discharge/draw';
+import { drawDischarge } from '../../src/ui/discharge/draw';
 import { dischargeProgress } from '../../src/ui/game/priestWaveModel';
 import { drawPriestCanvas } from '../../src/ui/game/drawPriestCanvas';
 import { timedAnimation } from './waapiFixture';
@@ -13,7 +13,7 @@ import { priestWave } from '../../src/ui/sandbox/scenes/priestWave';
 import { priestProjectile } from '../../src/ui/sandbox/scenes/priestProjectile';
 import { catalog } from '../../src/ui/game/catalog';
 import { characterNumbers } from '../../src/ui/game/feedback';
-vi.mock('../../src/ui/game/discharge/draw', () => ({ drawDischarge: vi.fn() }));
+vi.mock('../../src/ui/discharge/draw', () => ({ drawDischarge: vi.fn() }));
 vi.mock('../../src/ui/game/drawPriestCanvas', () => ({ drawPriestCanvas: vi.fn() }));
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 function fixture(viewport = [1920, 1080]) {

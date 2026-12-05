@@ -6,7 +6,7 @@ import './study.css';
 import { calculateSceneScale, selectBattleLayout } from '../../layout';
 import { createDischargePlayer } from './player';
 import { registerServiceWorker } from '../../serviceWorker';
-import type { Point } from '../../game/discharge/model';
+import type { Point } from '../../discharge/model';
 const viewport = document.querySelector<HTMLElement>('.battle-viewport')!;
 const scene = document.querySelector<HTMLElement>('.battle-scene')!;
 const canvas = document.querySelector<HTMLCanvasElement>('canvas')!;
