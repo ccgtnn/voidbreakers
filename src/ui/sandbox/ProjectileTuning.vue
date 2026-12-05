@@ -25,8 +25,12 @@ function reset() { generation++; fallback.value = ''; message.value = ''; emit('
 onBeforeUnmount(() => { generation++; });
 </script>
 <template>
-  <details class="projectile-tuning" open>
-    <summary>Настройка снаряда</summary>
+  <section class="projectile-tuning" aria-labelledby="projectile-tuning-title">
+    <header class="tuning-actions">
+      <h2 id="projectile-tuning-title">Настройка снаряда</h2>
+      <button type="button" @click="emit('repeat')">Повторить</button>
+    </header>
+    <div class="tuning-body">
     <p>Изменения применяются к следующему запуску.</p>
     <div class="projectile-sliders">
       <label v-for="key in PROJECTILE_PARAMETERS" :key="key" :for="`projectile-${key}`">
@@ -36,22 +40,25 @@ onBeforeUnmount(() => { generation++; });
       </label>
     </div>
     <div class="sandbox-buttons">
-      <button type="button" @click="emit('repeat')">Повторить</button>
       <button type="button" @click="reset">Сбросить настройки</button>
       <button type="button" @click="copy">Скопировать настройки</button>
     </div>
     <span role="status">{{ message }}</span>
     <textarea v-if="fallback" ref="text" readonly :value="fallback" aria-label="JSON настроек снаряда"
       @focus="($event.target as HTMLTextAreaElement).select()" />
-  </details>
+    </div>
+  </section>
 </template>
 <style scoped>
-.projectile-tuning { max-height: calc(var(--scene-height) * .5); overflow: auto; width: calc(var(--scene-width) * .6); white-space: normal; }
-.projectile-tuning p { margin: var(--settings-gap) 0; }
-.projectile-sliders { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--settings-gap); }
-.projectile-sliders label { display: flex; flex-direction: column; align-items: stretch; }
-.projectile-sliders input, textarea { width: 100%; box-sizing: border-box; }
-.projectile-sliders input { min-height: var(--settings-touch-size); }
+.projectile-tuning { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-width: 0; }
+.tuning-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--sandbox-gap); padding: var(--sandbox-gap); }
+h2 { font: inherit; font-weight: bold; margin: 0; }
+.tuning-body { overflow-y: auto; overflow-x: hidden; min-width: 0; padding: var(--sandbox-gap); }
+.projectile-tuning p { margin: 0 0 var(--sandbox-gap); }
+.projectile-sliders { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sandbox-gap); }
+.projectile-sliders label { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.projectile-sliders input, textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+.projectile-sliders input { min-height: var(--sandbox-control-height); margin: 0; }
 textarea { font: inherit; }
-.projectile-tuning .sandbox-buttons { flex-wrap: wrap; margin-top: var(--settings-gap); }
+.projectile-tuning .sandbox-buttons { flex-wrap: wrap; margin-top: var(--sandbox-gap); }
 </style>

@@ -57,18 +57,21 @@ function firstBattleTouch(event: PointerEvent) {
     && !showRotationOverlay.value && !isPortrait(window.innerWidth, window.innerHeight));
 }
 const scene = ref<HTMLElement>();
+const viewport = ref<HTMLElement>();
+let sandboxResize: ResizeObserver | undefined;
 
 async function resizeScene() {
   const width = window.innerWidth;
   const height = window.innerHeight;
   const isTouch = window.matchMedia('(pointer: coarse)').matches;
   layout.value = selectBattleLayout(width, height, isTouch);
-  showRotationOverlay.value = isTouch && isPortrait(width, height);
+  showRotationOverlay.value = !props.sandbox && isTouch && isPortrait(width, height);
   await nextTick();
   if (!scene.value) return;
   const styles = getComputedStyle(scene.value);
   const scale = calculateSceneScale(
-    width, height,
+    props.sandbox ? viewport.value?.clientWidth ?? width : width,
+    props.sandbox ? viewport.value?.clientHeight ?? height : height,
     parseFloat(styles.getPropertyValue('--scene-width')),
     parseFloat(styles.getPropertyValue('--scene-height')),
   );
@@ -79,10 +82,15 @@ function cancelKey(event: KeyboardEvent) { if (event.key === 'Escape') input({ k
 onMounted(() => {
   window.addEventListener('keydown', cancelKey);
   void resizeScene();
+  if (props.sandbox && viewport.value && typeof ResizeObserver !== 'undefined') {
+    sandboxResize = new ResizeObserver(() => { void resizeScene(); });
+    sandboxResize.observe(viewport.value);
+  }
   window.addEventListener('resize', resizeScene);
   window.addEventListener('orientationchange', resizeScene);
 });
 onBeforeUnmount(() => {
+  sandboxResize?.disconnect();
   window.removeEventListener('keydown', cancelKey);
   window.removeEventListener('resize', resizeScene);
   window.removeEventListener('orientationchange', resizeScene);
@@ -90,7 +98,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main @pointerup.capture="firstBattleTouch" class="battle-viewport" aria-label="Поле боя">
+  <main ref="viewport" @pointerup.capture="firstBattleTouch" class="battle-viewport" aria-label="Поле боя">
     <div ref="scene" class="battle-scene" :inert="settingsOpen" :data-layout="layout" :data-playback-paused="animationPaused || undefined">
       <div :inert="handoff || sandbox">
         <div class="battle-table" aria-hidden="true" @click="input({ kind: 'cancel' })"><span class="battle-rift" /></div>

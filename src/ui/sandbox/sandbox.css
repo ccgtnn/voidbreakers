@@ -1,29 +1,39 @@
 .effects-sandbox {
-  position: absolute;
-  top: var(--sandbox-top);
-  left: var(--half-size);
-  transform: var(--center-x);
-  z-index: var(--game-overlay-layer);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--settings-gap);
-  padding: var(--settings-inset);
-  border-radius: var(--settings-radius);
-  background: var(--game-overlay-fill);
-  color: var(--game-text);
-  font: var(--game-font);
-  white-space: nowrap;
+  --sandbox-panel-width: 320px;
+  --sandbox-gap: 8px;
+  --sandbox-control-height: 36px;
+  --sandbox-font: 14px / 1.4 system-ui, sans-serif;
+  display: grid;
+  grid-template-areas: 'toolbar' 'field';
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%; height: 100dvh;
+  padding: var(--sandbox-gap); gap: var(--sandbox-gap);
+  overflow: hidden;
+  background: var(--outer-background);
+  color: var(--game-text); font: var(--sandbox-font);
 }
-.effects-sandbox label, .sandbox-buttons { display: flex; align-items: center; gap: var(--settings-gap); }
-.effects-sandbox button, .effects-sandbox select {
-  font: inherit;
-  color: var(--game-text);
-  background: var(--game-overlay-fill);
-  border: var(--frame-width) solid var(--gold-edge);
-  border-radius: var(--card-radius);
-  padding: var(--settings-inset);
-  cursor: pointer;
+.effects-sandbox.has-tuning {
+  grid-template-columns: minmax(0, 1fr) var(--sandbox-panel-width);
+  grid-template-areas: 'toolbar tuning' 'field tuning';
 }
-.effects-sandbox button:disabled { opacity: var(--game-dim); }
-[data-layout] { --sandbox-top: 8px; }
+.sandbox-toolbar { grid-area: toolbar; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sandbox-gap); min-width: 0; }
+.sandbox-toolbar label { display: flex; align-items: center; gap: var(--sandbox-gap); min-width: 0; max-width: 100%; }
+.sandbox-toolbar select { min-width: 0; max-width: 100%; }
+.sandbox-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sandbox-gap); }
+.sandbox-field { grid-area: field; position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.effects-sandbox .sandbox-field .battle-viewport { position: relative; inset: auto; width: 100%; height: 100%; }
+.sandbox-tuning { grid-area: tuning; min-width: 0; min-height: 0; overflow: hidden; background: var(--game-overlay-fill); }
+.sandbox-toolbar button, .sandbox-toolbar select, .sandbox-tuning button {
+  font: inherit; color: var(--game-text); background: var(--game-overlay-fill);
+  border: var(--frame-width) solid var(--gold-edge); border-radius: var(--card-radius);
+  padding: var(--sandbox-gap); min-height: var(--sandbox-control-height); cursor: pointer;
+}
+.sandbox-toolbar button:disabled { opacity: var(--game-dim); }
+@media (max-width: 900px) {
+  .effects-sandbox.has-tuning {
+    grid-template-areas: 'toolbar' 'field' 'tuning';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
