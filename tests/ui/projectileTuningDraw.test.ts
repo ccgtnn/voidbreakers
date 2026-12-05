@@ -14,7 +14,7 @@ function paint(frame: Partial<PriestFrame> = {}) {
 }
 it('explicit defaults preserve the original preset and each scale is independent of contact', () => {
   expect(paint({ preset: defaults })).toEqual(paint());
-  const changed = paint({ preset: { ...defaults, coreScale: .5, glowScale: 2, ribbonThickness: .5 } });
+  const changed = paint({ preset: { ...defaults, coreScale: .5, glowScale: 2, ribbonThickness: .5, ribbons: 1 } });
   expect(changed.arcs.at(-1)![2]).toBeCloseTo(14.4 * .5);
   expect(changed.arcs.at(-2)![2]).toBeCloseTo(32.4 * 2);
   expect(changed.strips[0]![3]).toBeCloseTo(57.6 * .5);

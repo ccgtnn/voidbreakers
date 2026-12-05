@@ -1,12 +1,11 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { computed, createSSRApp, h, ref } from 'vue';
+import { createSSRApp, h, ref } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { dispatch, getMinionHealth } from '../../src/engine/index';
 import { catalog } from '../../src/ui/game/catalog';
 import { createAnimationPlayback } from '../../src/ui/game/animationPlayback';
 import { animateMechanics } from '../../src/ui/game/animateMechanics';
 import { finishVisualPhase } from '../../src/ui/game/phaseAnimations';
-import { projectileAppearanceKey, type ProjectileAppearance } from '../../src/ui/game/projectileAppearance';
 import { goToMenu } from '../../src/ui/game/store';
 import { scenes } from '../../src/ui/sandbox/scenes';
 import { priestProjectile } from '../../src/ui/sandbox/scenes/priestProjectile';
@@ -20,7 +19,7 @@ function result() {
 }
 afterEach(() => { goToMenu(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-it('only the new scene opts in, and real priest-02 dispatch produces projectile then damage', () => {
+it('the tuning scene is available and and real priest-02 dispatch produces projectile then damage', () => {
   const { events, state, error } = result();
   expect(error).toBeUndefined();
   expect(events).toEqual(expect.arrayContaining([
@@ -31,22 +30,12 @@ it('only the new scene opts in, and real priest-02 dispatch produces projectile 
   expect(scenes.filter(s => s.projectileAppearance === 'priest-preview')).toEqual([priestProjectile]);
 });
 
-it('scoped appearance switches back to the unchanged default markup and has no global state', async () => {
+it('the UI registry replaces the DOM flight in ordinary match and sandbox, without an override', async () => {
   vi.useFakeTimers();
   const session = createSandboxSession(priestProjectile); session.play();
-  const appearance = ref<ProjectileAppearance>('priest-preview');
-  const app = createSSRApp({ render: () => h(MechanicEffects) });
-  app.provide(projectileAppearanceKey, computed(() => appearance.value));
-  const preview = await renderToString(app);
-  expect(preview).toContain('priest-canvas');
-  expect(preview).not.toContain('projectile-flight');
-  expect(preview).not.toContain('data-mechanic');
-  appearance.value = 'default';
-  for (const ordinary of [await renderToString(app),
-    await renderToString(createSSRApp({ render: () => h(MechanicEffects) }))]) {
-    expect(ordinary).not.toContain('priest-canvas');
-    expect(ordinary.match(/class="projectile-trail"/g)).toHaveLength(3);
-  }
+  const preview = await renderToString(createSSRApp({ render: () => h(MechanicEffects) }));
+  expect(preview.match(/<canvas/g)).toHaveLength(1);
+  expect(preview).not.toContain('projectile-flight'); expect(preview).not.toContain('data-mechanic');
   session.close(); expect(vi.getTimerCount()).toBe(0);
 });
 

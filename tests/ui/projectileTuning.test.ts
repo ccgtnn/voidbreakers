@@ -1,9 +1,9 @@
 import { expect, it, vi } from 'vitest';
 import { DEFAULT_PROJECTILE_PRESET as defaults, normalizeProjectilePreset, PROJECTILE_CONTROLS, PROJECTILE_PARAMETERS } from '../../src/ui/game/priestProjectilePreset';
 import { copyProjectilePreset, createProjectileTuning, decodeProjectilePreset, encodeProjectilePreset, PROJECTILE_STORAGE_KEY } from '../../src/ui/sandbox/projectileTuning';
-it('starts with #149 and rejects damaged, missing, nonnumeric and unsupported saved data', () => {
-  expect(defaults).toEqual({ coreScale: 1, glowScale: 1, trailCount: 48, particleSize: 1.7, lifetime: .82,
-    backwardSpeed: 0, spread: 0, ribbons: 1, ribbonThickness: 1, ribbonLength: 1, bend: 1 });
+it('starts with the exact approved priest-02 preset and rejects damaged, missing, nonnumeric and unsupported saved data', () => {
+  expect(defaults).toEqual({ coreScale: .45, glowScale: .65, trailCount: 92, particleSize: 1.55, lifetime: .43,
+    backwardSpeed: 63, spread: 38, ribbons: 2, ribbonThickness: .7, ribbonLength: .9, bend: .55 });
   for (const text of [null, '{', 'null', '[]', '{}', '{"v":2}', JSON.stringify({ v: 1, ...defaults, lifetime: 'bad' })]) {
     expect(decodeProjectilePreset(text)).toEqual(defaults);
   }
@@ -44,4 +44,17 @@ it('copies exact versioned JSON and supplies identical selectable text if Clipbo
   expect(await copyProjectilePreset(defaults)).toEqual({ text, copied: false });
   clipboard.writeText.mockRejectedValue(Error('denied'));
   expect(await copyProjectilePreset(defaults, clipboard)).toEqual({ text, copied: false });
+});
+
+it('exports the exact approved v1 JSON and keeps valid earlier user settings without writes on load', () => {
+  const approved = '{"v":1,"coreScale":0.45,"glowScale":0.65,"trailCount":92,"particleSize":1.55,"lifetime":0.43,"backwardSpeed":63,"spread":38,"ribbons":2,"ribbonThickness":0.7,"ribbonLength":0.9,"bend":0.55}';
+  expect(encodeProjectilePreset(defaults)).toBe(approved);
+  expect(normalizeProjectilePreset(defaults)).toEqual(defaults);
+  const earlier = { coreScale: 1, glowScale: 1, trailCount: 48, particleSize: 1.7, lifetime: .82,
+    backwardSpeed: 0, spread: 0, ribbons: 1, ribbonThickness: 1, ribbonLength: 1, bend: 1 };
+  const storage = { getItem: () => JSON.stringify({ v: 1, ...earlier }), setItem: vi.fn() };
+  const tuning = createProjectileTuning(storage);
+  expect(tuning.draft.value).toEqual(earlier); expect(storage.setItem).not.toHaveBeenCalled();
+  tuning.snapshot(); expect(tuning.active.value).toEqual(earlier);
+  tuning.reset(); expect(tuning.draft.value).toEqual(defaults);
 });
