@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createDischargePlayer } from '../../src/ui/studies/discharge/player';
-import { drawDischarge } from '../../src/ui/studies/discharge/draw';
-vi.mock('../../src/ui/studies/discharge/draw', () => ({ drawDischarge: vi.fn() }));
+import { drawDischarge } from '../../src/ui/game/discharge/draw';
+vi.mock('../../src/ui/game/discharge/draw', () => ({ drawDischarge: vi.fn() }));
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 it.each([1, .4])('one RAF, exact duration at %s×, replacement/stop rejects late callbacks and frees buffer', speed => {
   vi.spyOn(performance, 'now').mockReturnValue(100);

@@ -1,4 +1,4 @@
-import { spellElement, type SpellElement } from './vfx';
+import { WAVE_APPEARANCES, spellElement, type SpellElement } from './vfx';
 import type { CardCatalog, MatchEvent } from '../../engine/index';
 import type { EntityRef } from '../../effects/index';
 
@@ -51,7 +51,7 @@ export function mechanicItem(event: MatchEvent, following: readonly MatchEvent[]
       const end = following.findIndex(e => e.type === 'spellResolved');
       const targets = following.slice(0, end < 0 ? following.length : end).flatMap(e => affectedCharacter(e) ?? []);
       const unique = new Set(targets.map(t => `${t.kind}-${t.player}-${t.instanceId ?? ''}`));
-      if (unique.size >= 3) return { kind: 'wave', event, element, players: [...new Set(targets.map(t => t.player))] };
+      if (unique.size >= 3 || (unique.size > 0 && WAVE_APPEARANCES[card.id])) return { kind: 'wave', event, element, players: [...new Set(targets.map(t => t.player))] };
     }
   }
 }

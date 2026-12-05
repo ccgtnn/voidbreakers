@@ -23,3 +23,8 @@ export const entranceKind = (card: Pick<CardDef, 'id' | 'rarity'>): EntranceKind
   PERSONAL_ENTRANCES[card.id] ?? (card.rarity === 'legendary' ? 'legendary' : 'default');
 export const spellElement = (card: Pick<CardDef, 'id' | 'class'>): SpellElement =>
   SPELL_ELEMENTS[card.id] ?? CLASS_ELEMENTS[card.class];
+
+/** Authored wave renderers; IDs are presentation data only. */
+export const WAVE_APPEARANCES: Readonly<Partial<Record<string, 'priest-discharge'>>> = {
+  'priest-11': 'priest-discharge',
+};

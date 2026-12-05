@@ -1,5 +1,5 @@
-import { bufferSize, DISCHARGE } from './model';
-import { drawDischarge, type Frame } from './draw';
+import { bufferSize, DISCHARGE } from '../../game/discharge/model';
+import { drawDischarge, type Frame } from '../../game/discharge/draw';
 /** The study owns one RAF. A generation guard also rejects already queued callbacks. */
 export function createDischargePlayer(canvas: HTMLCanvasElement, read: () => Omit<Frame, 'progress'>) {
   let raf = 0, generation = 0;
