@@ -1,0 +1,24 @@
+/* Existing table, token silhouette, art and stat badges; only study controls are new. */
+.study-target {
+  position: absolute; width: var(--token-width); height: var(--token-height);
+  transform: var(--center-both); --class-color: var(--steel-edge);
+  --badge-size: var(--token-badge-size); --badge-font: var(--token-badge-font);
+  --badge-ring: var(--token-badge-ring); --badge-inner: var(--token-badge-inner);
+  --badge-stat-side: var(--token-badge-side); --badge-stat-bottom: var(--token-badge-bottom);
+}
+.study-target img { width: 100%; height: 100%; object-fit: cover; clip-path: var(--armor-shape); }
+.study-target .stat-badge { z-index: 3; }
+.battle-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.study-controls {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px;
+  width: max-content; max-width: calc(100% - 24px); padding: 10px 16px;
+  border: 1px solid var(--steel-edge); border-radius: 12px;
+  background: var(--panel-fill); color: #edfff9; font: 14px system-ui, sans-serif;
+}
+.study-controls button, .study-controls select {
+  font: inherit; color: inherit; background: var(--scene-background);
+  border: 1px solid var(--steel-edge); border-radius: 6px; padding: 7px 10px;
+}
+.study-controls label { white-space: nowrap; }
+@media (max-height: 500px) { .study-controls { top: 4px; padding: 4px 10px; gap: 8px; font-size: 12px; } }

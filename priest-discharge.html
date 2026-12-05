@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#100c1b" />
+    <title>Жрец: Световой разряд — эскиз</title>
+  </head>
+  <body>
+    <div class="battle-viewport" data-layout="desktop">
+      <main class="battle-scene" aria-label="Эскиз эффекта на поле">
+        <div class="battle-table" aria-hidden="true"></div>
+        <div id="targets"></div>
+        <canvas aria-hidden="true"></canvas>
+      </main>
+    </div>
+    <form class="study-controls" aria-label="Управление эскизом">
+      <strong>Жрец · Световой разряд</strong>
+      <button type="button" id="replay">Повторить</button>
+      <label>Скорость <select id="speed"><option value="1">1×</option><option value="0.4">0,4×</option></select></label>
+      <label>Цели <select id="count"><option>3</option><option>7</option><option>14</option></select></label>
+    </form>
+    <script type="module" src="/src/ui/studies/discharge/main.ts"></script>
+  </body>
+</html>

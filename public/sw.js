@@ -1,8 +1,9 @@
 const CACHE_PREFIX = 'voidbreakers-';
-const CACHE_NAME = `${CACHE_PREFIX}v3`;
+const CACHE_NAME = `${CACHE_PREFIX}v4`;
 const base = new URL(self.registration.scope);
 const indexUrl = new URL('index.html', base).href;
 const effectsUrl = new URL('effects.html', base).href;
+const dischargeUrl = new URL('priest-discharge.html', base).href;
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -63,7 +64,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== base.origin ||
       !url.pathname.startsWith(base.pathname) || url.pathname === new URL('sw.js', base).pathname) return;
-  const pageUrl = url.pathname === new URL(effectsUrl).pathname ? effectsUrl : indexUrl;
+  const pageUrl = url.pathname === new URL(dischargeUrl).pathname ? dischargeUrl
+    : url.pathname === new URL(effectsUrl).pathname ? effectsUrl : indexUrl;
   const isPage = request.mode === 'navigate' || url.pathname === new URL(pageUrl).pathname ||
     url.pathname === base.pathname;
   event.respondWith(isPage ? networkFirst(request, pageUrl) : cacheFirst(request));

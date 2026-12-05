@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { build } from 'vite';
 import { expect, it } from 'vitest';
 
-it('builds two real HTML entries with valid base paths and keeps scenes out of the game graph', async () => {
+it('builds separate HTML entries with valid base paths and keeps scenes out of the game graph', async () => {
   const result = await build({ logLevel: 'silent', build: { write: false },
     define: { 'import.meta.env.DEV': false, 'import.meta.env.PROD': true } });
   if (Array.isArray(result) || !('output' in result)) throw new Error('Expected a single build');
@@ -19,7 +19,7 @@ it('builds two real HTML entries with valid base paths and keeps scenes out of t
   function modules(file: string) {
     return [...reachable(file)].flatMap(name => Object.keys(chunks.find(c => c.fileName === name)!.modules));
   }
-  for (const page of ['index.html', 'effects.html']) {
+  for (const page of ['index.html', 'effects.html', 'priest-discharge.html']) {
     const html = output.find(entry => entry.type === 'asset' && entry.fileName === page);
     if (!html || html.type !== 'asset') throw new Error(`Missing ${page}`);
     const text = String(html.source);
@@ -32,7 +32,11 @@ it('builds two real HTML entries with valid base paths and keeps scenes out of t
     }
     const script = /<script[^>]+src="\/voidbreakers\/([^"]+)"/.exec(text)![1]!;
     const entries = modules(script);
-    if (page === 'index.html') expect(entries.filter(path => path.includes('/ui/sandbox/'))).toEqual([]);
+    if (page !== 'priest-discharge.html') expect(entries.filter(path => path.includes('/ui/studies/'))).toEqual([]);
+    if (page === 'priest-discharge.html') {
+      expect(entries.some(path => path.endsWith('/studies/discharge/main.ts'))).toBe(true);
+      expect(entries.filter(path => /\/(?:ui\/game|ui\/sandbox|engine|effects|ai|content)\//.test(path))).toEqual([]);
+    } else if (page === 'index.html') expect(entries.filter(path => path.includes('/ui/sandbox/'))).toEqual([]);
     else {
       expect(entries.some(path => path.endsWith('/sandbox/EffectsPage.vue'))).toBe(true);
       for (const scene of ['projectile', 'halfWave', 'fullWave', 'armor', 'shieldFreeze', 'deaths', 'priestProjectile']) {

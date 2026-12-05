@@ -17,7 +17,7 @@ function worker() {
   };
   const caches = {
     open: vi.fn(async () => cache),
-    keys: vi.fn(async () => ['voidbreakers-v0', 'voidbreakers-v1', 'voidbreakers-v2', 'voidbreakers-v3', 'another-app-v1']),
+    keys: vi.fn(async () => ['voidbreakers-v0', 'voidbreakers-v1', 'voidbreakers-v2', 'voidbreakers-v3', 'voidbreakers-v4', 'another-app-v1']),
     delete: vi.fn(async (_key: string) => true),
   };
   const fetch = vi.fn(async (_request?: Request | string, _options?: RequestInit) => new Response('new deployment'));
@@ -72,7 +72,7 @@ it('caches static assets on first use and ignores other applications and writes'
 it('removes only old game caches and claims clients', async () => {
   const w = worker();
   await w.lifecycle('activate');
-  expect(w.caches.delete.mock.calls.map(([key]) => key)).toEqual(['voidbreakers-v0', 'voidbreakers-v1', 'voidbreakers-v2']);
+  expect(w.caches.delete.mock.calls.map(([key]) => key)).toEqual(['voidbreakers-v0', 'voidbreakers-v1', 'voidbreakers-v2', 'voidbreakers-v3']);
   expect(w.self.clients.claim).toHaveBeenCalledOnce();
 });
 
@@ -104,7 +104,7 @@ it('precaches only in-base local JS/CSS and serves the shell and assets offline'
     <script src="/other-app/app.js"></script><link href="./icons/icon.png">
     <script src="../escaped.js"></script>`));
   await w.lifecycle('install');
-  expect(w.caches.open).toHaveBeenCalledWith('voidbreakers-v3');
+  expect(w.caches.open).toHaveBeenCalledWith('voidbreakers-v4');
   expect(w.cache.addAll.mock.calls[0]![0].map(r => r.url)).toEqual([
     'https://example.com/voidbreakers/assets/app.js',
     'https://example.com/voidbreakers/assets/app.css?v=2',
@@ -117,22 +117,22 @@ it('precaches only in-base local JS/CSS and serves the shell and assets offline'
 });
 
 
-it('keeps effects HTML separate across direct entry, refresh, queries and offline visits', async () => {
+it.each(['effects.html', 'priest-discharge.html'])('keeps %s separate across direct entry, refresh, queries and offline visits', async page => {
   const w = worker();
   await w.lifecycle('install');
   const index = 'https://example.com/voidbreakers/index.html';
-  const effects = 'https://example.com/voidbreakers/effects.html';
+  const effects = `https://example.com/voidbreakers/${page}`;
   w.entries.set(index, new Response('game'));
-  for (const path of ['/voidbreakers/effects.html', '/voidbreakers/effects.html?v=2']) {
+  for (const path of [`/voidbreakers/${page}`, `/voidbreakers/${page}?v=2`]) {
     w.fetch.mockResolvedValueOnce(new Response('effects'));
     expect(await (await w.request(path, 'navigate'))!.text()).toBe('effects');
     expect(await w.entries.get(index)!.clone().text()).toBe('game');
     expect([...w.entries.keys()]).toEqual([index, effects]);
   }
   w.fetch.mockRejectedValue(new Error('offline'));
-  expect(await (await w.request('/voidbreakers/effects.html', 'navigate'))!.text()).toBe('effects');
+  expect(await (await w.request(`/voidbreakers/${page}`, 'navigate'))!.text()).toBe('effects');
   expect(await (await w.request('/voidbreakers/?offline', 'navigate'))!.text()).toBe('game');
-  expect(await (await w.request('/voidbreakers/effects.html?v=3'))!.text()).toBe('effects');
+  expect(await (await w.request(`/voidbreakers/${page}?v=3`))!.text()).toBe('effects');
 });
 
 it('never substitutes the game for an uncached effects page when offline or unavailable', async () => {
