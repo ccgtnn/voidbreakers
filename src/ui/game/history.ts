@@ -7,7 +7,7 @@ import type { HeroDef } from '../../content/index';
 export interface HistoryEntry {
   id: number;
   player: PlayerId;
-  kind: 'card' | 'attack' | 'heroPower' | 'discover';
+  kind: 'card' | 'attack' | 'heroPower' | 'discover' | 'secret' | 'secretReveal';
   cardId: string;
   targetCardId?: string;
   outcomes: string[];
@@ -20,6 +20,8 @@ export interface HistoryContext {
   heroes: readonly HeroDef[];
 }
 export function historyLabel(entry: HistoryEntry): string {
+  if (entry.kind === 'secret') return 'Секрет установлен';
+  if (entry.kind === 'secretReveal') return 'Секрет раскрыт';
   return entry.kind === 'discover' ? `Раскопка${entry.auto ? ' (случайно)' : ''}`
     : entry.kind === 'attack' ? 'Атака' : entry.kind === 'heroPower' ? 'Сила героя' : 'Карта';
 }
@@ -79,7 +81,11 @@ export function buildHistory(events: readonly MatchEvent[], context: HistoryCont
     return entry;
   }
   for (const e of events) {
-    if (e.type === 'cardPlayed') add(e.player, 'card', e.card.cardId, e.target);
+    if (e.type === 'cardPlayed') {
+      if (catalog.get(e.card.cardId)?.secret) add(e.player, 'secret', '');
+      else add(e.player, 'card', e.card.cardId, e.target);
+    }
+    if (e.type === 'secretRevealed') add(e.player, 'secretReveal', e.card.cardId);
     if (e.type === 'attackDeclared') {
       const weapon = before.players[e.attacker.player].weapon;
       add(e.attacker.player, 'attack', e.attacker.kind === 'hero' && weapon ? weapon.cardId : cardId(e.attacker), e.defender);

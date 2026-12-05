@@ -45,7 +45,7 @@ export function mechanicItem(event: MatchEvent, following: readonly MatchEvent[]
     case 'weaponDestroyed': return { kind: 'weaponBreak', event };
     case 'cardPlayed': {
       const card = catalog.get(event.card.cardId);
-      if (card?.type !== 'spell') return;
+      if (card?.type !== 'spell' || card.secret) return;
       const element = spellElement(card);
       if (event.target) return { kind: 'projectile', event, element };
       const end = following.findIndex(e => e.type === 'spellResolved');

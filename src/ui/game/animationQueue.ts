@@ -10,6 +10,7 @@ import { ANIMATION_MS, motionFactor } from './animationTiming';
 export { ANIMATION_MS, motionFactor } from './animationTiming';
 import { structurePlan, type StructureKind, type StructureScene } from './structureSteps';
 export type AnimationItem =
+  | { kind: 'secretSet'; event: Extract<MatchEvent, { type: 'secretSet' }> }
   | { kind: 'attack'; event: Extract<MatchEvent, { type: 'attackDeclared' | 'attackCompleted' }> }
   | { kind: 'impact'; event: Extract<MatchEvent, { type: 'heroDamaged' | 'minionDamaged' | 'healed' }> }
   | { kind: 'death'; event: Extract<MatchEvent, { type: 'minionDied' }> }
@@ -18,6 +19,7 @@ export type AnimationItem =
 export interface AnimationStep { kind: AnimationItem['kind'] | 'move' | StructureKind; items: AnimationItem[]; duration: number; speed?: number; reduced?: boolean; botReveal?: { reduced: boolean }; structure?: StructureScene }
 function item(event: MatchEvent): AnimationItem | undefined {
   switch (event.type) {
+    case 'secretSet': return { kind: 'secretSet', event };
     case 'attackDeclared': return { kind: 'attack', event };
     case 'heroDamaged': case 'minionDamaged': case 'healed':
       return event.amount > 0 ? { kind: 'impact', event } : undefined;

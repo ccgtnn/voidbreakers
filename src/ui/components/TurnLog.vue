@@ -20,9 +20,10 @@ function definition(id: string): CardDef | undefined {
     type: 'spell', cost: 0, abilities: [] } : undefined);
 }
 const card = computed(() => entry.value && definition(entry.value.cardId));
-const title = (e: HistoryEntry) => `${historyLabel(e)}: ${definition(e.cardId)?.name ?? e.cardId}`;
+const title = (e: HistoryEntry) => e.kind === 'secret' ? historyLabel(e)
+  : `${historyLabel(e)}: ${definition(e.cardId)?.name ?? e.cardId}`;
 const symbol = (e: HistoryEntry) => e.kind === 'attack' ? '⚔' : e.kind === 'heroPower' ? '✦'
-  : e.kind === 'discover' ? e.auto ? '🎲' : '✧' : '';
+  : e.kind === 'discover' ? e.auto ? '🎲' : '✧' : e.kind === 'secret' ? '?' : '';
 function hover(event: PointerEvent, id: number) { if (event.pointerType === 'mouse') selected.value = id; }
 function leave(event: PointerEvent) { if (event.pointerType === 'mouse') selected.value = undefined; }
 function measure() {
@@ -59,7 +60,7 @@ onBeforeUnmount(() => {
       :class="{ mine: item.player === viewer }" :aria-label="title(item)" :aria-expanded="selected === item.id"
       @pointerenter="hover($event, item.id)"
       @focus="($event.currentTarget as HTMLElement).matches(':focus-visible') && (selected = item.id)" @blur="selected = undefined" @click="selected = item.id">
-      <CardArt :card-id="item.cardId" />
+      <CardArt v-if="item.kind !== 'secret'" :card-id="item.cardId" />
       <span v-if="symbol(item)" class="history-symbol" aria-hidden="true">{{ symbol(item) }}</span>
     </button>
     <div v-if="entry && card" class="history-preview" role="region" :aria-label="title(entry)">

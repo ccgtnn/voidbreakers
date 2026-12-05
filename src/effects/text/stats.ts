@@ -4,9 +4,13 @@ import type { TextContext } from './effects';
 import { keywordText } from './keywords';
 import { targetText } from './targets';
 import { countedText, modificationText, setStatText } from './values';
-import { durationText } from './words';
+import { durationText, signed } from './words';
 
 export function modifyStatText(e: Extract<Effect, { type: 'modifyStat' }>, ctx: TextContext): string {
+  if (e.target === 'source' && ctx.sourceType === 'weapon' && e.stat === 'durability'
+      && e.op === 'add' && typeof e.value === 'number') {
+    return `Получает ${signed(e.value)} к прочности ${durationText(e.duration)}`.trim();
+  }
   if (e.stat === 'health' && e.op === 'add' && e.duration === 'permanent'
       && typeof e.value === 'object' && e.value.type === 'targetStat' && e.value.stat === 'health'
       && typeof e.target !== 'string' && e.target.type === 'chosen' && e.target.filter.kind === 'minion'

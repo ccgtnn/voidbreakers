@@ -97,7 +97,7 @@ onBeforeUnmount(() => {
         <RopeFuse v-if="!sandbox" :phase="turnTimer.phase" :fraction="turnTimer.fraction" :paused="settingsOpen" />
         <TurnLog v-if="!sandbox" />
         <template v-for="entry in sides" :key="`${viewer}-${entry.side}`">
-          <Hero :side="entry.side" :player="entry.player" :player-id="entry.id" :hero="entry.hero" />
+          <Hero :side="entry.side" :player="entry.player" :player-id="entry.id" :hero="entry.hero" :concealed="handoff" />
           <HandRow :player-id="entry.id" v-if="!entry.hideHand" :side="entry.side" :cards="entry.hand" :count="entry.count" />
           <Deck :player-id="entry.id" :side="entry.side" :count="entry.player.deck.length" />
           <ManaColumn :side="entry.side" :crystals="entry.mana" />
