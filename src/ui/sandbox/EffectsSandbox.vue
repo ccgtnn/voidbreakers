@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, provide, ref } from 'vue';
 import BattleScreen from '../components/BattleScreen.vue';
 import { scenes } from './scenes';
 import { createSandboxSession } from './session';
 import './sandbox.css';
+import { projectileAppearanceKey } from '../game/projectileAppearance';
 const emit = defineEmits<{ menu: [] }>();
 const selected = ref(0);
+provide(projectileAppearanceKey, computed(() => scenes[selected.value]?.projectileAppearance ?? 'default'));
 const session = createSandboxSession(scenes[0]!);
 const { phase, error } = session;
 function select() { session.select(scenes[selected.value]!); }

@@ -35,7 +35,7 @@ it('builds two real HTML entries with valid base paths and keeps scenes out of t
     if (page === 'index.html') expect(entries.filter(path => path.includes('/ui/sandbox/'))).toEqual([]);
     else {
       expect(entries.some(path => path.endsWith('/sandbox/EffectsPage.vue'))).toBe(true);
-      for (const scene of ['projectile', 'halfWave', 'fullWave', 'armor', 'shieldFreeze', 'deaths']) {
+      for (const scene of ['projectile', 'halfWave', 'fullWave', 'armor', 'shieldFreeze', 'deaths', 'priestProjectile']) {
         expect(entries.some(path => path.endsWith(`/sandbox/scenes/${scene}.ts`))).toBe(true);
       }
     }
