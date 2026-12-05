@@ -1,14 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { countLines, sourceLineLimit } from './source-limits.mjs';
 
-const srcDirectory = new URL('../src', import.meta.url).pathname;
+const srcDirectory = fileURLToPath(new URL('../src', import.meta.url));
 const violations = [];
 let totalFiles = 0;
 let totalLines = 0;
-
-function countLines(text) {
-  return text === '' ? 0 : text.split('\n').length - Number(text.endsWith('\n'));
-}
 
 function checkLimit(file, lines, limit) {
   if (lines > limit) {
@@ -34,9 +32,7 @@ function walk(directory, prefix = '') {
       totalFiles += 1;
       totalLines += lines;
       console.log(`${prefix}${branch}${entry.name} (${lines} строк)`);
-      if (/^[^/]+\/README\.md$/.test(relativePath)) checkLimit(displayPath, lines, 60);
-      if (/^[^/]+\/docs\/[^/]+\.md$/.test(relativePath)) checkLimit(displayPath, lines, 80);
-      if (/\.(ts|vue|css)$/.test(relativePath)) checkLimit(displayPath, lines, 300);
+      checkLimit(displayPath, lines, sourceLineLimit(displayPath));
     }
   });
 }
@@ -44,7 +40,7 @@ function walk(directory, prefix = '') {
 console.log('src/');
 walk(srcDirectory);
 console.log(`Итого: ${totalFiles} файлов, ${totalLines} строк`);
-checkLimit('AGENTS.md', countLines(readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8')), 60);
+checkLimit('AGENTS.md', countLines(readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8')), sourceLineLimit('AGENTS.md'));
 
 if (violations.length > 0) {
   console.error('\nПредупреждения о размерах файлов:');
