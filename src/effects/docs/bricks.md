@@ -28,7 +28,7 @@ transform {target, cardId} вызывает api.transform для разрешё�
 
 `gainManaCrystal {count: 1, full: false}` → `api.gainManaCrystal`: постоянный пустой кристалл владельцу эффекта. Пока разрешена только эта пара параметров (validateCard); count > 1 и полные кристаллы требуют отдельного решения. При уже достигнутом maxMana вместо кристалла выполняется один обычный добор (переполнение/усталость — engine). Источник: «Разрастание колонии», druid-05, страница друида в Notion `42ba350036ef8109b41ae22198fef006`; упрощение при пределе согласовано в handoff.
 
-## Текущее здоровье — контракт для следующего engine-PR
+## Текущее здоровье
 
 Value `{type: 'targetStat', stat: 'health'}` читает текущее оставшееся здоровье
 chosenTarget на момент исполнения через `api.readStat(target, 'health', 'current')`.
@@ -42,5 +42,5 @@ targetStat/attack сохраняет двухаргументное чтение
 value: `{type: 'targetStat', stat: 'health'}`, duration: permanent.
 Прибавляется остаток здоровья: 3 из 5 → 6 из 8, полученный урон остаётся 2.
 Это усиление, а не heal; обычный modifyStat/multiply не меняется.
-Поддержка mode: 'current' в engine ещё не подключена — следующий PR.
-Настоящая карта жреца не добавлена.
+mode: 'current' реализован в engine; [чтение и модификаторы](../../engine/docs/stats-and-modifiers.md).
+Карта priest-06 «Укрепление оболочки» использует это выражение.

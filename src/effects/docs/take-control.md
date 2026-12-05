@@ -8,7 +8,7 @@ EffectApi: `takeControl(player: PlayerId, target: EntityRef): void`.
 Перенос постоянный, только для живого существа стола; engine проверяет вид/зону повторно.
 validateCard требует kind minion и board для фильтра; разрешены source/eventTarget,
 остальные строковые цели и off-board зоны запрещены. Длительности/обмена/возврата нет.
-Настоящая priest-15 не добавлена, согласованная стоимость остаётся 10 маны.
+Карта priest-15 «Подчинение разлома» использует этот эффект и стоит 10 маны.
 
 `EffectApi.currentRef?(ref: EntityRef): EntityRef | undefined` возвращает текущую живую позицию.
 Engine ищет minion по уникальному instanceId на обоих столах; другие типы не меняют сторону.

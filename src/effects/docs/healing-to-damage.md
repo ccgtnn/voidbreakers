@@ -6,7 +6,7 @@
 Два источника дают значение 2 и сохраняют режим после отключения одного.
 validateCard требует player scope, add и положительное безопасное целое значение ауры.
 Текст из данных: «Ваши карты и сила героя, восстанавливающие здоровье, вместо этого наносят урон.»
-Настоящая карта priest-10 и класс жреца не добавлены.
+Карта priest-10 «Литургист-еретик» использует эту ауру; [класс жреца](../../content/docs/priest.md).
 
 Публичный контракт: `EffectApi.heal(target: EntityRef | readonly EntityRef[], amount: number, origin?: HealingOrigin)`.
 `HealingOrigin = { player: PlayerId, source: EntityRef, sourceType: CardType, lifesteal?: true }`.

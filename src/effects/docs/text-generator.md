@@ -37,11 +37,11 @@ healed + who: any + targetKind: minion с draw: 1 на столе:
 «Каждый раз, когда любое существо получает исцеление, возьмите карту.».
 whose отсутствует или any; ограничения whose friendly/enemy, tribe и другие
 who/targetKind/activeIn сохраняются в общем явном формате «При получении исцеления (…)».
-Это текст контракта; подключение healed в engine — следующий PR.
+Исполнение healed подключено; [контракт и пример карты](triggers-and-auras.md#healed--реакция-на-фактическое-лечение).
 
 modifyStat health/add с value targetStat/health, duration permanent и целью
 chosen minion на столе: «Удвойте текущее здоровье выбранного существа.».
 Сторона и остальные фильтры выбранной цели сохраняются в тексте.
 Другие операции, сроки и цели не сокращаются до удвоения; targetStat/health
 называется «текущее здоровье выбранной цели», targetStat/attack — как прежде.
-Исполнение current в engine ещё не подключено; это подготовленный контракт.
+Исполнение current подключено; [характеристики в engine](../../engine/docs/stats-and-modifiers.md).
