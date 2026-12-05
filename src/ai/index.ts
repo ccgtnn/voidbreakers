@@ -1,4 +1,4 @@
-import { getStat, legalActions } from '../engine/index';
+import { createCardInstance, getStat, legalActions } from '../engine/index';
 import type { Action, CardCatalog, MatchState, PlayerId } from '../engine/index';
 import { createRng, shuffle } from '../shared/index';
 import { planTurn } from './planner';
@@ -14,6 +14,10 @@ export function chooseAction(state: MatchState, catalog: CardCatalog, player: Pl
   const copy = structuredClone(state);
   copy.rng = createRng(options.seed ?? 1);
   const opponent = player === 0 ? 1 : 0;
+  // Unknown secrets occupy public slots but have no definition, stats or reactions.
+  const secrets = copy.players[opponent].secrets;
+  if (secrets?.length) copy.players[opponent].secrets = secrets.map(card =>
+    createCardInstance(card.instanceId, ''));
   for (const owner of [player, opponent] as const) {
     const deck = copy.players[owner].deck;
     deck.sort((a, b) => a.instanceId - b.instanceId);

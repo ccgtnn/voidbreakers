@@ -47,3 +47,4 @@ chooseOne продолжает тот же поиск: ветвь и цель б
 Оценки ожидающих выборов — [docs/resolved-choice-score.md](docs/resolved-choice-score.md).
 Общий горизонт конца хода — [docs/turn-score.md](docs/turn-score.md).
 Порядок скрытых колод — [docs/hidden-deck-order.md](docs/hidden-deck-order.md).
+Неизвестные секреты — [docs/secret-privacy.md](docs/secret-privacy.md).
