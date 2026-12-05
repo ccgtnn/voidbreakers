@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createRenderer, h, nextTick, ssrContextKey } from 'vue';
 import AnimationLayer from '../../src/ui/components/AnimationLayer.vue';
 import type { createSandboxSession } from '../../src/ui/sandbox/session';
+import { scenes } from '../../src/ui/sandbox/scenes';
 import EffectsSandbox from '../../src/ui/sandbox/EffectsSandbox.vue';
 import { animationBusy, animationStep, match, mode } from '../../src/ui/game/store';
 
@@ -17,7 +18,7 @@ vi.mock('../../src/ui/components/StructureEffects.vue', () => ({ default: { rend
 
 type Host = { parentElement?: Host; children: Host[]; text: string; props: Record<string, unknown>;
   style: { setProperty: () => void } };
-function mount() {
+function mount(sceneId: string) {
   const nodes: Host[] = [];
   function node(): Host {
     const element = { children: [], text: '', props: {}, style: { setProperty() {} } };
@@ -31,7 +32,7 @@ function mount() {
     patchProp: (node, key, _, value) => { node.props[key] = value; },
     parentNode: child => child.parentElement ?? null, nextSibling: () => null,
   });
-  let controls: { session: ReturnType<typeof createSandboxSession>; menu: () => void };
+  let controls: { session: ReturnType<typeof createSandboxSession>; menu: () => void; selected: number; select: () => void };
   // Vitest compiles SFCs for SSR; supply a host render while keeping real setup/lifecycle.
   const layer = { ...AnimationLayer, render(this: { $: { setupState: { layer: Host | null } } }) {
     return h('div', { ref: element => { this.$.setupState.layer = element as unknown as Host | null; } });
@@ -43,6 +44,7 @@ function mount() {
     },
   });
   app.provide(ssrContextKey, {}); app.mount(node());
+  controls!.selected = scenes.findIndex(scene => scene.id === sceneId); controls!.select();
   function click(text: string) {
     const operations: Record<string, () => void> = { 'Воспроизвести': controls.session.play,
       'Повторить': controls.session.repeat, 'Сбросить': controls.session.reset,
@@ -53,10 +55,11 @@ function mount() {
 }
 afterEach(() => { motions.cancel.length = 0; vi.useRealTimers(); });
 
-it.each(['Повторить', 'Сбросить', 'internal skip', 'В меню', 'unmount'])(
-  '%s cancels active AnimationLayer effects and all timers without a browser', async action => {
+it.each(['Повторить', 'Сбросить', 'internal skip', 'В меню', 'unmount'].flatMap(action =>
+  ['projectile', 'priest-projectile'].map(sceneId => ({ action, sceneId }))))(
+  '$action cancels $sceneId effects and all timers without a browser', async ({ action, sceneId }) => {
     vi.useFakeTimers();
-    const { app, click } = mount();
+    const { app, click } = mount(sceneId);
     expect(vi.getTimerCount()).toBe(0);
     click('Воспроизвести'); await nextTick(); await nextTick();
     expect(animationBusy.value).toBe(true); expect(motions.cancel.length).toBeGreaterThan(0);

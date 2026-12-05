@@ -26,12 +26,14 @@ const renderer = createRenderer<Host, Host>({
   parentNode: child => child.parentElement ?? null, nextSibling: () => null,
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
-it.each(['skip', 'reset', 'unmount'] as const)('%s cancels real projectile WAAPI and queue in every phase', async action => {
+it.each((['skip', 'reset', 'unmount'] as const).flatMap(action =>
+  ['mage-06', 'priest-02'].map(card => ({ action, card }))))(
+  '$action cancels $card WAAPI and queue in every phase', async ({ action, card }) => {
   vi.useFakeTimers();
   const { testPlayback: playback } = await vi.importMock<{ testPlayback: ReturnType<typeof createAnimationPlayback> }>('../../src/ui/game/store');
   for (const elapsed of [100, 1700, 3300]) {
     const state = createMatchState();
-    const events: MatchEvent[] = [{ type: 'cardPlayed', player: 0, card: createCardInstance(1, 'mage-06'),
+    const events: MatchEvent[] = [{ type: 'cardPlayed', player: 0, card: createCardInstance(1, card),
       target: { kind: 'hero', player: 1 } }];
     playback.start(state, state, events);
     const { scene, calls } = projectileScene();

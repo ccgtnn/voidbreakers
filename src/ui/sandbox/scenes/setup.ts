@@ -1,9 +1,10 @@
 import { createEffectApi, createMatchState, type Action, type MatchState, type PlayerId } from '../../../engine/index';
 import { createRng } from '../../../shared/index';
+import type { ProjectileAppearance } from '../../game/projectileAppearance';
 import { catalog } from '../../game/catalog';
 
 export type ScenePosition = { state: MatchState; actions: Action[] };
-export type EffectScene = { id: string; title: string; create: () => ScenePosition };
+export type EffectScene = { id: string; title: string; projectileAppearance?: ProjectileAppearance; create: () => ScenePosition };
 export function setup() {
   const state = createMatchState();
   state.turn = 3;
