@@ -4,11 +4,17 @@ import BattleScreen from '../components/BattleScreen.vue';
 import { scenes } from './scenes';
 import { createSandboxSession } from './session';
 import './sandbox.css';
-import { projectileAppearanceKey } from '../game/projectileAppearance';
+import ProjectileTuning from './ProjectileTuning.vue';
+import { createProjectileTuning, projectileStorage } from './projectileTuning';
+import { projectileAppearanceKey, priestProjectilePresetKey } from '../game/projectileAppearance';
 const emit = defineEmits<{ menu: [] }>();
 const selected = ref(0);
+const priestPreview = computed(() => scenes[selected.value]?.projectileAppearance === 'priest-preview');
 provide(projectileAppearanceKey, computed(() => scenes[selected.value]?.projectileAppearance ?? 'default'));
-const session = createSandboxSession(scenes[0]!);
+const tuning = createProjectileTuning(projectileStorage());
+const { draft } = tuning;
+provide(priestProjectilePresetKey, computed(() => tuning.active.value));
+const session = createSandboxSession(scenes[0]!, tuning.snapshot);
 const { phase, error } = session;
 function select() { session.select(scenes[selected.value]!); }
 function menu() { session.close(); emit('menu'); }
@@ -29,6 +35,8 @@ onBeforeUnmount(session.close);
         <button type="button" @click="session.reset">Сбросить</button>
         <button type="button" @click="menu">В меню</button>
       </div>
+      <ProjectileTuning v-if="priestPreview" :preset="draft"
+        @update="tuning.update" @reset="tuning.reset" @repeat="session.repeat" />
       <span v-if="error" role="alert">{{ error }}</span>
     </section>
   </BattleScreen>

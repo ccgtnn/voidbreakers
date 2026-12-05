@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
 import { animationStep, animationCompletedSteps } from '../game/store';
 import { characterKey } from '../game/animationQueue';
+import { priestProjectilePresetKey } from '../game/projectileAppearance';
+import { DEFAULT_PROJECTILE_PRESET } from '../game/priestProjectilePreset';
+const preset = inject(priestProjectilePresetKey, computed(() => DEFAULT_PROJECTILE_PRESET));
 const source = computed(() => {
   const step = animationStep.value;
   const previous = animationCompletedSteps.value.at(-1);
@@ -10,7 +13,7 @@ const source = computed(() => {
 });
 </script>
 <template>
-  <canvas v-if="source?.kind === 'projectile'" class="priest-canvas" aria-hidden="true"
+  <canvas v-if="source?.kind === 'projectile'" class="priest-canvas" aria-hidden="true" :projectile-preset.prop.camel="preset"
     :data-player="source.event.player" :data-target="characterKey(source.event.target!)"
     :data-seed="source.event.card.instanceId" :data-phase="animationStep?.kind === 'projectile' ? 'flight' : 'contact'" />
 </template>
