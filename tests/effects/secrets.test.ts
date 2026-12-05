@@ -31,5 +31,6 @@ test('secret reveal trigger on a weapon is described without making it a secret 
     { type: 'modifyStat', target: 'source', stat: 'durability', op: 'add', value: 1, duration: 'permanent' },
   ] }];
   expect(validateCard(card)).toEqual([]);
-  expect(describeCard(card)).toContain('Когда раскрывается ваш секрет,');
+  expect(describeCard(card)).toBe('Когда раскрывается ваш секрет, получает +1 к прочности.');
+  expect(describeCard({ ...card, id: 'another-weapon' })).toBe(describeCard(card));
 });

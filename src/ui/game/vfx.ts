@@ -12,7 +12,7 @@ export const SPELL_ELEMENTS: Readonly<Partial<Record<string, SpellElement>>> = {
   'mage-11': 'frost', 'mage-13': 'arcane', 'mage-14': 'frost', coin: 'arcane',
   'paladin-02': 'arcane', 'paladin-04': 'heal', 'paladin-05': 'arcane', 'paladin-07': 'arcane',
   'paladin-09': 'arcane', 'paladin-10': 'arcane', 'paladin-12': 'arcane',
-  'hunter-01': 'arcane', 'hunter-02': 'arcane', 'hunter-06': 'arcane',
+  'hunter-01': 'arcane', 'hunter-02': 'arcane', 'hunter-05': 'arcane', 'hunter-06': 'arcane',
   'hunter-07': 'arcane', 'hunter-09': 'arcane', 'hunter-11': 'arcane',
   'priest-01': 'arcane', 'priest-02': 'arcane', 'priest-04': 'arcane', 'priest-05': 'arcane',
   'priest-06': 'arcane', 'priest-07': 'arcane', 'priest-08': 'arcane', 'priest-11': 'arcane',

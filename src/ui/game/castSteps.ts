@@ -10,14 +10,17 @@ export interface AnimationContext {
 }
 export type CastItem =
   | { kind: 'battlecryAim'; event: Extract<MatchEvent, { type: 'cardPlayed' }>; source: EntityRef }
-  | { kind: 'castShow'; event: Extract<MatchEvent, { type: 'cardPlayed' }>; large: boolean; botReveal: boolean; element: SpellElement }
+  | { kind: 'castShow'; event: Extract<MatchEvent, { type: 'cardPlayed' | 'secretRevealed' }>; large: boolean; botReveal: boolean; element: SpellElement }
   | { kind: 'armorHit'; event: Extract<MatchEvent, { type: 'heroDamaged' }>; amount: number; remaining: number; shattered: boolean };
 export interface PlayedSummon {
   preplaced?: boolean; played?: boolean; entrance?: EntranceKind; origin?: PlayOrigin; landing?: MinionState; position?: number;
 }
 export function cardShow(event: MatchEvent, context: AnimationContext): CastItem | undefined {
-  if (event.type !== 'cardPlayed') return;
+  if (event.type !== 'cardPlayed' && event.type !== 'secretRevealed') return;
   const card = catalog.get(event.card.cardId);
+  if (event.type === 'secretRevealed') return card
+    ? { kind: 'castShow', event, large: true, botReveal: true, element: spellElement(card) } : undefined;
+  if (card?.secret) return; // Playing an unrevealed secret never shows its face.
   const botReveal = event.player === context.bot && event.player !== (context.viewer ?? 0);
   if (card && botReveal) {
     return { kind: 'castShow', event, large: true, botReveal: true, element: spellElement(card) };

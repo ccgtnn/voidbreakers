@@ -36,6 +36,8 @@ export class VisualNode {
   releasePointerCapture() {}
   get classList() { return { contains: (value: string) => this.matches(`.${value}`) }; }
   matches(selector: string): boolean {
+    const tagClass = selector.match(/^([\w-]+)(\.[\w-]+)$/);
+    if (tagClass) return this.tag === tagClass[1] && this.matches(tagClass[2]!);
     if (selector.includes(',')) return selector.split(',').some(s => this.matches(s.trim()));
     if (!selector.startsWith('[') && selector.includes(' ')) {
       const parts = selector.split(' '), last = parts.pop()!;

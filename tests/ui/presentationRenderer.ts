@@ -15,6 +15,8 @@ import BattlecryAim from '../../src/ui/components/BattlecryAim.vue';
 import BoardRow from '../../src/ui/components/BoardRow.vue';
 import HandRow from '../../src/ui/components/HandRow.vue';
 import Hero from '../../src/ui/components/Hero.vue';
+import SecretTokens from '../../src/ui/components/SecretTokens.vue';
+import TurnLog from '../../src/ui/components/TurnLog.vue';
 import MatchOverlays from '../../src/ui/components/MatchOverlays.vue';
 import CastEffects from '../../src/ui/components/CastEffects.vue';
 import MechanicEffects from '../../src/ui/components/MechanicEffects.vue';
@@ -22,28 +24,32 @@ import StructureEffects from '../../src/ui/components/StructureEffects.vue';
 import ProjectileEffect from '../../src/ui/components/ProjectileEffect.vue';
 import { visualRenderer, VisualNode } from './presentationHost';
 
-const components = { CardView, MinionToken, CardArt, StatBadge, PreplacementLayer, PointerLayer, Deck, BattleScreen, AnimationLayer, BattlecryAim, BoardRow, HandRow, Hero,
+const components = { CardView, MinionToken, CardArt, StatBadge, PreplacementLayer, PointerLayer, Deck, BattleScreen, AnimationLayer, BattlecryAim, BoardRow, HandRow, Hero, SecretTokens, TurnLog,
   MatchOverlays, CastEffects, MechanicEffects, StructureEffects, ProjectileEffect };
 const wrapped = new Map<string, Component>();
 function clientComponent(name: keyof typeof components): Component {
   if (wrapped.has(name)) return wrapped.get(name)!;
   // Vitest loads SSR SFCs; compile their actual templates for the existing custom renderer.
   const template = parse(readFileSync(`src/ui/components/${name}.vue`, 'utf8')).descriptor.template!.content;
-  const render = compile(template.replace('<Teleport to="body">', '<Teleport to="body" disabled>').replace(/!(?=[.\]})\s"'])/g, '')) as unknown as (context: object, cache: unknown[]) => VNode;
+  const render = compile(template.replace('<Teleport to="body">', '<Teleport to="body" disabled>')
+    .replace(/!(?=[.\]})\s"'])/g, '').replace(/ as HTMLElement/g, '')) as unknown as (context: object, cache: unknown[]) => VNode;
   const component = { ...components[name], render(this: { $: { setupState: object }; $props: object }) {
-    return render({ ...this.$.setupState, ...this.$props, $slots: {} }, []);
+    const context = new Proxy({ ...this.$.setupState, ...this.$props, $slots: {} }, {
+      set: (target, key, value) => Reflect.set(this.$.setupState, key, value) && Reflect.set(target, key, value),
+    });
+    return render(context, []);
   } };
   wrapped.set(name, component);
   return component;
 }
 export const visualTick = async () => { await nextTick(); await nextTick(); };
-export function mountPresentation(handoff = false, pointer = false, realCards = false) {
+export function mountPresentation(handoff = false, pointer = false, realCards = false, history = false) {
   const root = new VisualNode();
   const app = visualRenderer.createApp(clientComponent('BattleScreen'));
   for (const name of Object.keys(components) as (keyof typeof components)[]) app.component(name, clientComponent(name));
   for (const name of ['CardView', 'MinionToken', 'CharacterNumbers', 'CardArt', 'Slot', 'StatBadge',
     'AimArrow', 'EffectChoice', 'WaveEffect', 'MatchResult', 'ManaColumn', 'RopeFuse',
-    'EndTurnButton', 'TurnLog', 'TurnBanner', ...(pointer ? [] : ['PointerLayer'])]) {
+    'EndTurnButton', ...(history ? [] : ['TurnLog']), 'TurnBanner', ...(pointer ? [] : ['PointerLayer'])]) {
     if (realCards && ['CardView', 'MinionToken', 'CardArt', 'StatBadge'].includes(name)) continue;
     app.component(name, { render: () => h('span') });
   }

@@ -13,7 +13,8 @@ import CardArt from './CardArt.vue';
 import Slot from './Slot.vue';
 import CharacterNumbers from './CharacterNumbers.vue';
 import StatBadge from './StatBadge.vue';
-const props = defineProps<{ side: 'enemy' | 'player'; player: PlayerState; playerId: PlayerId; hero: HeroDef }>();
+import SecretTokens from './SecretTokens.vue';
+const props = defineProps<{ side: 'enemy' | 'player'; player: PlayerState; playerId: PlayerId; hero: HeroDef; concealed?: boolean }>();
 const details = computed(() => ({ ...heroPresentation(props.player, props.playerId, animationAfter.value.players[props.playerId],
   animationCompleted.value, animationItems.value), cost: getStat(match.value.players[props.playerId].stats.heroPowerCost),
   ...impactDisplay(character.value) }));
@@ -28,6 +29,7 @@ const powerAvailable = computed(() => props.side === 'player' && available.value
 
 <template>
   <div @dragstart.prevent class="hero-group" :class="`side-${side}`">
+    <SecretTokens :player="playerId" :concealed="concealed" />
     <Slot kind="weapon" :data-weapon="playerId">
       <template v-if="details.weapon">
         <CardArt :card-id="details.weapon.cardId" />

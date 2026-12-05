@@ -45,12 +45,12 @@ describe('neutral content', () => {
     }
   });
 
-  test('catalog contains all 99 cards with globally unique ids', () => {
+  test('catalog contains all 101 cards with globally unique ids', () => {
     const catalog = createCatalog();
     expect(cards).toEqual([...warriorCards, ...mageCards, ...neutralCards, ...powerCards, ...paladinCards, ...hunterCards, ...priestCards]);
-    expect(cards).toHaveLength(99);
-    expect(new Set(cards.map((card) => card.id)).size).toBe(99);
-    expect(catalog.size).toBe(99);
+    expect(cards).toHaveLength(101);
+    expect(new Set(cards.map((card) => card.id)).size).toBe(101);
+    expect(catalog.size).toBe(101);
     for (const card of cards) expect(catalog.get(card.id)).toBe(card);
   });
 

@@ -32,7 +32,13 @@ export const hunterCards: CardDef[] = [
       { type: 'modifyStat', target: 'source', stat: 'health', op: 'add', value: 1, duration: 'permanent' },
     ] }],
   },
-  // hunter-05 «Резонансная мина» и hunter-08 «Карабин Безупречных» ждут секретов.
+  {
+    id: 'hunter-05', name: 'Резонансная мина', type: 'spell', cost: 2,
+    class: 'hunter', faction: 'flawless', rarity: 'common', keywords: [], auras: [], tags: ['aoe'], abilities: [],
+    secret: { trigger: { on: 'beforeAttack', who: 'enemy', targetKind: 'hero' }, effects: [
+      { type: 'damage', target: { type: 'all', filter: { kind: 'character', side: 'enemy' } }, amount: 2 },
+    ] },
+  },
   {
     id: 'hunter-06', name: 'Приказ: Устранить', type: 'spell', cost: 3,
     class: 'hunter', faction: 'flawless', rarity: 'common', keywords: [], auras: [], tags: ['removal'],
@@ -47,6 +53,13 @@ export const hunterCards: CardDef[] = [
     class: 'hunter', faction: 'flawless', rarity: 'common', keywords: [], auras: [], tags: ['summon'],
     abilities: [{ trigger: { on: 'spell' }, effects: [
       { type: 'summon', cardId: 'hunter-15', count: { type: 'count', filter: enemyMinion } },
+    ] }],
+  },
+  {
+    id: 'hunter-08', name: 'Карабин Безупречных', type: 'weapon', cost: 3, attack: 3, durability: 2,
+    class: 'hunter', faction: 'flawless', rarity: 'rare', keywords: [], auras: [], tags: [],
+    abilities: [{ trigger: { on: 'secretRevealed', who: 'friendly' }, effects: [
+      { type: 'modifyStat', target: 'source', stat: 'durability', op: 'add', value: 1, duration: 'permanent' },
     ] }],
   },
   {

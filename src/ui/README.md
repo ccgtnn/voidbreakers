@@ -19,6 +19,7 @@
 
 ## Темы
 
+- [Секреты](docs/secrets.md) — приватные жетоны, раскрытие по FIFO и общая история.
 - [Проверка типов](docs/typechecking.md) — `npm run build`, Vue-компоненты и шаблоны.
 
 - [Проверка эффектов](docs/effects-sandbox.md) — опубликованная effects.html, сцены и расширение.
