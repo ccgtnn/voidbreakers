@@ -1,5 +1,5 @@
 export interface Point { x: number; y: number }
-export const PRIEST_PARTICLES = { charge: 8, trail: 32, shards: 12 } as const;
+export const PRIEST_PARTICLES = { charge: 12, trail: 48, shards: 18 } as const;
 export const PRIEST_DPR = 2;
 export const PRIEST_BUFFER = 2048;
 const clamp = (p: number) => Math.max(0, Math.min(1, p));
@@ -21,7 +21,8 @@ export function priestPath(from: Point, to: Point, t: number): Point {
 }
 export function flightProgress(progress: number) { return clamp((progress - .18) / .82) ** 1.65; }
 export function trailParticle(from: Point, to: Point, progress: number, seed: number, index: number) {
-  const birth = .18 + index / PRIEST_PARTICLES.trail * .79;
+  // One birth per equal time bin across the entire flight; the last fade continues into impact.
+  const birth = .18 + (index + .5) / PRIEST_PARTICLES.trail * .82;
   const age = (progress - birth) / .24;
   const point = priestPath(from, to, flightProgress(birth));
   const angle = visualRandom(seed, index) * Math.PI * 2;
