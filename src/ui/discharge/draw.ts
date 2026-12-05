@@ -1,12 +1,13 @@
+import type { HealingPreset } from './healingPreset';
 import { drawHealing, type HealingTarget } from './healing';
 import { DISCHARGE as S, clamp, curve, point, tangent, random, reveal, type Curve, type Point } from './model';
-export interface Frame { progress: number; origin: Point; targets: Point[]; healing?: HealingTarget[]; reduced: boolean }
+export interface Frame { progress: number; origin: Point; targets: Point[]; healing?: HealingTarget[]; healingPreset?: Readonly<HealingPreset>; reduced: boolean }
 /** Stateless light: smooth cubic sections, tapered tips and fixed seeded branches. */
 export function drawDischarge(ctx: CanvasRenderingContext2D, frame: Frame) {
   const { progress: p, origin, targets, reduced } = frame;
   if (p >= 1) return;
   const healing = frame.healing ?? [];
-  drawHealing(ctx, healing, p, reduced);
+  drawHealing(ctx, healing, p, reduced, frame.healingPreset);
   if (!targets.length) return;
   const reserved = healing.length ? S.healingParticles : 0;
   const particles = S.particles - reserved, contactParticles = S.contactParticles - reserved;
