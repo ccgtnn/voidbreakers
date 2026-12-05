@@ -28,7 +28,7 @@ it('only the new scene opts in, and real priest-02 dispatch produces projectile 
     expect.objectContaining({ type: 'minionDamaged', amount: 2 }),
   ]));
   expect(getMinionHealth(state.players[1].board[0]!)).toBe(4);
-  expect(scenes.filter(s => s.projectileAppearance)).toEqual([priestProjectile]);
+  expect(scenes.filter(s => s.projectileAppearance === 'priest-preview')).toEqual([priestProjectile]);
 });
 
 it('scoped appearance switches back to the unchanged default markup and has no global state', async () => {

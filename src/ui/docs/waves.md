@@ -75,3 +75,6 @@ combat, прежнюю броню на активном шаге и штатну
 Dispatch-регрессии: валидный AoE по enemy character, герой + два существа,
 частичное/полное поглощение и остаток брони, reduced-motion, effects/combat,
 показ до/после контакта, skip/reset/unmount и отмена WAAPI/таймеров.
+
+Проба 05.12.2026: [волна жреца на Canvas](priest-wave.md) в effects.html;
+общий контакт и playback прежние, DOM-вариант остальных сцен сохранён.

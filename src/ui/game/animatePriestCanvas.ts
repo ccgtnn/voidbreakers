@@ -1,3 +1,5 @@
+import { waveTargets } from './priestWaveModel';
+import { drawPriestWave } from './drawPriestWave';
 import type { AnimationStep } from './animationQueue';
 import { canvasSize, type Point } from './priestCanvasModel';
 import { drawPriestCanvas } from './drawPriestCanvas';
@@ -9,7 +11,8 @@ export function priestCanvas(scene: HTMLElement) {
 }
 /** Decode is awaited under the existing phase lease, before playback starts its clock. */
 export function preparePriestCanvas(scene: HTMLElement): Promise<void> | undefined {
-  if (!priestCanvas(scene)) return;
+  const canvas = priestCanvas(scene);
+  if (!canvas || canvas.dataset.phase === 'wave') return;
   return decoded ??= (async () => {
     try {
       const image = new Image();
@@ -32,7 +35,11 @@ export function animatePriestCanvas(scene: HTMLElement, step: AnimationStep, red
     return { x: (r.left + r.width / 2 - rect.left) / scale, y: (r.top + r.height / 2 - rect.top) / scale };
   };
   const from = point(`[data-character="hero-${canvas.dataset.player}-"]`);
-  const to = point(`[data-character="${canvas.dataset.target}"]`);
+  const targets = canvas.dataset.phase === 'wave' ? waveTargets(step).flatMap(target => {
+    const position = point(`[data-character="${target.key}"]`);
+    return position ? [{ ...position, player: target.player }] : [];
+  }) : [];
+  const to = targets[0] ?? point(`[data-character="${canvas.dataset.target}"]`);
   if (!from || !to) return;
   const width = scene.clientWidth, height = scene.clientHeight;
   const size = canvasSize(width, height, globalThis.devicePixelRatio || 1);
@@ -43,7 +50,9 @@ export function animatePriestCanvas(scene: HTMLElement, step: AnimationStep, red
   const render = () => {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-    drawPriestCanvas(ctx, texture, { from, to, progress: Math.min(1, Number(clock.currentTime ?? 0) / step.duration),
+    const progress = Math.min(1, Number(clock.currentTime ?? 0) / step.duration);
+    if (canvas.dataset.phase === 'wave') drawPriestWave(ctx, { targets, progress, reduced, seed: Number(canvas.dataset.seed) || 1, middle: height / 2 });
+    else drawPriestCanvas(ctx, texture, { from, to, progress,
       contact: canvas.dataset.phase === 'contact', reduced, seed: Number(canvas.dataset.seed) || 1 });
   };
   const tick = () => {

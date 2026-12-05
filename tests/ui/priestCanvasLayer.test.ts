@@ -29,10 +29,10 @@ const renderer = createRenderer<Host, Host>({
   parentNode: child => child.parentElement ?? null, nextSibling: () => null,
 });
 afterEach(() => { gate.prepare.mockReset(); gate.stop.mockReset(); vi.useRealTimers(); });
-async function fixture() {
+async function fixture(kind: 'projectile' | 'wave' = 'projectile') {
   vi.useFakeTimers();
   const { testPlayback: p } = await vi.importMock<{ testPlayback: ReturnType<typeof createAnimationPlayback> }>('../../src/ui/game/store');
-  p.startSteps(p.shown.value, p.shown.value, [{ kind: 'projectile', items: [], duration: 350 }]);
+  p.startSteps(p.shown.value, p.shown.value, [{ kind, items: [], duration: 350 }]);
   const app = renderer.createApp({ ...AnimationLayer,
     render(this: { $: { setupState: { layer: Host | null } } }) {
       return h('div', { ref: element => { this.$.setupState.layer = element as unknown as Host | null; } });
@@ -67,8 +67,9 @@ it.each(['reset', 'skip', 'unmount'])('%s during decode ignores a late resolutio
   if (operation !== 'unmount') app.unmount();
 });
 
-it.each(['reset', 'skip', 'unmount'])('%s during active paused rendering cancels the phase clock', async operation => {
-  const { p, app } = await fixture();
+it.each(['reset', 'skip', 'unmount'].flatMap(operation =>
+  (['projectile', 'wave'] as const).map(kind => ({ operation, kind }))))('$operation during active paused $kind cancels the phase clock', async ({ operation, kind }) => {
+  const { p, app } = await fixture(kind);
   vi.advanceTimersByTime(100); p.pause();
   if (operation === 'reset') p.reset(p.shown.value);
   else if (operation === 'skip') p.skip();

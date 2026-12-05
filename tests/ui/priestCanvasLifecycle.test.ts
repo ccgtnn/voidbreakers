@@ -2,13 +2,17 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { animatePriestCanvas, preparePriestCanvas } from '../../src/ui/game/animatePriestCanvas';
 import { finishVisualPhase } from '../../src/ui/game/phaseAnimations';
+import { drawPriestWave } from '../../src/ui/game/drawPriestWave';
 import { drawPriestCanvas } from '../../src/ui/game/drawPriestCanvas';
 import { timedAnimation } from './waapiFixture';
 import { createAnimationPlayback } from '../../src/ui/game/animationPlayback';
 import { dispatch, getMinionHealth } from '../../src/engine/index';
+import { buildAnimationQueue } from '../../src/ui/game/animationQueue';
+import { priestWave } from '../../src/ui/sandbox/scenes/priestWave';
 import { priestProjectile } from '../../src/ui/sandbox/scenes/priestProjectile';
 import { catalog } from '../../src/ui/game/catalog';
 import { characterNumbers } from '../../src/ui/game/feedback';
+vi.mock('../../src/ui/game/drawPriestWave', () => ({ drawPriestWave: vi.fn() }));
 vi.mock('../../src/ui/game/drawPriestCanvas', () => ({ drawPriestCanvas: vi.fn() }));
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 function fixture(viewport = [1920, 1080]) {
@@ -91,4 +95,25 @@ it.each([1, 4, 10].flatMap(effects => [false, true].map(reduced => ({ effects, r
   expect(characterNumbers(p.visibleItems.value.filter(i => i.kind === 'impact').map(i => i.event),
     hit.event.target)).toMatchObject([{ text: '−2' }]);
   stopImpact(); next.forEach(a => a.cancel()); p.reset(state);
+});
+
+it.each([[1920, 1080], [840, 360]])('wave shares one bounded Canvas clock at %s×%s and cancels late frames', (width, height) => {
+  const f = fixture([width, height]); f.canvas.dataset.phase = 'wave';
+  const { state, actions } = priestWave.create(), result = dispatch(state, actions[0]!, catalog);
+  const step = { ...buildAnimationQueue(result.events).find(s => s.kind === 'wave')!, duration: 5000 };
+  const animations: Animation[] = [], cleanup = animatePriestCanvas(f.scene, step, false, animations)!;
+  const clock = f.clocks[0]!;
+  vi.advanceTimersByTime(2999); f.frame();
+  expect(vi.mocked(drawPriestWave).mock.lastCall?.[1].progress).toBe(.5998);
+  clock.pause(); vi.advanceTimersByTime(5000); f.frame();
+  expect(vi.mocked(drawPriestWave).mock.lastCall?.[1].progress).toBe(.5998);
+  clock.play(); vi.advanceTimersByTime(1); f.frame();
+  expect(vi.mocked(drawPriestWave).mock.lastCall?.[1].progress).toBe(.6);
+  expect(animations).toHaveLength(1); expect(f.rafs.size).toBe(1);
+  expect(Math.max(f.canvas.width, f.canvas.height)).toBeLessThanOrEqual(2048);
+  const late = [...f.rafs.values()][0]!;
+  cleanup(); clock.cancel(); const calls = vi.mocked(drawPriestWave).mock.calls.length;
+  late(0); expect(vi.mocked(drawPriestWave).mock.calls).toHaveLength(calls);
+  expect(f.rafs.size).toBe(0); expect(f.canvas.width * f.canvas.height).toBe(1);
+  expect(vi.getTimerCount()).toBe(0);
 });

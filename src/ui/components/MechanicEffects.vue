@@ -6,6 +6,7 @@ import { catalog } from '../game/catalog';
 import CardView from './CardView.vue';
 import WaveEffect from './WaveEffect.vue';
 import ProjectileEffect from './ProjectileEffect.vue';
+import PriestWaveCanvas from './PriestWaveCanvas.vue';
 import PriestCanvas from './PriestCanvas.vue';
 import { projectileAppearanceKey } from '../game/projectileAppearance';
 import { classColor } from '../cards/presentation';
@@ -13,10 +14,12 @@ import CardArt from './CardArt.vue';
 const projectileAppearance = inject(projectileAppearanceKey, computed(() => 'default'));
 const effects = computed(() => (animationStep.value?.items ?? []).map((item, index) => ({ item, index }))
   .filter(({ item }) => !(item.kind === 'projectile' && projectileAppearance.value === 'priest-preview')
+    && !(item.kind === 'wave' && projectileAppearance.value === 'priest-wave-preview')
     && !animationArrived.value.includes(item)
     && !['attack', 'impact', 'death', 'summon', 'power', 'castShow', 'armorHit', 'battlecryAim'].includes(item.kind)));
 </script>
 <template>
+  <PriestWaveCanvas v-if="projectileAppearance === 'priest-wave-preview'" />
   <PriestCanvas v-if="projectileAppearance === 'priest-preview'" />
   <template v-for="{ item, index } in effects" :key="`${animationStep?.kind}-${index}`">
     <div :data-mechanic="index" class="mechanic-effect" :class="[`mechanic-${item.kind}`, 'element' in item ? `element-${item.element}` : '',
