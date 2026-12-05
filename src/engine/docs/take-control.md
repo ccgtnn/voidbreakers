@@ -1,6 +1,6 @@
 # Постоянный контроль существа
 
-[Effect и API](../../effects/docs/take-control.md). Стоимость priest-15 — 10, настоящая карта не добавлена.
+[Effect и API](../../effects/docs/take-control.md). Карта priest-15 «Подчинение разлома» подключена, стоимость — 10.
 takeControl переносит тот же MinionState с прежним instanceId в правый конец нового board.
 owner меняется; stats/damage/statuses/keywords/grantedKeywords/triggers сохраняются.
 refreshAuras перестраивает внешние, собственные и соседние ауры для новой стороны/позиции.

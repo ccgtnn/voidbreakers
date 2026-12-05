@@ -68,5 +68,5 @@
 | Сверхисцеление | Новый TriggerEvent overheal с величиной избыточного лечения; engine |
 | Сброс | Effect discard → api.discardRandom; перенос из руки в кладбище и cardDiscarded — engine |
 | Кровотечение | Статус bleeding + turnStart/if/damage; для изменяемой силы — новые StatName и Value stat |
-| Лимит хода | modifyStat friendlyPlayer/enemyPlayer: turnTime; таймер — engine |
+| Лимит хода | modifyStat friendlyPlayer/enemyPlayer: turnTime; характеристика — engine, часы и timeout-действия — UI |
 | Замена героя | Новый Effect replaceHero; операция engine |
