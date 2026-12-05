@@ -1,8 +1,7 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync } from 'node:fs';
 import { basename, extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { CODE_LINE_GOAL, countLines, LINE_LIMITS, sourceLineLimit } from './source-limits.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const sourceRoot = join(root, 'src');
@@ -18,32 +17,35 @@ function walk(directory) {
     });
 }
 
-function countLines(path) {
+function inspect(path) {
   const text = readFileSync(path, 'utf8');
-  return text === '' ? 0 : text.split('\n').length - Number(text.endsWith('\n'));
+  return { path, lines: countLines(text), bytes: Buffer.byteLength(text) };
 }
 
 function projectPath(path) {
   return relative(root, path).split(sep).join('/');
 }
 
-function formatDuration(milliseconds) {
-  return milliseconds < 1000
-    ? `${milliseconds.toFixed(0)} мс`
-    : `${(milliseconds / 1000).toFixed(2)} с`;
-}
-
-const sourceFiles = walk(sourceRoot).map((path) => ({ path, lines: countLines(path) }));
+const sourceFiles = walk(sourceRoot).map(inspect);
 const codeFiles = sourceFiles.filter(({ path }) => codeExtensions.has(extname(path)));
 const testLines = walk(join(root, 'tests'))
-  .filter((path) => extname(path) === '.ts')
-  .reduce((total, path) => total + countLines(path), 0);
-const over300 = sourceFiles.filter(({ lines }) => lines > 300).length;
-const over200 = sourceFiles.filter(({ lines }) => lines > 200).length;
+  .filter((path) => ['.ts', '.mjs', '.js'].includes(extname(path)))
+  .reduce((total, path) => total + inspect(path).lines, 0);
+const agents = inspect(join(root, 'AGENTS.md'));
+const violations = [...sourceFiles, agents].flatMap(({ path, lines }) => {
+  const file = projectPath(path), limit = sourceLineLimit(file);
+  return limit !== undefined && lines > limit ? [`${file}: ${lines} строк, превышен лимит ${limit}`] : [];
+});
 const readmes = sourceFiles.filter(({ path }) => basename(path) === 'README.md');
+const docs = sourceFiles.filter(({ path }) => path.endsWith('.md') && basename(path) !== 'README.md');
+const biggestDocs = docs.toSorted((a, b) => b.bytes - a.bytes || projectPath(a.path).localeCompare(projectPath(b.path))).slice(0, 5);
+const over300 = codeFiles.filter(({ lines }) => lines > LINE_LIMITS.code).length;
+const over200 = codeFiles.filter(({ lines }) => lines > CODE_LINE_GOAL).length;
 
 const report = [
   '# Health',
+  '',
+  'Статический отчёт: тесты и сборка не запускаются.',
   '',
   '## Топ-10 самых больших файлов в src/',
   '',
@@ -56,8 +58,11 @@ const report = [
   '',
   '## Ограничения на размер',
   '',
-  `- Файлов длиннее 300 строк: **${over300}** (должно быть 0)${over300 > 0 ? ' ⚠️' : ''}`,
-  `- Файлов длиннее 200 строк: **${over200}**`,
+  `- Код >${LINE_LIMITS.code} строк: **${over300}** (должно быть 0).`,
+  `- Код >целевых ${CODE_LINE_GOAL} строк: **${over200}** (ориентир для чистки, не ошибка).`,
+  `- README зон ≤${LINE_LIMITS.readme}, docs ≤${LINE_LIMITS.docs}, AGENTS ≤${LINE_LIMITS.agents} строк.`,
+  ...violations.map((message) => `- ⚠️ ${message}`),
+  ...(violations.length ? [] : ['- Жёсткие лимиты соблюдены.']),
   '',
   '## Строки кода по зонам',
   '',
@@ -71,57 +76,26 @@ const report = [
   }),
   `| **Итого src/** | **${codeFiles.reduce((total, file) => total + file.lines, 0)}** |`,
   '',
-  `Строк в tests/: **${testLines}**`,
+  `Строк в tests/ (TS/JS/MJS): **${testLines}**`,
   '',
-  '## Документация',
+  '## AGENTS и README зон',
   '',
-  '| Файл | Строк | Примечание |',
-  '| --- | ---: | --- |',
-  `| AGENTS.md | ${countLines(join(root, 'AGENTS.md'))} | |`,
-  ...readmes.map(({ path, lines }) => (
-    `| ${projectPath(path)} | ${lines} | ${lines > 100 ? '⚠️ Длиннее 100 строк' : ''} |`
-  )),
+  '| Файл | Строк | Байт UTF-8 |',
+  '| --- | ---: | ---: |',
+  ...[agents, ...readmes].map(({ path, lines, bytes }) => `| ${projectPath(path)} | ${lines} | ${bytes} |`),
+  '',
+  '## Топ-5 документов по объёму контекста',
+  '',
+  '| Файл | Строк | Байт UTF-8 |',
+  '| --- | ---: | ---: |',
+  ...biggestDocs.map(({ path, lines, bytes }) => `| ${projectPath(path)} | ${lines} | ${bytes} |`),
+  '',
+  'Байты — размер текста, не точное число токенов модели.',
   '',
   '## Тесты',
   '',
+  'Не запускались. Полный набор и хеш-регрессия бота — отдельный `npm test` (цель ≤45 с, предел 60 с).',
 ];
 
-const temporaryDirectory = mkdtempSync(join(tmpdir(), 'voidbreakers-health-'));
-const reportPath = join(temporaryDirectory, 'vitest-report.json');
-const vitestPath = fileURLToPath(new URL('../node_modules/vitest/vitest.mjs', import.meta.url));
-const startedAt = performance.now();
-let testStatus;
-try {
-  const result = spawnSync(
-    process.execPath,
-    [vitestPath, 'run', '--reporter=json', `--outputFile=${reportPath}`],
-    { cwd: root, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 },
-  );
-  if (result.error) throw result.error;
-  testStatus = result.status;
-  const testReport = JSON.parse(readFileSync(reportPath, 'utf8'));
-  const elapsed = performance.now() - startedAt;
-  const slowest = testReport.testResults
-    .map((test) => ({
-      path: projectPath(test.name),
-      duration: Math.max(0, test.endTime - test.startTime),
-    }))
-    .toSorted((a, b) => b.duration - a.duration || a.path.localeCompare(b.path))
-    .slice(0, 10);
-
-  report.push(
-    `- Общее время: **${formatDuration(elapsed)}**${elapsed > 60_000 ? ' ⚠️ Дольше 60 с' : ''}`,
-    `- Тестов: **${testReport.numTotalTests}** (успешно: ${testReport.numPassedTests}, упало: ${testReport.numFailedTests})`,
-    '',
-    '### Топ-10 самых медленных тестовых файлов',
-    '',
-    '| Файл | Время |',
-    '| --- | ---: |',
-    ...slowest.map(({ path, duration }) => `| ${path} | ${formatDuration(duration)} |`),
-  );
-} finally {
-  rmSync(temporaryDirectory, { recursive: true, force: true });
-}
-
 console.log(report.join('\n'));
-if (testStatus !== 0) process.exitCode = testStatus ?? 1;
+if (violations.length) process.exitCode = 1;
