@@ -22,6 +22,8 @@
 - [Секреты](docs/secrets.md) — приватные жетоны, раскрытие по FIFO и общая история.
 - [Проверка типов](docs/typechecking.md) — `npm run build`, Vue-компоненты и шаблоны.
 
+- [Лечебный поток жреца](docs/priest-healing-tuning.md) — отдельная сцена и пульт effects.html.
+
 - [Проверка эффектов](docs/effects-sandbox.md) — опубликованная effects.html, сцены и расширение.
 
 - [Мана и Перегрузка](docs/layout-and-scene.md#мана) — доступные, потраченные и заблокированные кристаллы.

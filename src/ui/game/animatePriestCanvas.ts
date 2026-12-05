@@ -1,3 +1,4 @@
+import { normalizeHealingPreset, type HealingCanvas } from '../discharge/healingPreset';
 import { normalizeProjectilePreset, type PriestPreviewCanvas } from './priestProjectilePreset';
 import { waveTargets, dischargeProgress } from './priestWaveModel';
 import { drawDischarge } from '../discharge/draw';
@@ -29,6 +30,7 @@ export function animatePriestCanvas(scene: HTMLElement, step: AnimationStep, red
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const preset = normalizeProjectilePreset((canvas as PriestPreviewCanvas).projectilePreset);
+  const healingPreset = normalizeHealingPreset((canvas as HealingCanvas).healingPreset);
   const rect = scene.getBoundingClientRect(), scale = rect.width / scene.clientWidth;
   const point = (selector: string): (Point & { width: number; height: number }) | undefined => {
     const node = scene.querySelector<HTMLElement>(selector);
@@ -58,7 +60,7 @@ export function animatePriestCanvas(scene: HTMLElement, step: AnimationStep, red
     const progress = Math.min(1, Number(clock.currentTime ?? 0) / step.duration);
     if (canvas.dataset.phase === 'wave') drawDischarge(ctx, {
       targets: targets.filter(t => !t.healing), healing: targets.filter(t => t.healing),
-      progress: dischargeProgress(progress), reduced, origin });
+      progress: dischargeProgress(progress), reduced, origin, healingPreset });
     else drawPriestCanvas(ctx, texture, { from, to, progress, preset,
       contact: canvas.dataset.phase === 'contact', reduced, seed: Number(canvas.dataset.seed) || 1 });
   };

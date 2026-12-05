@@ -137,3 +137,27 @@ it('holds one preset snapshot despite a mutable/replaced Canvas property and can
   const count = vi.mocked(drawPriestCanvas).mock.calls.length; late(300);
   expect(vi.mocked(drawPriestCanvas).mock.calls).toHaveLength(count); expect(f.rafs.size).toBe(0);
 });
+
+it('healing snapshots Canvas parameters once; pause, disposal and late callbacks preserve the lease', async () => {
+  const { DEFAULT_HEALING_PRESET } = await import('../../src/ui/discharge/healingPreset');
+  const { priestHealing } = await import('../../src/ui/sandbox/scenes/priestHealing');
+  const f = fixture(); f.canvas.dataset.phase = 'wave';
+  const canvas = f.canvas as typeof f.canvas & { healingPreset: typeof DEFAULT_HEALING_PRESET };
+  const source = { ...DEFAULT_HEALING_PRESET, count: 128 };
+  canvas.healingPreset = source;
+  const { state, actions } = priestHealing.create(), result = dispatch(state, actions[0]!, catalog);
+  const step = { ...buildAnimationQueue(result.events).find(s => s.kind === 'wave')!, duration: 5000 };
+  const animations: Animation[] = [], cleanup = animatePriestCanvas(f.scene, step, false, animations)!;
+  source.count = 0; canvas.healingPreset = { ...source, width: 0 };
+  vi.advanceTimersByTime(3500); f.frame();
+  const frame = vi.mocked(drawDischarge).mock.lastCall![1];
+  expect(frame.healingPreset).toMatchObject({ count: 128, width: 72 });
+  expect(frame.targets).toHaveLength(0); expect(frame.healing).toHaveLength(1);
+  f.clocks[0]!.pause(); vi.advanceTimersByTime(5000); f.frame();
+  expect(vi.mocked(drawDischarge).mock.lastCall![1]).toEqual(frame);
+  const late = [...f.rafs.values()][0]!;
+  cleanup(); animations.forEach(a => a.cancel());
+  const calls = vi.mocked(drawDischarge).mock.calls.length; late(9000);
+  expect(vi.mocked(drawDischarge).mock.calls).toHaveLength(calls);
+  expect(f.rafs.size).toBe(0); expect(f.canvas.width * f.canvas.height).toBe(1); expect(vi.getTimerCount()).toBe(0);
+});
