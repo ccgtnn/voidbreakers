@@ -35,7 +35,7 @@ export function drawPriestCanvas(ctx: CanvasRenderingContext2D, texture: CanvasI
   } else if (!reduced) {
     if (p < .26) {
       const strength = p < .18 ? p / .18 : (1 - (p - .18) / .08);
-      dot(from, 4 + strength * 8, strength * .35); dot(from, 2 + strength * 3, strength, true);
+      dot(from, (4 + strength * 8) * 1.2, strength * .35); dot(from, (2 + strength * 3) * 1.2, strength, true);
       for (let i = 0; i < PRIEST_PARTICLES.charge; i++) {
         const angle = i / PRIEST_PARTICLES.charge * Math.PI * 2 + p * 19;
         const radius = 22 * (1 - Math.min(1, p / .26)) + 5;
@@ -53,11 +53,11 @@ export function drawPriestCanvas(ctx: CanvasRenderingContext2D, texture: CanvasI
         const a = priestPath(from, to, t), b = priestPath(from, to, next);
         ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
         ctx.globalAlpha = (1 - i / 13) * .45;
-        if (texture && next > t) ctx.drawImage(texture, -Math.hypot(b.x - a.x, b.y - a.y) - 2, -8, Math.hypot(b.x - a.x, b.y - a.y) + 2, 16);
+        if (texture && next > t) ctx.drawImage(texture, -Math.hypot(b.x - a.x, b.y - a.y) - 2, -9.6, Math.hypot(b.x - a.x, b.y - a.y) + 2, 19.2);
         ctx.restore();
       }
       const point = priestPath(from, to, head);
-      dot(point, 9, .28); dot(point, 4, 1, true);
+      dot(point, 10.8, .28); dot(point, 4.8, 1, true);
     }
   }
   ctx.restore();
