@@ -33,7 +33,7 @@ function mount(sceneId: string) {
     patchProp: (node, key, _, value) => { node.props[key] = value; },
     parentNode: child => child.parentElement ?? null, nextSibling: () => null,
   });
-  let controls: { session: ReturnType<typeof createSandboxSession>; menu: () => void; tuning: ReturnType<typeof createProjectileTuning>; priestPreview: boolean; selected: number; select: () => void };
+  let controls: { session: ReturnType<typeof createSandboxSession>; menu: () => void; tuning: ReturnType<typeof createProjectileTuning>; priestPreview: boolean; showTuning: boolean; selected: number; select: () => void };
   // Vitest compiles SFCs for SSR; supply a host render while keeping real setup/lifecycle.
   const layer = { ...AnimationLayer, render(this: { $: { setupState: { layer: Host | null } } }) {
     return h('div', { ref: element => { this.$.setupState.layer = element as unknown as Host | null; } });
@@ -86,7 +86,11 @@ it('shows tuning only for the priest preview and snapshots each actual play/repe
   click('Воспроизвести'); await nextTick();
   expect(controls.tuning.active.value.trailCount).toBe(144);
   controls.tuning.update({ ...controls.tuning.draft.value, trailCount: 256 });
+  controls.showTuning = false; await nextTick();
+  expect(controls.tuning.draft.value.trailCount).toBe(256);
   expect(controls.tuning.active.value.trailCount).toBe(144);
+  controls.showTuning = true; await nextTick();
+  expect(controls.tuning.draft.value.trailCount).toBe(256);
   click('Повторить'); await nextTick();
   expect(controls.tuning.active.value.trailCount).toBe(256);
   controls.selected = scenes.findIndex(scene => scene.id === 'priest-wave'); controls.select();
