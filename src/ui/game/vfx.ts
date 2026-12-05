@@ -28,3 +28,8 @@ export const spellElement = (card: Pick<CardDef, 'id' | 'class'>): SpellElement 
 export const WAVE_APPEARANCES: Readonly<Partial<Record<string, 'priest-discharge'>>> = {
   'priest-11': 'priest-discharge',
 };
+
+/** Authored projectile selection is presentation data, never a gameplay rule. */
+export const PROJECTILE_APPEARANCES: Readonly<Partial<Record<string, 'priest-ray'>>> = {
+  'priest-02': 'priest-ray',
+};

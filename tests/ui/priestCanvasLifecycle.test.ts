@@ -54,6 +54,7 @@ it.each([[1920, 1080], [840, 360]])('uses scene coordinates and the phase clock,
   const f = fixture([width, height]), animations: Animation[] = [];
   const cleanup = animatePriestCanvas(f.scene, { kind: 'projectile', items: [], duration: 3500 }, false, animations)!;
   const clock = f.clocks[0]!;
+  expect(vi.mocked(drawPriestCanvas).mock.lastCall?.[2].preset).toEqual(DEFAULT_PROJECTILE_PRESET);
   vi.advanceTimersByTime(700); f.frame();
   expect(vi.mocked(drawPriestCanvas).mock.lastCall?.[2]).toMatchObject({ progress: .2, from: { x: 900, y: 900 }, to: { x: 1250, y: 180 } });
   clock.pause(); vi.advanceTimersByTime(5000); f.frame();
@@ -125,7 +126,7 @@ it.each([[1920, 1080], [840, 360]])('wave shares one bounded Canvas clock at %sÃ
 it('holds one preset snapshot despite a mutable/replaced Canvas property and cancels late RAF', () => {
   const f = fixture(), animations: Animation[] = [];
   const canvas = f.canvas as typeof f.canvas & { projectilePreset: typeof DEFAULT_PROJECTILE_PRESET };
-  const source = { ...DEFAULT_PROJECTILE_PRESET, trailCount: 144 };
+  const source = { ...DEFAULT_PROJECTILE_PRESET, trailCount: 144, ribbons: 1 };
   canvas.projectilePreset = source;
   const cleanup = animatePriestCanvas(f.scene, { kind: 'projectile', items: [], duration: 350 }, false, animations)!;
   source.trailCount = 256; canvas.projectilePreset = { ...source, ribbons: 5 };

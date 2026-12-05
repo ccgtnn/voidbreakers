@@ -6,7 +6,7 @@ import { animationStep } from '../../src/ui/game/store';
 import type { SpellElement } from '../../src/ui/game/vfx';
 
 vi.mock('../../src/ui/game/store', () => ({ animationArrived: { value: [] },
-  animationStep: shallowRef(), shown: shallowRef(), shownViewer: shallowRef(0),
+  animationCompletedSteps: shallowRef([]), animationStep: shallowRef(), shown: shallowRef(), shownViewer: shallowRef(0),
   heroes: [{ class: 'mage' }, { class: 'warlock' }],
 }));
 it.each(['frost', 'arcane', 'fire', 'shadow', 'heal', 'physical', 'armor'] as SpellElement[])(

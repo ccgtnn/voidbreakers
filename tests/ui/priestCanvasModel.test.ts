@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import { canvasSize, flightProgress, priestPath, trailParticle, PRIEST_PARTICLES, PRIEST_CORE, PRIEST_RIBBON, PRIEST_TRAIL } from '../../src/ui/game/priestCanvasModel';
+const legacy = { coreScale: 1, glowScale: 1, trailCount: 48, particleSize: 1.7, lifetime: .82,
+  backwardSpeed: 0, spread: 0, ribbons: 1, ribbonThickness: 1, ribbonLength: 1, bend: 1 };
 const from = { x: 900, y: 900 }, to = { x: 1250, y: 180 };
 it('curves between exact endpoints and accelerates after preparation', () => {
   expect(priestPath(from, to, 0)).toEqual(from);
@@ -11,7 +13,7 @@ it('curves between exact endpoints and accelerates after preparation', () => {
   expect(flightProgress(.9) - flightProgress(.8)).toBeGreaterThan(flightProgress(.4) - flightProgress(.3));
 });
 it('particles are bounded, seeded, fade and have identical state regardless of sampled frames', () => {
-  const sample = (p: number, seed = 41) => Array.from({ length: PRIEST_PARTICLES.trail }, (_, i) => trailParticle(from, to, p, seed, i));
+  const sample = (p: number, seed = 41) => Array.from({ length: PRIEST_PARTICLES.trail }, (_, i) => trailParticle(from, to, p, seed, i, legacy));
   const expected = sample(.7);
   for (const fps of [30, 60, 144]) {
     for (let i = 0; i < fps; i++) sample(i / fps);
@@ -34,7 +36,7 @@ it('reduced motion paints only a local target impulse at consequences, then fade
   const ctx = { save() {}, restore() {}, beginPath() {}, fill() {},
     arc(...args: number[]) { arcs.push(args); },
     set globalAlpha(alpha: number) { alphas.push(alpha); } } as unknown as CanvasRenderingContext2D;
-  const frame = { from, to, progress: .5, seed: 42, contact: false, reduced: true };
+  const frame = { preset: legacy, from, to, progress: .5, seed: 42, contact: false, reduced: true };
   drawPriestCanvas(ctx, undefined, frame);
   expect(arcs).toHaveLength(0);
   drawPriestCanvas(ctx, undefined, { ...frame, contact: true, progress: 0 });
@@ -47,7 +49,7 @@ it('reduced motion paints only a local target impulse at consequences, then fade
 
 it('keeps 12/48/18 slots and a long dense trail along the traversed arc', () => {
   expect(PRIEST_PARTICLES).toEqual({ charge: 12, trail: 48, shards: 18 });
-  const sample = (p: number) => Array.from({ length: 48 }, (_, i) => trailParticle(from, to, p, 41, i));
+  const sample = (p: number) => Array.from({ length: 48 }, (_, i) => trailParticle(from, to, p, 41, i, legacy));
   expect(sample(.18).every(part => part.alpha === 0)).toBe(true);
   const flight = sample(.95).filter(part => part.alpha > 0);
   expect(flight.length).toBeGreaterThanOrEqual(40);
@@ -71,7 +73,7 @@ it('triples the current flight core and ribbon thickness with unchanged path and
     arc(...args: number[]) { arcs.push(args); }, translate(...args: number[]) { centers.push(args); },
     drawImage(_: unknown, ...args: number[]) { strips.push(args); } } as unknown as CanvasRenderingContext2D;
   const progress = .7, head = flightProgress(progress), point = priestPath(from, to, head);
-  drawPriestCanvas(ctx, {} as CanvasImageSource, { from, to, progress, seed: 41, contact: false, reduced: false });
+  drawPriestCanvas(ctx, {} as CanvasImageSource, { preset: legacy, from, to, progress, seed: 41, contact: false, reduced: false });
   expect(arcs.at(-1)?.slice(0, 3)).toEqual([point.x, point.y, PRIEST_CORE.radius]);
   expect(arcs.at(-2)?.[2]).toBeCloseTo(10.8 * 3);
   expect(PRIEST_CORE.radius).toBeCloseTo(4.8 * 3);
@@ -93,7 +95,7 @@ it('leaves contact sizes and spread unchanged and fades all residual trail befor
     arc(...args: number[]) { arcs.push(args); }, moveTo(...args: number[]) { lines.push(args); }, lineTo() {},
     set globalAlpha(value: number) { alphas.push(value); },
   } as unknown as CanvasRenderingContext2D;
-  const frame = { from, to, progress: 0, seed: 41, contact: true, reduced: false };
+  const frame = { preset: legacy, from, to, progress: 0, seed: 41, contact: true, reduced: false };
   drawPriestCanvas(ctx, undefined, frame);
   expect(arcs.slice(0, 3).map(a => a[2])).toEqual([16, 5, 8]);
   expect(arcs.slice(3)).toHaveLength(48);
