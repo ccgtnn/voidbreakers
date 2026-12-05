@@ -1,4 +1,5 @@
 import type { EntityRef, StatName, Zone } from '../../effects/index';
+import { BALANCE } from '../../shared/index';
 import { getHeroHealth } from '../state';
 import type { HeroState, MatchState, PlayerState } from '../state';
 import { createStat, getStat } from '../stats';
@@ -21,10 +22,11 @@ export function resolveEntity(state: MatchState, ref: EntityRef): ResolvedEntity
   const owner = state.players[ref.player];
   if (!owner) return;
   if (ref.kind === 'card') {
-    const zones: Zone[] = ref.zone ? [ref.zone] : ['hand', 'deck', 'graveyard'];
+    const zones: Zone[] = ref.zone ? [ref.zone] : ['hand', 'deck', 'graveyard', 'secret'];
     for (const zone of zones) {
       if (zone === 'board') continue;
-      const value = owner[zone].find((card) => card.instanceId === ref.instanceId && !card.destroyed);
+      const cards = zone === 'secret' ? owner.secrets ?? [] : owner[zone];
+      const value = cards.find((card) => card.instanceId === ref.instanceId && !card.destroyed);
       if (value) return { kind: 'card', value, ref: { ...ref, zone } };
     }
     return;
@@ -44,6 +46,7 @@ export function resolveEntity(state: MatchState, ref: EntityRef): ResolvedEntity
 }
 
 function baseValue(entity: ResolvedEntity, stat: StatName, catalog: CardCatalog): number {
+  if (entity.kind === 'player' && stat === 'maxSecrets') return BALANCE.secretSlots;
   if (entity.kind === 'player' && stat === 'spellAndHeroPowerMultiplier') return 1;
   if (!('cardId' in entity.value)) return 0;
   const card = catalog.get(entity.value.cardId);

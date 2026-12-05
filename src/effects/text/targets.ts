@@ -93,9 +93,9 @@ export function filterText(filter: Filter, grammaticalCase: Case = 'dative', plu
   if (filter.status && filter.status !== 'frozen') words.push(`со статусом «${lowerFirst(statusNames[filter.status])}»`);
   if (filter.class) words.push(({ warrior: 'воина', mage: 'мага', paladin: 'паладина', hunter: 'охотника', priest: 'жреца', neutral: 'нейтрального класса' })[filter.class]);
   if (filter.zone && filter.zone !== 'board') {
-    const place = { hand: 'руке', deck: 'колоде', graveyard: 'кладбище' }[filter.zone];
-    const owner = filter.side === 'friendly' ? filter.zone === 'graveyard' ? 'вашем ' : 'вашей '
-      : filter.side === 'enemy' ? filter.zone === 'graveyard' ? 'вражеском ' : 'вражеской ' : '';
+    const place = { hand: 'руке', deck: 'колоде', graveyard: 'кладбище', secret: 'секретах' }[filter.zone];
+    const owner = filter.side === 'friendly' ? filter.zone === 'secret' ? 'ваших ' : filter.zone === 'graveyard' ? 'вашем ' : 'вашей '
+      : filter.side === 'enemy' ? filter.zone === 'secret' ? 'вражеских ' : filter.zone === 'graveyard' ? 'вражеском ' : 'вражеской ' : '';
     words.push(`в ${owner}${place}`);
   }
   if (filter.adjacentTo) words.push('рядом с указанной целью');

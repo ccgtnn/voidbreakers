@@ -5,7 +5,7 @@ import type { Effect } from './effects';
 
 export type TriggerEvent = 'battlecry' | 'spell' | 'deathrattle' | 'damaged' | 'healed'
   | 'dealtDamage' | 'beforeAttack' | 'afterAttack' | 'turnStart' | 'turnEnd' | 'afterSpell'
-  | 'cardDrawn' | 'cardPlayed' | 'minionSummoned' | 'minionDied';
+  | 'cardDrawn' | 'cardPlayed' | 'minionSummoned' | 'minionDied' | 'secretRevealed';
 export interface Trigger {
   on: TriggerEvent;
   who?: 'source' | Side | 'any';
@@ -27,6 +27,7 @@ export interface CardDef {
   type: CardType;
   cost: number;
   overload?: number;
+  secret?: Ability;
   class: CardClass;
   tribes?: Tribe[];
   faction?: string;

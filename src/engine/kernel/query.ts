@@ -15,9 +15,11 @@ export function references(state: MatchState, zone?: EntityRef['zone']): EntityR
       for (const { instanceId } of owner.board) result.push({ kind: 'minion', player, instanceId, zone: 'board' });
       if (owner.weapon) result.push({ kind: 'weapon', player, instanceId: owner.weapon.instanceId, zone: 'board' });
     }
-    for (const location of ['hand', 'deck', 'graveyard'] as const) {
+    for (const location of ['hand', 'deck', 'graveyard', 'secret'] as const) {
       if (zone && zone !== location) continue;
-      for (const { instanceId } of owner[location]) result.push({ kind: 'card', player, instanceId, zone: location });
+      for (const { instanceId } of location === 'secret' ? owner.secrets ?? [] : owner[location]) {
+        result.push({ kind: 'card', player, instanceId, zone: location });
+      }
     }
   }
   return result;

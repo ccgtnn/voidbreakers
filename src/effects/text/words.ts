@@ -11,6 +11,7 @@ export const statusNames: Record<StatusName, string> = {
   lifesteal: 'Похищение жизни', silenced: 'Немота', bleeding: 'Кровотечение', dormant: 'Спячка',
 };
 export const statNames: Record<StatName, string> = {
+  maxSecrets: 'активных секретов',
   attack: 'атаки', health: 'здоровья', cost: 'стоимости', durability: 'прочности',
   maxMana: 'максимальной маны', manaPerTurn: 'маны за ход', handLimit: 'лимита руки',
   boardSlots: 'мест на столе', drawsPerTurn: 'карт за ход', turnTime: 'секунд на ход',

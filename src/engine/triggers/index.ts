@@ -10,6 +10,7 @@ import type { WeaponDestroyed } from '../deaths';
 import { triggerSources } from './sources';
 import { matchTrigger } from './match';
 import { trackDamageDeath } from './damage-death';
+import { secretSources } from '../secrets';
 
 /** One cursor and budget for the whole dispatch, including both turn boundaries. */
 export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, events: MatchEvent[]) {
@@ -21,7 +22,7 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
     if (damageDeath) damageDeath.refresh(updateAuras, related);
     else updateAuras();
   };
-  const execute = (ability: Ability, context: Omit<EffectContext, 'api'>, cause: MatchEvent): boolean => {
+  const execute = (ability: Ability, context: Omit<EffectContext, 'api'>, cause: MatchEvent, before?: () => void): boolean => {
     if (limited) return false;
     if (count === 200) {
       limited = true;
@@ -29,6 +30,7 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
       return false;
     }
     count++;
+    before?.();
     const api = createEffectApi(state, catalog, events, true,
       context.sourceType === 'heroPower' ? { sourceType: 'heroPower' } : {});
     const start = events.length;
@@ -60,14 +62,17 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
     while (cursor < events.length && !limited) {
       const event = events[cursor++]!;
       if (event.type === 'weaponDestroyed') weaponDeathrattle(event);
-      const matches = triggerSources(state, catalog).flatMap((entry) => {
+      const ordinary = triggerSources(state, catalog), secrets = secretSources(state, catalog, events);
+      // Proposed-attack secrets precede ordinary pre-attack effects; deaths still wait for settle.
+      const sources = event.type === 'attackDeclared' ? [...secrets, ...ordinary] : [...ordinary, ...secrets];
+      const matches = sources.flatMap((entry) => {
         const match = matchTrigger(entry, event, state, catalog);
         return match ? [{ entry, match }] : [];
       });
       for (const { entry, match } of matches) {
         if (entry.silenced() || entry.registered && used.has(entry.registered)) continue;
         if (!execute(entry.ability, { player: entry.source.player, source: entry.registered?.source ?? entry.source,
-          sourceType: entry.registered?.sourceType ?? entry.sourceType, ...(match.target ? { eventTarget: match.target } : {}) }, event)) break;
+          sourceType: entry.registered?.sourceType ?? entry.sourceType, ...(match.target ? { eventTarget: match.target } : {}) }, event, entry.reveal)) break;
         if (entry.registered?.once) {
           used.add(entry.registered);
           entry.remove();

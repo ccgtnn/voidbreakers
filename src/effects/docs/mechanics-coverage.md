@@ -21,7 +21,7 @@
 | Немота | addStatus silenced; снятие способностей/аур — engine |
 | Заморозка | addStatus frozen; запрет атак и снятие — engine |
 | Неуязвимость | addStatus immune; Aura {status: 'immune', scope, condition?}; предотвращение, включая усталость — engine |
-| Секрет | Новые Zone secret, TriggerEvent до действия, Effect отмены; engine |
+| Секрет | CardDef.secret: Ability, Zone secret, maxSecrets, secretRevealed; установка и реакция реализованы в engine; отмена/перенаправление действий — отдельные будущие эффекты |
 | Раскопка | discover → api.discover; варианты, ожидание выбора и исполнение then — engine |
 | Сверхурон | Новый Condition overkill + данные фактического урона от engine |
 | Бешенство | Новый TriggerEvent frenzy (однократно, выжил после урона); engine |
