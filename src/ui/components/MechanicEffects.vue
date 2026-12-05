@@ -6,17 +6,20 @@ import { catalog } from '../game/catalog';
 import CardView from './CardView.vue';
 import WaveEffect from './WaveEffect.vue';
 import ProjectileEffect from './ProjectileEffect.vue';
+import PriestCanvas from './PriestCanvas.vue';
 import { projectileAppearanceKey } from '../game/projectileAppearance';
 import { classColor } from '../cards/presentation';
 import CardArt from './CardArt.vue';
 const projectileAppearance = inject(projectileAppearanceKey, computed(() => 'default'));
 const effects = computed(() => (animationStep.value?.items ?? []).map((item, index) => ({ item, index }))
-  .filter(({ item }) => !animationArrived.value.includes(item) && (!['attack', 'impact', 'death', 'summon', 'power', 'castShow', 'armorHit', 'battlecryAim'].includes(item.kind))));
+  .filter(({ item }) => !(item.kind === 'projectile' && projectileAppearance.value === 'priest-preview')
+    && !animationArrived.value.includes(item)
+    && !['attack', 'impact', 'death', 'summon', 'power', 'castShow', 'armorHit', 'battlecryAim'].includes(item.kind)));
 </script>
 <template>
+  <PriestCanvas v-if="projectileAppearance === 'priest-preview'" />
   <template v-for="{ item, index } in effects" :key="`${animationStep?.kind}-${index}`">
     <div :data-mechanic="index" class="mechanic-effect" :class="[`mechanic-${item.kind}`, 'element' in item ? `element-${item.element}` : '',
-      item.kind === 'projectile' && projectileAppearance === 'priest-preview' ? 'projectile-priest-preview' : '',
       (item.kind === 'projectile' || item.kind === 'wave') ? `class-${classColor(heroes[item.event.player])}` : '',
       { 'side-player': 'player' in item.event && item.event.player === shownViewer,
         'side-enemy': 'player' in item.event && item.event.player !== shownViewer }]" aria-hidden="true">
@@ -27,7 +30,7 @@ const effects = computed(() => (animationStep.value?.items ?? []).map((item, ind
       <span v-if="item.kind === 'burn'" class="mechanic-burn-flash" />
       <WaveEffect v-if="item.kind === 'wave'" :players="item.players" />
       <span v-if="item.kind === 'armor'" class="mechanic-armor-symbol">⬟</span>
-      <ProjectileEffect v-if="item.kind === 'projectile'" :appearance="projectileAppearance" />
+      <ProjectileEffect v-if="item.kind === 'projectile'" />
       <template v-else-if="animationStep?.kind !== 'wave'"><i v-for="shard in 6" :key="shard" class="mechanic-shard"><CardArt v-if="item.kind === 'weaponBreak'" :card-id="item.event.cardId" /></i></template>
     </div>
   </template>

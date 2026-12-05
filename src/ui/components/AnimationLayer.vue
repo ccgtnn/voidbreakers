@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { preparePriestCanvas } from '../game/animatePriestCanvas';
 import StructureEffects from './StructureEffects.vue';
 import BattlecryAim from './BattlecryAim.vue';
 import CastEffects from './CastEffects.vue';
@@ -29,6 +30,9 @@ watch([animationStep, layer], async ([step]) => {
   const release = retainBoardMotion(true);
   stop = release;
   await nextTick();
+  if (version !== generation || animationStep.value !== step || !layer.value?.parentElement) { release(); return; }
+  const preparation = preparePriestCanvas(layer.value.parentElement);
+  if (preparation) await preparation;
   if (version !== generation || animationStep.value !== step || !layer.value?.parentElement) { release(); return; }
   startVisualPhase(step);
   const cleanup = animateStep(layer.value.parentElement, step, step.reduced ?? reducedMotion(), animations);

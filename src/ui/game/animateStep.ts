@@ -1,3 +1,4 @@
+import { animatePriestCanvas } from './animatePriestCanvas';
 import { animateStructure } from './animateStructure';
 import { animateCast } from './animateCast';
 import { animateMechanics } from './animateMechanics';
@@ -5,8 +6,9 @@ import { arriveAnimationItem } from './store';
 import type { EntityRef } from '../../effects/index';
 import { animationTarget, characterKey, type AnimationStep } from './animationQueue';
 
-/** DOM adapter. Only transform and opacity are animated. */
+/** Visual adapters share phase clocks, pause and disposal; gameplay remains in playback. */
 export function animateStep(scene: HTMLElement, step: AnimationStep, reduced: boolean, animations: Animation[] = []) {
+  const stopCanvas = animatePriestCanvas(scene, step, reduced, animations);
   animateStructure(scene, step, reduced, animations);
   animateCast(scene, step, reduced, animations);
   animateMechanics(scene, step, reduced, animations);
@@ -51,5 +53,5 @@ export function animateStep(scene: HTMLElement, step: AnimationStep, reduced: bo
     if (item.kind === 'summon') animations.at(-1)!.onfinish = () => arriveAnimationItem(step, item);
 
   }
-  return () => { animations.forEach(animation => animation.cancel()); };
+  return () => { stopCanvas?.(); animations.forEach(animation => animation.cancel()); };
 }
