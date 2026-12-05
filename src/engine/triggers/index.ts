@@ -71,6 +71,11 @@ export function createTriggerProcessor(state: MatchState, catalog: CardCatalog, 
       });
       for (const { entry, match } of matches) {
         if (entry.silenced() || entry.registered && used.has(entry.registered)) continue;
+        if (event.type === 'attackDeclared') {
+          const source = entry.source, owner = state.players[source.player];
+          if (source.kind === 'weapon' && owner.weapon?.instanceId !== source.instanceId
+              || source.kind === 'minion' && !owner.board.some(unit => unit.instanceId === source.instanceId)) continue;
+        }
         if (!execute(entry.ability, { player: entry.source.player, source: entry.registered?.source ?? entry.source,
           sourceType: entry.registered?.sourceType ?? entry.sourceType, ...(match.target ? { eventTarget: match.target } : {}) }, event, entry.reveal)) break;
         if (entry.registered?.once) {

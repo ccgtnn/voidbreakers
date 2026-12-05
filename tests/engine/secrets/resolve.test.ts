@@ -136,3 +136,18 @@ test('mine precedes pre-attack weapon healing, which can save a mortally wounded
   const heal = result.events.findIndex(e => e.type === 'healed');
   expect(damage).toBeGreaterThan(-1); expect(heal).toBeGreaterThan(damage);
 });
+
+test('a weapon removed by the secret cannot execute its stale pre-attack ability', () => {
+  const f = fixture();
+  f.catalog.set('disarm', definition('disarm', { type: 'spell', cost: 0,
+    secret: { ...mine, effects: [{ type: 'destroyWeapon', side: 'enemy' }] } }));
+  f.catalog.set('healing-weapon', definition('healing-weapon', { type: 'weapon', attack: 4, durability: 2,
+    abilities: [{ trigger: { on: 'beforeAttack' }, effects: [{ type: 'heal', target: 'friendlyHero', amount: 2 }] }] }));
+  let current = f.play(f.state, 'disarm').state;
+  current.activePlayer = 1; current = f.play(current, 'healing-weapon', 1).state;
+  current.players[1].hero.damage = 10;
+  const result = f.attack(current, hero(1));
+  expect(result.state.players[1].weapon).toBeNull();
+  expect(result.state.players[1].hero.damage).toBe(10);
+  expect(result.events.some(e => e.type === 'healed')).toBe(false);
+});
