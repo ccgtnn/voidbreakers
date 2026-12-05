@@ -1,4 +1,4 @@
-import { flightProgress, priestPath, trailParticle, visualRandom, PRIEST_PARTICLES, type Point } from './priestCanvasModel';
+import { flightProgress, priestPath, trailParticle, visualRandom, PRIEST_PARTICLES, PRIEST_CORE, PRIEST_RIBBON, PRIEST_TRAIL, type Point } from './priestCanvasModel';
 export interface PriestFrame { from: Point; to: Point; progress: number; contact: boolean; reduced: boolean; seed: number }
 /** Stateless rendering: no accumulation, frame delta, game RNG or gameplay consequences. */
 export function drawPriestCanvas(ctx: CanvasRenderingContext2D, texture: CanvasImageSource | undefined, frame: PriestFrame) {
@@ -28,8 +28,8 @@ export function drawPriestCanvas(ctx: CanvasRenderingContext2D, texture: CanvasI
       }
       // Small residual path fades alongside impact, without delaying the next phase.
       for (let i = 0; i < PRIEST_PARTICLES.trail; i++) {
-        const part = trailParticle(from, to, 1 + life * .24, seed, i);
-        dot(part, 1.5, part.alpha * fade);
+        const part = trailParticle(from, to, 1 + life * PRIEST_TRAIL.lifetime, seed, i);
+        dot(part, PRIEST_TRAIL.residualRadius, part.alpha * fade);
       }
     }
   } else if (!reduced) {
@@ -45,19 +45,19 @@ export function drawPriestCanvas(ctx: CanvasRenderingContext2D, texture: CanvasI
     if (p >= .18) {
       const head = flightProgress(p);
       for (let i = 0; i < PRIEST_PARTICLES.trail; i++) {
-        const part = trailParticle(from, to, p, seed, i); dot(part, 1.7, part.alpha);
+        const part = trailParticle(from, to, p, seed, i); dot(part, PRIEST_TRAIL.radius, part.alpha);
       }
       // Short textured strips follow successive tangents of the traversed Bezier.
-      for (let i = 12; i > 0; i--) {
-        const t = Math.max(0, head - i * .017), next = Math.max(0, head - (i - 1) * .017);
+      for (let i = PRIEST_RIBBON.strips; i > 0; i--) {
+        const t = Math.max(0, head - i * PRIEST_RIBBON.spacing), next = Math.max(0, head - (i - 1) * PRIEST_RIBBON.spacing);
         const a = priestPath(from, to, t), b = priestPath(from, to, next);
         ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
-        ctx.globalAlpha = (1 - i / 13) * .45;
-        if (texture && next > t) ctx.drawImage(texture, -Math.hypot(b.x - a.x, b.y - a.y) - 2, -9.6, Math.hypot(b.x - a.x, b.y - a.y) + 2, 19.2);
+        ctx.globalAlpha = (1 - i / (PRIEST_RIBBON.strips + 1)) * .45;
+        if (texture && next > t) ctx.drawImage(texture, -Math.hypot(b.x - a.x, b.y - a.y) - 2, -PRIEST_RIBBON.thickness / 2, Math.hypot(b.x - a.x, b.y - a.y) + 2, PRIEST_RIBBON.thickness);
         ctx.restore();
       }
       const point = priestPath(from, to, head);
-      dot(point, 10.8, .28); dot(point, 4.8, 1, true);
+      dot(point, PRIEST_CORE.glowRadius, .28); dot(point, PRIEST_CORE.radius, 1, true);
     }
   }
   ctx.restore();
