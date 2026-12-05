@@ -38,13 +38,13 @@ it('scoped appearance switches back to the unchanged default markup and has no g
   const app = createSSRApp({ render: () => h(MechanicEffects) });
   app.provide(projectileAppearanceKey, computed(() => appearance.value));
   const preview = await renderToString(app);
-  expect(preview).toContain('projectile-priest-preview');
-  expect(preview.match(/class="projectile-trail"/g)).toHaveLength(1);
-  expect(preview.match(/class="projectile-particle"/g)).toHaveLength(4);
+  expect(preview).toContain('priest-canvas');
+  expect(preview).not.toContain('projectile-flight');
+  expect(preview).not.toContain('data-mechanic');
   appearance.value = 'default';
   for (const ordinary of [await renderToString(app),
     await renderToString(createSSRApp({ render: () => h(MechanicEffects) }))]) {
-    expect(ordinary).not.toContain('projectile-priest-preview');
+    expect(ordinary).not.toContain('priest-canvas');
     expect(ordinary.match(/class="projectile-trail"/g)).toHaveLength(3);
   }
   session.close(); expect(vi.getTimerCount()).toBe(0);
