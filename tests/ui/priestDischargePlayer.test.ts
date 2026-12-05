@@ -1,0 +1,32 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { createDischargePlayer } from '../../src/ui/studies/discharge/player';
+import { drawDischarge } from '../../src/ui/studies/discharge/draw';
+vi.mock('../../src/ui/studies/discharge/draw', () => ({ drawDischarge: vi.fn() }));
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
+it.each([1, .4])('one RAF, exact duration at %s×, replacement/stop rejects late callbacks and frees buffer', speed => {
+  vi.spyOn(performance, 'now').mockReturnValue(100);
+  let id = 0; const callbacks = new Map<number, FrameRequestCallback>();
+  vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => { callbacks.set(++id, fn); return id; });
+  vi.stubGlobal('cancelAnimationFrame', (key: number) => callbacks.delete(key));
+  const ctx = { setTransform: vi.fn(), clearRect: vi.fn() };
+  const canvas = { width: 0, height: 0, getContext: () => ctx } as unknown as HTMLCanvasElement;
+  const player = createDischargePlayer(canvas, () => ({ origin: { x: 900, y: 540 }, targets: [{ x: 450, y: 395 }], reduced: false }));
+  const advance = (time: number) => {
+    const queued = [...callbacks.values()]; callbacks.clear(); queued.forEach(fn => fn(time));
+  };
+  player.replay(2520, 1080, speed, 4);
+  expect(Math.max(canvas.width, canvas.height)).toBeLessThanOrEqual(2048);
+  advance(100 + 1800 / speed * .58);
+  expect(vi.mocked(drawDischarge).mock.lastCall?.[1].progress).toBeCloseTo(.58);
+  expect(callbacks.size).toBe(1);
+  const late = [...callbacks.values()][0]!;
+  player.replay(1920, 1080, speed, 2);
+  const calls = vi.mocked(drawDischarge).mock.calls.length;
+  late(1000); expect(vi.mocked(drawDischarge).mock.calls).toHaveLength(calls);
+  expect(callbacks.size).toBe(1);
+  advance(100 + 1800 / speed);
+  expect(callbacks.size).toBe(0); expect(canvas.width * canvas.height).toBe(1);
+  player.replay(1920, 1080, speed, 2);
+  const stopped = [...callbacks.values()][0]!; player.stop(); stopped(1200);
+  expect(callbacks.size).toBe(0); expect(canvas.width * canvas.height).toBe(1);
+});
