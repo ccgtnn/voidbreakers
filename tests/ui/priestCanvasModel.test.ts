@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { canvasSize, flightProgress, priestPath, trailParticle, PRIEST_PARTICLES } from '../../src/ui/game/priestCanvasModel';
+import { canvasSize, flightProgress, priestPath, trailParticle, PRIEST_PARTICLES, PRIEST_CORE, PRIEST_RIBBON, PRIEST_TRAIL } from '../../src/ui/game/priestCanvasModel';
 const from = { x: 900, y: 900 }, to = { x: 1250, y: 180 };
 it('curves between exact endpoints and accelerates after preparation', () => {
   expect(priestPath(from, to, 0)).toEqual(from);
@@ -18,7 +18,7 @@ it('particles are bounded, seeded, fade and have identical state regardless of s
     expect(sample(.7)).toEqual(expected);
   }
   expect(sample(.7, 42)).not.toEqual(expected);
-  expect(sample(1.3).every(p => p.alpha === 0)).toBe(true);
+  expect(sample(1.82).every(p => p.alpha === 0)).toBe(true);
   expect(expected.every(p => p.alpha >= 0 && p.alpha <= .65)).toBe(true);
 });
 it.each([[1920, 1080], [840, 360], [4000, 2000]])('caps buffer and DPR at %s×%s', (width, height) => {
@@ -45,25 +45,26 @@ it('reduced motion paints only a local target impulse at consequences, then fade
   expect(alphas.every(a => a === 0)).toBe(true);
 });
 
-it('keeps the 12/48/18 budget and emits throughout flight, fading the final particles within impact', () => {
+it('keeps 12/48/18 slots and a long dense trail along the traversed arc', () => {
   expect(PRIEST_PARTICLES).toEqual({ charge: 12, trail: 48, shards: 18 });
-  const bin = .82 / 48;
-  for (let i = 0; i < 48; i++) {
-    const start = .18 + i * bin, end = start + bin;
-    const sample = (p: number) => trailParticle(from, to, p, 41, i).alpha;
-    expect(sample(start)).toBe(0);
-    expect(sample(end)).toBeGreaterThan(0);
-    expect(sample(end + .12)).toBeLessThan(sample(end));
-    expect(sample(end + .24)).toBe(0);
-  }
   const sample = (p: number) => Array.from({ length: 48 }, (_, i) => trailParticle(from, to, p, 41, i));
   expect(sample(.18).every(part => part.alpha === 0)).toBe(true);
-  expect(sample(.99).some(part => part.alpha > 0)).toBe(true);
-  expect(sample(1).some(part => part.alpha > 0)).toBe(true);
-  expect(sample(1.24).every(part => part.alpha === 0)).toBe(true);
+  const flight = sample(.95).filter(part => part.alpha > 0);
+  expect(flight.length).toBeGreaterThanOrEqual(40);
+  const head = priestPath(from, to, flightProgress(.95));
+  expect(flight.filter(part => Math.hypot(part.x - head.x, part.y - head.y) > 200).length).toBeGreaterThan(20);
+  // At flight end every path bin has a live mote, within six pixels of its birth site.
+  const end = sample(1);
+  end.forEach((part, i) => {
+    const at = priestPath(from, to, (i + .5) / 48);
+    expect(part.alpha).toBeGreaterThan(0);
+    expect(Math.hypot(part.x - at.x, part.y - at.y)).toBeLessThanOrEqual(6);
+    expect(sample(1.2)[i]!.alpha).toBeLessThan(part.alpha);
+  });
+  expect(sample(1 + PRIEST_TRAIL.lifetime).every(part => part.alpha === 0)).toBe(true);
 });
 
-it('enlarges the flight core and ribbon thickness by 20% with unchanged path and strip lengths', async () => {
+it('triples the current flight core and ribbon thickness with unchanged path and strip lengths', async () => {
   const { drawPriestCanvas } = await import('../../src/ui/game/drawPriestCanvas');
   const arcs: number[][] = [], strips: number[][] = [], centers: number[][] = [];
   const ctx = { save() {}, restore() {}, beginPath() {}, fill() {}, rotate() {},
@@ -71,14 +72,39 @@ it('enlarges the flight core and ribbon thickness by 20% with unchanged path and
     drawImage(_: unknown, ...args: number[]) { strips.push(args); } } as unknown as CanvasRenderingContext2D;
   const progress = .7, head = flightProgress(progress), point = priestPath(from, to, head);
   drawPriestCanvas(ctx, {} as CanvasImageSource, { from, to, progress, seed: 41, contact: false, reduced: false });
-  expect(arcs.at(-1)?.slice(0, 3)).toEqual([point.x, point.y, 4 * 1.2]);
-  expect(arcs.at(-2)?.[2]).toBeCloseTo(9 * 1.2);
+  expect(arcs.at(-1)?.slice(0, 3)).toEqual([point.x, point.y, PRIEST_CORE.radius]);
+  expect(arcs.at(-2)?.[2]).toBeCloseTo(10.8 * 3);
+  expect(PRIEST_CORE.radius).toBeCloseTo(4.8 * 3);
+  expect(PRIEST_TRAIL.radius).toBe(1.7);
   expect(strips).toHaveLength(12);
   strips.forEach((strip, index) => {
     const i = 12 - index;
     const a = priestPath(from, to, head - i * .017), b = priestPath(from, to, head - (i - 1) * .017);
     expect(centers[index]).toEqual([b.x, b.y]);
     expect(strip[2]).toBeCloseTo(Math.hypot(b.x - a.x, b.y - a.y) + 2);
-    expect(strip[1]).toBe(-8 * 1.2); expect(strip[3]).toBe(16 * 1.2);
+    expect(strip[1]).toBe(-PRIEST_RIBBON.thickness / 2); expect(strip[3]).toBeCloseTo(19.2 * 3);
   });
+});
+
+it('leaves contact sizes and spread unchanged and fades all residual trail before aftermath ends', async () => {
+  const { drawPriestCanvas } = await import('../../src/ui/game/drawPriestCanvas');
+  const arcs: number[][] = [], lines: number[][] = [], alphas: number[] = [];
+  const ctx = { save() {}, restore() {}, beginPath() {}, fill() {}, stroke() {},
+    arc(...args: number[]) { arcs.push(args); }, moveTo(...args: number[]) { lines.push(args); }, lineTo() {},
+    set globalAlpha(value: number) { alphas.push(value); },
+  } as unknown as CanvasRenderingContext2D;
+  const frame = { from, to, progress: 0, seed: 41, contact: true, reduced: false };
+  drawPriestCanvas(ctx, undefined, frame);
+  expect(arcs.slice(0, 3).map(a => a[2])).toEqual([16, 5, 8]);
+  expect(arcs.slice(3)).toHaveLength(48);
+  expect(arcs.slice(3).every(a => a[2] === 1.5)).toBe(true);
+  expect(lines).toHaveLength(18);
+  for (const progress of [.55, .8, 1]) {
+    alphas.length = 0;
+    drawPriestCanvas(ctx, undefined, { ...frame, progress });
+    expect(alphas.every(alpha => alpha === 0)).toBe(true);
+  }
+  lines.length = 0;
+  drawPriestCanvas(ctx, undefined, { ...frame, progress: .275 });
+  expect(lines.every(([x, y]) => Math.hypot(x! - to.x, y! - to.y) <= 22.5)).toBe(true);
 });
