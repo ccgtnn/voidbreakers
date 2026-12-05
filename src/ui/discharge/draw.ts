@@ -1,9 +1,15 @@
+import { drawHealing, type HealingTarget } from './healing';
 import { DISCHARGE as S, clamp, curve, point, tangent, random, reveal, type Curve, type Point } from './model';
-export interface Frame { progress: number; origin: Point; targets: Point[]; reduced: boolean }
+export interface Frame { progress: number; origin: Point; targets: Point[]; healing?: HealingTarget[]; reduced: boolean }
 /** Stateless light: smooth cubic sections, tapered tips and fixed seeded branches. */
 export function drawDischarge(ctx: CanvasRenderingContext2D, frame: Frame) {
   const { progress: p, origin, targets, reduced } = frame;
-  if (!targets.length || p >= 1) return;
+  if (p >= 1) return;
+  const healing = frame.healing ?? [];
+  drawHealing(ctx, healing, p, reduced);
+  if (!targets.length) return;
+  const reserved = healing.length ? S.healingParticles : 0;
+  const particles = S.particles - reserved, contactParticles = S.contactParticles - reserved;
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
   const glow = (at: Point, radius: number, opacity: number) => {
     if (opacity <= 0 || radius <= 0) return;
@@ -54,17 +60,17 @@ export function drawDischarge(ctx: CanvasRenderingContext2D, frame: Frame) {
     glow(target, reduced ? 23 : 48, (1 - clamp(after / .52)) ** 2 * (reduced ? .5 : .9));
     glow(target, 9, (1 - clamp(after / .28)) ** 2);
   }
-  if (!reduced) for (let i = 0; i < S.particles; i++) {
+  if (!reduced) for (let i = 0; i < particles; i++) {
     const angle = random(i + 300) * Math.PI * 2;
     if (i < S.chargeParticles && p < S.launch) {
       const radius = (1 - charge) ** 1.5 * (30 + random(i + 400) * 50);
       glow({ x: origin.x + Math.cos(angle + charge) * radius, y: origin.y + Math.sin(angle + charge) * radius * .6 }, 4, Math.sin(charge * Math.PI) * .8);
-    } else if (i >= S.chargeParticles && i < S.chargeParticles + S.contactParticles && p >= S.contact) {
+    } else if (i >= S.chargeParticles && i < S.chargeParticles + contactParticles && p >= S.contact) {
       const index = (i - S.chargeParticles) % targets.length, target = targets[index]!;
       const heading = Math.atan2(target.y - origin.y, target.x - origin.x) + (random(i + 500) - .5) * 2.5;
       const distance = (1 - (1 - after) ** 3) * (24 + random(i + 600) * 54);
       glow({ x: target.x + Math.cos(heading) * distance, y: target.y + Math.sin(heading) * distance }, 3.5, (1 - after) ** 2);
-    } else if (i >= S.chargeParticles + S.contactParticles && p >= S.contact) {
+    } else if (i >= S.chargeParticles + contactParticles && p >= S.contact) {
       const c = curve(origin, targets[i % targets.length]!, i % targets.length, S.contact);
       const at = point(c, .15 + random(i + 700) * .7);
       glow({ x: at.x + Math.cos(angle) * after * 32, y: at.y + Math.sin(angle) * after * 32 }, 5, (1 - after) ** 3 * .7);

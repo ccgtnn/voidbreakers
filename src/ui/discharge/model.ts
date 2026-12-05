@@ -1,9 +1,9 @@
 export interface Point { x: number; y: number }
 export interface Curve { a: Point; b: Point; c: Point; d: Point }
-/** All study styling/timing and the total particle allocation, independent of target count. */
+/** Approved study coordinates/timing and shared particle allocation, independent of target count. */
 export const DISCHARGE = {
   duration: 1800, launch: .24, contact: .58, dissolve: .84,
-  particles: 96, chargeParticles: 20, contactParticles: 60,
+  particles: 96, chargeParticles: 20, contactParticles: 60, healingParticles: 32, maxTargets: 14,
   seed: 42, dpr: 2, buffer: 2048, segments: 24,
   white: '#ffffff', mint: '#bafff4', halo: '#56e8d7',
   layers: [{ width: 15, alpha: .045 }, { width: 7, alpha: .16 }, { width: 2.8, alpha: .85 }, { width: .95, alpha: 1 }],

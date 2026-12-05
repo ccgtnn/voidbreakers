@@ -1,14 +1,14 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { bufferSize, curve, point, reveal, DISCHARGE as S } from '../../src/ui/studies/discharge/model';
-import { drawDischarge } from '../../src/ui/studies/discharge/draw';
+import { bufferSize, curve, point, reveal, DISCHARGE as S } from '../../src/ui/discharge/model';
+import { drawDischarge } from '../../src/ui/discharge/draw';
 const origin = { x: 900, y: 540 }, target = { x: 470, y: 395 };
-function paint(progress: number, count = 14, reduced = false) {
+function paint(progress: number, count = 14, reduced = false, healing = 0) {
   const gradients: number[][] = [], curves: number[][] = [];
-  const ctx = { save() {}, restore() {}, fillRect() {}, beginPath() {}, moveTo() {}, stroke() {},
+  const ctx = { save() {}, restore() {}, fillRect() {}, beginPath() {}, moveTo() {}, stroke() {}, setLineDash() {}, lineTo() {}, closePath() {},
     bezierCurveTo(...args: number[]) { curves.push(args); },
     createRadialGradient(...args: number[]) { gradients.push(args); return { addColorStop() {} }; },
   } as unknown as CanvasRenderingContext2D;
-  drawDischarge(ctx, { origin, targets: Array.from({ length: count }, (_, i) => ({ x: 300 + i % 7 * 170, y: i < 7 ? 395 : 630 })), progress, reduced });
+  drawDischarge(ctx, { origin, healing: Array.from({ length: healing }, () => target), targets: Array.from({ length: count }, (_, i) => ({ x: 300 + i % 7 * 170, y: i < 7 ? 395 : 630 })), progress, reduced });
   return { gradients, curves };
 }
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
@@ -43,4 +43,16 @@ it.each([[1920, 1080], [2520, 1080], [840, 360], [10000, 5000]])('bounds backing
   expect(Math.max(size.width, size.height)).toBeLessThanOrEqual(2048);
   expect(size.width / width).toBeLessThanOrEqual(2);
   expect(size.width / size.height).toBeCloseTo(width / height, 2);
+});
+
+it('healing uses a separate upward stream within the shared 96 particle budget', () => {
+  const mixed = paint(.7, 7, false, 7);
+  expect(mixed.gradients.filter(g => g[5] === 3.5)).toHaveLength(S.contactParticles - S.healingParticles);
+  // 2 origin glows + 2 local glows/attack target + exactly 96 allocated motes.
+  expect(mixed.gradients.length).toBeLessThanOrEqual(2 + 7 * 2 + S.particles);
+  const healing = paint(.7, 0, false, 7);
+  expect(healing.curves).toHaveLength(0);
+  expect(healing.gradients).toHaveLength(S.healingParticles);
+  expect(paint(.5, 0, false, 7).gradients).toHaveLength(0);
+  expect(paint(.7, 0, true, 7).gradients).toHaveLength(0);
 });

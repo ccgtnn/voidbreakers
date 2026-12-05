@@ -1,7 +1,6 @@
 import { setup, type EffectScene } from './setup';
 export const priestWave: EffectScene = {
-  id: 'priest-wave', title: 'Жрец: массовая волна Canvas (проба)',
-  projectileAppearance: 'priest-wave-preview',
+  id: 'priest-wave', title: 'Жрец: Световой разряд',
   create() {
     const { state, api, summon, spell } = setup();
     for (let i = 0; i < 3; i++) {
