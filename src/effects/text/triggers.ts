@@ -10,6 +10,7 @@ const triggerNames: Record<TriggerEvent, string> = {
   turnStart: 'В начале хода', turnEnd: 'В конце хода', afterSpell: 'После заклинания',
   cardDrawn: 'При взятии карты', cardPlayed: 'После розыгрыша карты',
   minionSummoned: 'После призыва существа', minionDied: 'После гибели существа',
+  secretRevealed: 'При раскрытии секрета',
 };
 
 const boardOnly = (trigger: Trigger): boolean =>
@@ -23,6 +24,10 @@ export function isSourceAttack(trigger: Trigger): boolean {
 export function triggerText(trigger: Trigger, sourceType?: CardType, next = false): string {
   const activeIn = trigger.activeIn ?? ['board'];
   const ordinary = boardOnly(trigger);
+  if (ordinary && trigger.on === 'secretRevealed' && trigger.who === 'friendly'
+      && !trigger.tribe && (!trigger.whose || trigger.whose === 'friendly') && !trigger.targetKind) {
+    return 'Когда раскрывается ваш секрет,';
+  }
   if (ordinary && trigger.on === 'healed' && trigger.who === 'any' && trigger.targetKind === 'minion'
       && !trigger.tribe && (!trigger.whose || trigger.whose === 'any')) {
     return 'Каждый раз, когда любое существо получает исцеление,';
@@ -65,7 +70,7 @@ export function triggerText(trigger: Trigger, sourceType?: CardType, next = fals
   if (trigger.whose) restrictions.push(`чьё: ${sides[trigger.whose]}`);
   if (trigger.targetKind) restrictions.push(`цель: ${filterText({ kind: trigger.targetKind })}`);
   if (!ordinary) {
-    const zones = { board: 'стол', hand: 'рука', deck: 'колода', graveyard: 'кладбище' };
+    const zones = { board: 'стол', hand: 'рука', deck: 'колода', graveyard: 'кладбище', secret: 'секреты' };
     restrictions.push(`активно: ${activeIn.map((zone) => zones[zone]).join(', ') || 'нигде'}`);
   }
   return `${triggerNames[trigger.on]}${restrictions.length ? ` (${restrictions.join('; ')})` : ''}`.trim();

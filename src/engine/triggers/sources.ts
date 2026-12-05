@@ -8,6 +8,7 @@ export interface TriggerSource {
   sourceType: EffectContext['sourceType'];
   order: number;
   registered?: RegisteredTrigger;
+  reveal?: () => void;
   remove: () => void;
   silenced: () => boolean;
 }

@@ -13,6 +13,15 @@ const abilityContext = (ability: Ability): VisitContext => ({
 /** Validate list-local suspension points and targets unavailable to the player. */
 export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef | undefined): string[] {
   const errors: string[] = [];
+  if (card.secret) {
+    if (card.type !== 'spell') errors.push(`${card.id}: secret requires a spell`);
+    if (['spell', 'battlecry', 'deathrattle'].includes(card.secret.trigger.on)) {
+      errors.push(`${card.id}: secret requires an event trigger`);
+    }
+    if (card.secret.trigger.activeIn && (card.secret.trigger.activeIn.length !== 1
+        || card.secret.trigger.activeIn[0] !== 'secret')) errors.push(`${card.id}: secret is active only in secret zone`);
+    if (!card.secret.effects.length) errors.push(`${card.id}: secret requires effects`);
+  }
   if (card.overload !== undefined && (!Number.isSafeInteger(card.overload) || card.overload < 0)) {
     errors.push(`${card.id}: overload must be a non-negative integer`);
   }
@@ -113,6 +122,7 @@ export function validateCard(card: CardDef, lookup?: (cardId: string) => CardDef
       }
     });
   };
+  if (card.secret) visit(card.secret.effects, `${card.id}.secret.effects`, abilityContext(card.secret));
   card.abilities.forEach((ability, index) => {
     visit(ability.effects, `${card.id}.abilities[${index}].effects`, abilityContext(ability));
   });

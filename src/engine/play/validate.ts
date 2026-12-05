@@ -4,6 +4,7 @@ import { targetError } from '../targets';
 import { getStat } from '../stats';
 import { availableMana } from '../state';
 import type { PlayStage } from './context';
+import { secretPlayError } from '../secrets';
 
 export const validate: PlayStage = (context) => {
   const { state, action, card, definition, effect, catalog } = context;
@@ -13,6 +14,10 @@ export const validate: PlayStage = (context) => {
   if (!owner.hand.includes(card) || card.destroyed) return 'Card is not in hand';
   context.cost = readEntityStat({ kind: 'card', value: card, ref: effect.source }, 'cost', catalog);
   if (context.cost > availableMana(owner)) return 'Not enough mana';
+  if (definition.secret) {
+    const error = secretPlayError(state, action.player, definition, catalog);
+    if (error) return error;
+  }
   if (definition.type === 'minion') {
     if (owner.board.length >= getStat(owner.stats.boardSlots)) return 'Board is full';
     const position = action.position ?? owner.board.length;

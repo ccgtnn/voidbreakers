@@ -1,6 +1,7 @@
 import type { MatchEvent } from '../../engine/index';
 
 const labels: Record<MatchEvent['type'], string> = {
+  secretSet: 'Секрет установлен', secretRevealed: 'Секрет раскрыт',
   statusGained: 'Получено:', statusLost: 'Снято:',
   matchStarted: '⚑ Матч', turnStarted: '▶ Ход', turnEnded: '■ Конец хода',
   mulliganOffered: '↻ Выбор руки', mulliganDone: '✓ Рука готова',

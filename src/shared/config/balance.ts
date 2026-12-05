@@ -4,6 +4,7 @@ export const BALANCE = {
   manaPerTurn: 1,
   drawsPerTurn: 1,
   boardSlots: 7,
+  secretSlots: 5,
   handLimit: 10,
   deckSize: 30,
   maxCopies: 2,

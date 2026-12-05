@@ -17,6 +17,14 @@ export function describeCard(card: CardDef, lookup?: (cardId: string) => CardDef
   const parts = card.keywords.map((keyword) => sentence(typeof keyword === 'string'
     ? keywordNames[keyword] : `Урон от заклинаний ${keyword.amount < 0 ? '−' : '+'}${Math.abs(keyword.amount)}`));
   parts.push(...describeAuras(card.auras));
+  if (card.secret) {
+    const { trigger } = card.secret;
+    const mine = trigger.on === 'beforeAttack' && trigger.who === 'enemy' && trigger.targetKind === 'hero'
+      && (!trigger.whose || trigger.whose === 'enemy') && !trigger.tribe;
+    const text = describeAbility(mine ? { ...card.secret, trigger: { on: 'spell' } } : card.secret,
+      { lookup, sourceType: 'spell' });
+    parts.push(`Секрет: ${mine ? 'когда враг атакует вашего героя, ' : ''}${text.charAt(0).toLocaleLowerCase('ru')}${text.slice(1)}`);
+  }
   for (const ability of card.abilities) {
     if (freezesDamagedCharacter(ability)) {
       parts.push('Замораживает любого персонажа, которому наносит урон.');

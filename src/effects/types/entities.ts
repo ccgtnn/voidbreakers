@@ -1,7 +1,7 @@
 export type PlayerId = 0 | 1;
 export type Tribe = 'beast' | 'mech';
 export type Side = 'friendly' | 'enemy';
-export type Zone = 'hand' | 'deck' | 'graveyard' | 'board';
+export type Zone = 'hand' | 'deck' | 'graveyard' | 'board' | 'secret';
 export type CardType = 'minion' | 'spell' | 'weapon' | 'heroPower';
 export type CardClass = 'warrior' | 'mage' | 'paladin' | 'hunter' | 'priest' | 'neutral';
 export type EntityKind = 'minion' | 'hero' | 'weapon' | 'player' | 'card';
@@ -16,7 +16,7 @@ export interface EntityRef {
 export type StatName = 'attack' | 'health' | 'cost' | 'durability' | 'maxMana'
   | 'manaPerTurn' | 'handLimit' | 'boardSlots' | 'drawsPerTurn' | 'turnTime'
   | 'spellDamage' | 'heroPowerCost' | 'tempMana' | 'healingToDamage'
-  | 'spellAndHeroPowerMultiplier';
+  | 'spellAndHeroPowerMultiplier' | 'maxSecrets';
 export type StatOp = 'add' | 'set' | 'multiply' | 'min' | 'max';
 export type Duration = 'permanent' | 'thisTurn' | 'nextTurn'
   | { turns: number } | 'whileSourceAlive';

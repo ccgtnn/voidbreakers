@@ -39,6 +39,7 @@ export interface PlayerState {
   stats: PlayerStats;
   deck: CardInstance[];
   hand: CardInstance[];
+  secrets?: CardInstance[];
   board: MinionState[];
   graveyard: CardInstance[];
   fatigue: number;

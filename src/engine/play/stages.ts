@@ -4,6 +4,7 @@ import { runPlayEffects } from './effects';
 import { createMinion } from '../entities/create';
 import { equipWeapon } from '../weapons';
 import type { PlayStage } from './context';
+import { setSecret } from '../secrets';
 
 export const announce: PlayStage = ({ state, action, card, definition, events }) => {
   const counters = state.players[action.player].counters;
@@ -27,7 +28,10 @@ export const pay: PlayStage = ({ state, action, cost, definition, events }) => {
 export const move: PlayStage = ({ state, action, card, definition, events, effect }) => {
   const owner = state.players[action.player];
   owner.hand.splice(owner.hand.indexOf(card), 1);
-  if (definition.type === 'minion') {
+  if (definition.secret) {
+    setSecret(state, action.player, card, events);
+    effect.source = { kind: 'card', player: action.player, instanceId: card.instanceId, zone: 'secret' };
+  } else if (definition.type === 'minion') {
     const minion = createMinion(card.instanceId, definition, action.player, state.turn);
     Object.assign(minion.stats, card.stats);
     minion.triggers.push(...(card.triggers ?? []));
@@ -49,7 +53,7 @@ export const resolve: PlayStage = ({ state, action, card, definition, effect, ev
     if (suspended) state.playContinuation = { player: action.player, card };
     else {
       events.push({ type: 'spellResolved', player: action.player, card: structuredClone(card) });
-      state.players[action.player].graveyard.push(card);
+      if (!definition.secret) state.players[action.player].graveyard.push(card);
     }
   }
   finishPlay(state, events);

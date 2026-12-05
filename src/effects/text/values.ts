@@ -39,6 +39,7 @@ export function countedText(value: Value, forms: readonly [string, string, strin
 }
 
 const setStatSubjects: Record<StatName, readonly [string, 'равным' | 'равной']> = {
+  maxSecrets: ['предел активных секретов', 'равным'],
   attack: ['атака', 'равной'], health: ['здоровье', 'равным'], cost: ['стоимость', 'равной'],
   durability: ['прочность', 'равной'], maxMana: ['максимальная мана', 'равной'],
   manaPerTurn: ['мана за ход', 'равной'], handLimit: ['лимит руки', 'равным'],

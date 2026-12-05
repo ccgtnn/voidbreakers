@@ -90,7 +90,9 @@ export function finishPlay(state: MatchState, events: MatchEvent[]): void {
   const { player, card } = state.playContinuation;
   delete state.playContinuation;
   events.push({ type: 'spellResolved', player, card: structuredClone(card) });
-  state.players[player].graveyard.push(card);
+  if (!state.players[player].secrets?.some(entry => entry.instanceId === card.instanceId)) {
+    state.players[player].graveyard.push(card);
+  }
 }
 
 /** Only an immediate unconditional choice can be checked against the current state.
