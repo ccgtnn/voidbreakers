@@ -1,8 +1,10 @@
+import { normalizeProjectilePreset, type ProjectilePreset } from './priestProjectilePreset';
 import { flightProgress, priestPath, trailParticle, visualRandom, PRIEST_PARTICLES, PRIEST_CORE, PRIEST_RIBBON, PRIEST_TRAIL, type Point } from './priestCanvasModel';
-export interface PriestFrame { from: Point; to: Point; progress: number; contact: boolean; reduced: boolean; seed: number }
+export interface PriestFrame { from: Point; to: Point; progress: number; contact: boolean; reduced: boolean; seed: number; preset?: Readonly<ProjectilePreset> }
 /** Stateless rendering: no accumulation, frame delta, game RNG or gameplay consequences. */
 export function drawPriestCanvas(ctx: CanvasRenderingContext2D, texture: CanvasImageSource | undefined, frame: PriestFrame) {
   const { from, to, progress: p, contact, reduced, seed } = frame;
+  const preset = normalizeProjectilePreset(frame.preset);
   const dot = (point: Point, radius: number, alpha: number, core = false) => {
     ctx.globalAlpha = Math.max(0, alpha);
     ctx.fillStyle = core ? '#ffffff' : '#a2fff1';
@@ -27,9 +29,9 @@ export function drawPriestCanvas(ctx: CanvasRenderingContext2D, texture: CanvasI
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(angle) * 6, y + Math.sin(angle) * 6); ctx.stroke();
       }
       // Small residual path fades alongside impact, without delaying the next phase.
-      for (let i = 0; i < PRIEST_PARTICLES.trail; i++) {
-        const part = trailParticle(from, to, 1 + life * PRIEST_TRAIL.lifetime, seed, i);
-        dot(part, PRIEST_TRAIL.residualRadius, part.alpha * fade);
+      for (let i = 0; i < preset.trailCount; i++) {
+        const part = trailParticle(from, to, 1 + life * preset.lifetime, seed, i, preset);
+        dot(part, PRIEST_TRAIL.residualRadius * preset.particleSize / PRIEST_TRAIL.radius, part.alpha * fade);
       }
     }
   } else if (!reduced) {
@@ -44,20 +46,26 @@ export function drawPriestCanvas(ctx: CanvasRenderingContext2D, texture: CanvasI
     }
     if (p >= .18) {
       const head = flightProgress(p);
-      for (let i = 0; i < PRIEST_PARTICLES.trail; i++) {
-        const part = trailParticle(from, to, p, seed, i); dot(part, PRIEST_TRAIL.radius, part.alpha);
+      for (let i = 0; i < preset.trailCount; i++) {
+        const part = trailParticle(from, to, p, seed, i, preset); dot(part, preset.particleSize, part.alpha);
       }
-      // Short textured strips follow successive tangents of the traversed Bezier.
-      for (let i = PRIEST_RIBBON.strips; i > 0; i--) {
-        const t = Math.max(0, head - i * PRIEST_RIBBON.spacing), next = Math.max(0, head - (i - 1) * PRIEST_RIBBON.spacing);
-        const a = priestPath(from, to, t), b = priestPath(from, to, next);
+      // Separated thinner fibers retain translucent texture; one fiber is exactly #149.
+      const thickness = PRIEST_RIBBON.thickness * preset.ribbonThickness;
+      const fiberWidth = thickness / Math.sqrt(preset.ribbons);
+      for (let fiber = 0; fiber < preset.ribbons; fiber++) for (let i = PRIEST_RIBBON.strips; i > 0; i--) {
+        const spacing = PRIEST_RIBBON.spacing * preset.ribbonLength;
+        const t = Math.max(0, head - i * spacing), next = Math.max(0, head - (i - 1) * spacing);
+        const a = priestPath(from, to, t, preset.bend), b = priestPath(from, to, next, preset.bend);
+        const offset = preset.ribbons === 1 ? 0 : (fiber - (preset.ribbons - 1) / 2) * thickness * .8
+          + Math.sin(next * 18 + fiber * 2) * thickness * .12;
         ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
-        ctx.globalAlpha = (1 - i / (PRIEST_RIBBON.strips + 1)) * .45;
-        if (texture && next > t) ctx.drawImage(texture, -Math.hypot(b.x - a.x, b.y - a.y) - 2, -PRIEST_RIBBON.thickness / 2, Math.hypot(b.x - a.x, b.y - a.y) + 2, PRIEST_RIBBON.thickness);
+        ctx.globalAlpha = (1 - i / (PRIEST_RIBBON.strips + 1)) * .45 / Math.sqrt(preset.ribbons);
+        if (texture && next > t) ctx.drawImage(texture, -Math.hypot(b.x - a.x, b.y - a.y) - 2,
+          offset - fiberWidth / 2, Math.hypot(b.x - a.x, b.y - a.y) + 2, fiberWidth);
         ctx.restore();
       }
-      const point = priestPath(from, to, head);
-      dot(point, PRIEST_CORE.glowRadius, .28); dot(point, PRIEST_CORE.radius, 1, true);
+      const point = priestPath(from, to, head, preset.bend);
+      dot(point, PRIEST_CORE.glowRadius * preset.glowScale, .28); dot(point, PRIEST_CORE.radius * preset.coreScale, 1, true);
     }
   }
   ctx.restore();

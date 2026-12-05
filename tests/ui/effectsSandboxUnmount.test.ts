@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createRenderer, h, nextTick, ssrContextKey } from 'vue';
 import AnimationLayer from '../../src/ui/components/AnimationLayer.vue';
 import type { createSandboxSession } from '../../src/ui/sandbox/session';
+import type { createProjectileTuning } from '../../src/ui/sandbox/projectileTuning';
 import { scenes } from '../../src/ui/sandbox/scenes';
 import EffectsSandbox from '../../src/ui/sandbox/EffectsSandbox.vue';
 import { animationBusy, animationStep, match, mode } from '../../src/ui/game/store';
@@ -32,7 +33,7 @@ function mount(sceneId: string) {
     patchProp: (node, key, _, value) => { node.props[key] = value; },
     parentNode: child => child.parentElement ?? null, nextSibling: () => null,
   });
-  let controls: { session: ReturnType<typeof createSandboxSession>; menu: () => void; selected: number; select: () => void };
+  let controls: { session: ReturnType<typeof createSandboxSession>; menu: () => void; tuning: ReturnType<typeof createProjectileTuning>; priestPreview: boolean; selected: number; select: () => void };
   // Vitest compiles SFCs for SSR; supply a host render while keeping real setup/lifecycle.
   const layer = { ...AnimationLayer, render(this: { $: { setupState: { layer: Host | null } } }) {
     return h('div', { ref: element => { this.$.setupState.layer = element as unknown as Host | null; } });
@@ -51,7 +52,7 @@ function mount(sceneId: string) {
       'internal skip': controls.session.skip, 'В меню': controls.menu };
     operations[text]!();
   }
-  return { app, click };
+  return { app, click, controls: controls! };
 }
 afterEach(() => { motions.cancel.length = 0; vi.useRealTimers(); });
 
@@ -76,3 +77,20 @@ it.each(['Повторить', 'Сбросить', 'internal skip', 'В меню
     expect(mode.value).toBeNull(); expect(match.value.turn).toBe(0);
   },
 );
+
+it('shows tuning only for the priest preview and snapshots each actual play/repeat, across consequences', async () => {
+  vi.useFakeTimers();
+  const { app, click, controls } = mount('priest-projectile');
+  expect(controls.priestPreview).toBe(true);
+  controls.tuning.update({ ...controls.tuning.draft.value, trailCount: 144 });
+  click('Воспроизвести'); await nextTick();
+  expect(controls.tuning.active.value.trailCount).toBe(144);
+  controls.tuning.update({ ...controls.tuning.draft.value, trailCount: 256 });
+  expect(controls.tuning.active.value.trailCount).toBe(144);
+  click('Повторить'); await nextTick();
+  expect(controls.tuning.active.value.trailCount).toBe(256);
+  controls.selected = scenes.findIndex(scene => scene.id === 'priest-wave'); controls.select();
+  expect(controls.priestPreview).toBe(false);
+  controls.selected = 0; controls.select(); expect(controls.priestPreview).toBe(false);
+  app.unmount(); expect(vi.getTimerCount()).toBe(0);
+});

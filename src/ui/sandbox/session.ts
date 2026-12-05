@@ -2,7 +2,7 @@ import { readonly, ref, watch } from 'vue';
 import { animationBusy, createSandboxPresentation, skipAnimations } from '../game/store';
 import type { EffectScene, ScenePosition } from './scenes/setup';
 
-export function createSandboxSession(initial: EffectScene) {
+export function createSandboxSession(initial: EffectScene, beforePlay?: () => void) {
   const presentation = createSandboxPresentation();
   const phase = ref<'ready' | 'running' | 'done'>('ready');
   const error = ref('');
@@ -23,7 +23,7 @@ export function createSandboxSession(initial: EffectScene) {
     }
   }
   const stop = watch(animationBusy, busy => { if (!busy) next(); }, { flush: 'post' });
-  function play() { if (!closed && phase.value === 'ready') { phase.value = 'running'; next(); } }
+  function play() { if (!closed && phase.value === 'ready') { beforePlay?.(); phase.value = 'running'; next(); } }
   function repeat() { reset(); play(); }
   function select(nextScene: EffectScene) { scene = nextScene; reset(); }
   function skip() {

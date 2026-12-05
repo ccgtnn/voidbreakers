@@ -1,3 +1,4 @@
+import { DEFAULT_PROJECTILE_PRESET } from '../../src/ui/game/priestProjectilePreset';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { animatePriestCanvas, preparePriestCanvas } from '../../src/ui/game/animatePriestCanvas';
@@ -119,4 +120,19 @@ it.each([[1920, 1080], [840, 360]])('wave shares one bounded Canvas clock at %sÃ
   late(0); expect(vi.mocked(drawDischarge).mock.calls).toHaveLength(calls);
   expect(f.rafs.size).toBe(0); expect(f.canvas.width * f.canvas.height).toBe(1);
   expect(vi.getTimerCount()).toBe(0);
+});
+
+it('holds one preset snapshot despite a mutable/replaced Canvas property and cancels late RAF', () => {
+  const f = fixture(), animations: Animation[] = [];
+  const canvas = f.canvas as typeof f.canvas & { projectilePreset: typeof DEFAULT_PROJECTILE_PRESET };
+  const source = { ...DEFAULT_PROJECTILE_PRESET, trailCount: 144 };
+  canvas.projectilePreset = source;
+  const cleanup = animatePriestCanvas(f.scene, { kind: 'projectile', items: [], duration: 350 }, false, animations)!;
+  source.trailCount = 256; canvas.projectilePreset = { ...source, ribbons: 5 };
+  vi.advanceTimersByTime(200); f.frame();
+  expect(vi.mocked(drawPriestCanvas).mock.lastCall?.[2].preset).toMatchObject({ trailCount: 144, ribbons: 1 });
+  const late = [...f.rafs.values()][0]!;
+  cleanup(); animations.forEach(a => a.cancel());
+  const count = vi.mocked(drawPriestCanvas).mock.calls.length; late(300);
+  expect(vi.mocked(drawPriestCanvas).mock.calls).toHaveLength(count); expect(f.rafs.size).toBe(0);
 });
